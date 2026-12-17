@@ -101,7 +101,7 @@ jobs:
   windows-installer:
     name: Windows installer (${{ matrix.windows_arch }})
     needs: prepare
-    if: github.event_name == 'push' && env.RELEASE_TAG != 'v0.0.1' || inputs.platform == 'all' || inputs.platform == 'windows'
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'windows'
     runs-on: ${{ matrix.runner }}
     # arm64 不参与发布门槛（同 Linux .deb）：失败只少 arm64 附件，x64 / macOS 照常发布，事后补跑。
     continue-on-error: ${{ matrix.optional }}
@@ -233,7 +233,7 @@ jobs:
   # 现在各占一台 runner 并行编，产物交给 macos-dmg 合并、签名、公证。
   macos-build:
     needs: prepare
-    if: github.event_name == 'push' && env.RELEASE_TAG != 'v0.0.1' || inputs.platform == 'all' || inputs.platform == 'macos'
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'macos'
     name: macOS build (${{ matrix.target }})
     runs-on: macos-15
     strategy:
@@ -297,7 +297,7 @@ jobs:
 
   macos-dmg:
     needs: [prepare, macos-build]
-    if: github.event_name == 'push' && env.RELEASE_TAG != 'v0.0.1' || inputs.platform == 'all' || inputs.platform == 'macos'
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'macos'
     # 单个通用包（universal）同时支持 Intel 与 Apple Silicon，
     # 用户不必再自己判断架构，Release 也只多一个而不是两个产物。
     name: macOS DMG (universal)
@@ -452,7 +452,7 @@ jobs:
   # Linux .deb（#2820）。不参与发布门槛：失败只少这一个附件，Windows / macOS 照常发布。
   linux-deb:
     needs: prepare
-    if: github.event_name == 'push' && env.RELEASE_TAG != 'v0.0.1' || inputs.platform == 'all' || inputs.platform == 'linux'
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'linux'
     name: Linux DEB (Ubuntu 24.04, ${{ matrix.deb_arch }})
     strategy:
       fail-fast: false
@@ -600,7 +600,7 @@ jobs:
   # Arch Linux pacman 包（#3344）。和 .deb 一样不参与发布门槛：失败只少这一个附件，事后用 platform=linux 补跑。
   linux-pacman:
     needs: prepare
-    if: github.event_name == 'push' && env.RELEASE_TAG != 'v0.0.1' || inputs.platform == 'all' || inputs.platform == 'linux'
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'linux'
     name: Linux pacman (Arch Linux, x86_64)
     timeout-minutes: 45
     # makepkg 明确拒绝以 root 运行，步骤因此在官方 Arch 容器里建普通用户；
@@ -703,7 +703,7 @@ jobs:
   # Fedora / RHEL .rpm 包（#3147）。与 .deb / pacman 一样不参与发布门槛：失败只少这一个附件，事后用 platform=linux 补跑。
   linux-rpm:
     needs: prepare
-    if: github.event_name == 'push' && env.RELEASE_TAG != 'v0.0.1' || inputs.platform == 'all' || inputs.platform == 'linux'
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'linux'
     name: Linux RPM (Fedora, x86_64)
     timeout-minutes: 45
     runs-on: ubuntu-24.04
