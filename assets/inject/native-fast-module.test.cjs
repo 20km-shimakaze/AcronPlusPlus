@@ -293,7 +293,7 @@ function runResponseWatchdogTests() {
     assert.equal(success.window.__codexPlusNativeFastFailureReason, undefined);
   }
 
-  // Codex++ 已发布更具体的失败（回填前发现响应异常）时不覆盖原因。
+  // Acron++ 已发布更具体的失败（回填前发现响应异常）时不覆盖原因。
   const released = armed();
   released.domContentLoaded();
   released.window.__codexPlusNativeFastPatchState = "failed";

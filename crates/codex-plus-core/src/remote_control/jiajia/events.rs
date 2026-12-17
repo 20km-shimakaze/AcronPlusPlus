@@ -276,7 +276,7 @@ impl Pacer {
 
 /// 一批事件写成交给加加的一段话。
 pub fn format_batch(events: &[Event]) -> String {
-    let mut text = String::from("<事件 说明=\"Codex++ 自动发来的会话动静，不是用户说的话\">\n");
+    let mut text = String::from("<事件 说明=\"Acron++ 自动发来的会话动静，不是用户说的话\">\n");
     for event in events {
         let project = project_name(&event.cwd);
         let place = if project.is_empty() { String::new() } else { format!("，项目 {project}") };

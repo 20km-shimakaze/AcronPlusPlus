@@ -1,6 +1,6 @@
 import { flowProviderSlot } from "./flow-provider-colors";
 import "./flow-provider-colors.css";
-/** 网关总览：今日数字一排；任意 Agent → Codex++ → 任意供应商的三列拓扑；最近请求列表。 */
+/** 网关总览：今日数字一排；任意 Agent → Acron++ → 任意供应商的三列拓扑；最近请求列表。 */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Plus } from "lucide-react";
 import { t, tf } from "./i18n";
@@ -94,7 +94,7 @@ export function HubOverview({
     onNavigate("gatewayProviders");
   };
 
-  // 参照 Cursor 的 Customize：顶部一排今日数字，中间一张拓扑卡（Codex++ 的卖点：任意 Agent → 网关 → 多家供应商），
+  // 参照 Cursor 的 Customize：顶部一排今日数字，中间一张拓扑卡（Acron++ 的卖点：任意 Agent → 网关 → 多家供应商），
   // 下面「最近请求」一个列表。现状说明不再单独写一段，拓扑图自己就说明了。
   return (
     <div className="hub-page cx-page">
@@ -125,7 +125,7 @@ export function HubOverview({
             <div className="hub-core-head">
               <img alt="" src={APP_LOGO_URL} />
               <span>
-                <strong>Codex++</strong>
+                <strong>Acron++</strong>
                 <span className="hub-addr">
                   <i className="hub-dot" data-tone={payload?.helperRunning ? "ok" : "off"} />
                   {payload ? `127.0.0.1:${payload.port}` : error ? t("读取失败") : t("读取中…")}
@@ -137,7 +137,7 @@ export function HubOverview({
               className="hub-caps"
               title={!payload
                 ? t("正在读取本地服务状态…")
-                : tf("{0} 个 Agent 通过 Codex++ 共用 {1} 个供应商。请求按模型名路由，Key 冷却或供应商熔断时自动换上游。", [connected, providers.length])}
+                : tf("{0} 个 Agent 通过 Acron++ 共用 {1} 个供应商。请求按模型名路由，Key 冷却或供应商熔断时自动换上游。", [connected, providers.length])}
             >
               {[
                 t("按模型名路由"),
@@ -192,7 +192,7 @@ export function HubOverview({
             })}
             <button className="hub-node hub-node-ghost" onClick={() => setAdding("provider")} type="button">
               <Plus aria-hidden="true" className="h-4 w-4" />
-              {t("添加供应商")}
+              {t("自定义配置")}
             </button>
           </div>
         </HubTopology>
@@ -224,7 +224,7 @@ export function HubOverview({
         />
       ) : null}
       {adding === "provider" || adding === "import" ? (
-        <ProviderAdder busy={busy} notify={notify} onClose={() => setAdding(null)} payload={payload} run={run} startWith={adding === "import" ? "import" : "catalog"} />
+        <ProviderAdder busy={busy} notify={notify} onClose={() => setAdding(null)} payload={payload} run={run} startWith={adding === "import" ? "import" : "custom"} />
       ) : null}
     </div>
   );

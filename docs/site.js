@@ -1,9 +1,9 @@
-const repository = "BigPizzaV3/CodexPlusPlus";
+const repository = "20km-shimakaze/AcronPlusPlus";
 const releasesUrl = `https://github.com/${repository}/releases/latest`;
 
 const translations = {
   "跳到主要内容": "Skip to main content",
-  "Codex++ 首页": "Codex++ home",
+  "Acron++ 首页": "Acron++ home",
   "打开导航": "Open navigation",
   "关闭导航": "Close navigation",
   "主导航": "Main navigation",
@@ -13,7 +13,7 @@ const translations = {
   "更新日志": "Changelog",
   "常见问题": "FAQ",
   "语言选择": "Language",
-  "Codex++ 图标": "Codex++ icon",
+  "Acron++ 图标": "Acron++ icon",
   "开源 · Windows / macOS": "Open source · Windows / macOS",
   "让 Codex 更顺手。": "Make Codex easier to use.",
   "给 Codex 桌面应用加一点「++」。统一管理供应商与模型，让会话更好用，也让工作区更像你。": "Add a little ++ to the Codex desktop app. Manage providers and models in one place, make conversations easier to use, and shape your workspace around you.",
@@ -38,7 +38,7 @@ const translations = {
   "不修改 app.asar": "Leaves app.asar untouched",
   "一个管理工具，覆盖完整工作流": "One manager for the complete workflow",
   "从模型配置到日常体验": "From model settings to everyday work",
-  "Codex++ 通过 CDP 与本地辅助服务提供供应商切换、协议转换、会话管理和界面增强，每项增强都可以按需开关。": "Codex++ uses CDP and a local helper to provide provider switching, protocol conversion, session management, and interface enhancements. Turn each enhancement on or off as needed.",
+  "Acron++ 通过 CDP 与本地辅助服务提供供应商切换、协议转换、会话管理和界面增强，每项增强都可以按需开关。": "Acron++ uses CDP and a local helper to provide provider switching, protocol conversion, session management, and interface enhancements. Turn each enhancement on or off as needed.",
   "供应商自由切换": "Switch providers freely",
   "官方登录、官方登录 + API、纯 API 与聚合供应商，选择适合自己的模型请求方式。": "Choose how to route model requests: official sign-in, official sign-in + API, API-only, or aggregate providers.",
   "模型测试与 Provider Doctor": "Model tests and Provider Doctor",
@@ -67,21 +67,21 @@ const translations = {
   "上下文占比按每模型窗口计算": "Context share follows the per-model window",
   "默认开启，可在管理器关闭": "On by default; disable it in the manager",
   "微信连接支持扫码连接本机 Codex，每个联系人映射到独立会话，并可配置允许访问的微信用户。": "Connect WeChat to local Codex by scanning a QR code. Each contact gets a separate session, with a configurable list of allowed WeChat users.",
-  "Codex++ 管理工具真实界面": "The real Codex++ manager interface",
+  "Acron++ 管理工具真实界面": "The real Acron++ manager interface",
   "把常用增强放到手边": "Keep everyday enhancements within reach",
   "在管理工具中集中配置，在 Codex 内直接使用。模型列表、会话操作、输入行为和阅读布局，都可以按自己的习惯开关。": "Configure everything in the manager and use it directly in Codex. Adjust model lists, session actions, input behavior, and reading layouts to your habits.",
-  "Codex++ 管理工具：集中管理模型、会话、输入体验和挂件设置": "Codex++ Manager: manage models, sessions, input behavior, and widget settings in one place",
-  "Codex++ 管理工具": "Codex++ Manager",
+  "Acron++ 管理工具：集中管理模型、会话、输入体验和挂件设置": "Acron++ Manager: manage models, sessions, input behavior, and widget settings in one place",
+  "Acron++ 管理工具": "Acron++ Manager",
   "从供应商配置到界面增强，一个管理工具就够了": "One manager for provider settings and interface enhancements",
   "Codex 内的增强设置：后端状态、模型列表、Fast 按钮与会话操作": "Enhancement settings in Codex: backend status, model list, Fast button, and session actions",
   "Codex 内的增强设置": "Enhancement settings in Codex",
   "常用设置就在工作区里": "Everyday settings right in your workspace",
-  "Codex++ 拓展市场：浏览社区脚本和工作流工具": "Codex++ extension marketplace: browse community scripts and workflow tools",
+  "Acron++ 拓展市场：浏览社区脚本和工作流工具": "Acron++ extension marketplace: browse community scripts and workflow tools",
   "社区拓展市场": "Community extension marketplace",
   "发现、安装和管理工作流工具": "Discover, install, and manage workflow tools",
   "输入框下方的用量状态栏：51 tok/s、缓存命中 99.9%、上下文占用 19%": "Usage status line below the composer: 51 tok/s, cache hit 99.9%, context usage 19%",
   "生成速度、缓存命中与上下文占用，输入框下方一目了然": "Generation speed, cache hits, and context usage at a glance below the input box",
-  "这里的「拓展」是 Codex++ 用户脚本，与 Codex 官方插件市场是两个入口。社区脚本的服务配置和使用要求以各自说明为准。": "Extensions here are Codex++ user scripts, accessed separately from the official Codex plugin marketplace. Follow each community script's documentation for service setup and usage requirements.",
+  "这里的「拓展」是 Acron++ 用户脚本，与 Codex 官方插件市场是两个入口。社区脚本的服务配置和使用要求以各自说明为准。": "Extensions here are Acron++ user scripts, accessed separately from the official Codex plugin marketplace. Follow each community script's documentation for service setup and usage requirements.",
   "用户脚本开发说明 ↗": "User script development guide ↗",
   "Codex 输入框中的彩虹粒子打字特效": "Rainbow particle typing effects in the Codex input box",
   "光标打字特效": "Cursor typing effects",
@@ -96,7 +96,7 @@ const translations = {
   "配置": "Configure",
   "打开管理工具，确认 Codex 路径，再设置供应商和需要的增强。": "Open the manager, confirm the Codex path, then configure your provider and desired enhancements.",
   "启动": "Launch",
-  "以后从 Codex++ 入口启动，已保存的配置会自动加载。依赖注入脚本的设置通常需要保存后重启。": "Launch from the Codex++ entry point to load your saved configuration. Settings that depend on injected scripts usually require saving and restarting.",
+  "以后从 Acron++ 入口启动，已保存的配置会自动加载。依赖注入脚本的设置通常需要保存后重启。": "Launch from the Acron++ entry point to load your saved configuration. Settings that depend on injected scripts usually require saving and restarting.",
   "供应商与模型": "Providers and models",
   "选一种适合你的使用方式": "Choose the setup that suits you",
   "官方登录": "Official sign-in",
@@ -111,13 +111,13 @@ const translations = {
   "给每个模型设置自己的上下文窗口": "Set a context window for each model",
   "在模型列表中使用窗口后缀，支持 1M、200K 或纯数字。请按实际供应商能力填写；未指定后缀的模型继续使用供应商级上下文配置。": "Use window suffixes in the model list, such as 1M, 200K, or plain integers. Match your provider's actual capabilities; models without a suffix keep the provider-level context settings.",
   "模型列表窗口后缀示例": "Example model list with context window suffixes",
-  "下载 Codex++": "Download Codex++",
+  "下载 Acron++": "Download Acron++",
   "选择你的平台": "Choose your platform",
   "当前稳定版": "Current stable release",
   "。安装包由 GitHub Actions 从公开源码自动构建。": ". Installers are built automatically from public source by GitHub Actions.",
   "选择操作系统": "Choose an operating system",
   "Windows 安装程序": "Windows installer",
-  "包含 Codex++ 启动器和管理工具，并创建桌面与开始菜单入口。": "Includes the Codex++ launcher and manager, with desktop and Start menu shortcuts.",
+  "包含 Acron++ 启动器和管理工具，并创建桌面与开始菜单入口。": "Includes the Acron++ launcher and manager, with desktop and Start menu shortcuts.",
   "EXE · 正在读取文件信息": "EXE · Loading file details",
   "DMG · 正在读取文件信息": "DMG · Loading file details",
   "下载安装程序": "Download installer",
@@ -135,72 +135,62 @@ const translations = {
   "不修改 Codex 的": "Does not modify Codex's",
   "，不向官方应用安装目录写入补丁文件。": " or write patch files into the official app directory.",
   "密钥留在本机": "Keys stay on your device",
-  "供应商密钥保存在本地配置边界中，不上传到 Codex++ 项目或广告服务。": "Provider keys stay within local configuration and are never uploaded to the Codex++ project or advertising services.",
+  "供应商密钥保存在本地配置边界中，不上传到 Acron++ 项目。": "Provider keys stay within local configuration and are never uploaded to the Acron++ project.",
   "功能可以关闭": "Features can be disabled",
   "界面增强既有单项开关，也有总开关；关闭后仍可只使用供应商与启动管理。": "Interface enhancements have both individual controls and a master switch. With them off, provider and launch management remain available.",
   "公开构建过程": "Public build process",
   "源码、Issue、发布记录和安装包构建工作流都可以在 GitHub 查阅。": "Source, issues, release history, and installer workflows are all available on GitHub.",
   "安装前可能想知道": "What to know before installing",
-  "Codex++ 是 OpenAI 官方产品吗？": "Is Codex++ an official OpenAI product?",
-  "不是。Codex++ 是社区维护的开源外部启动器与管理工具，面向 OpenAI Codex / ChatGPT 桌面应用使用。": "No. Codex++ is a community-maintained, open-source external launcher and manager for the OpenAI Codex / ChatGPT desktop app.",
+  "Acron++ 是 OpenAI 官方产品吗？": "Is Acron++ an official OpenAI product?",
+  "不是。Acron++ 是社区维护的开源外部启动器与管理工具，面向 OpenAI Codex / ChatGPT 桌面应用使用。": "No. Acron++ is a community-maintained, open-source external launcher and manager for the OpenAI Codex / ChatGPT desktop app.",
   "安装后为什么有两个入口？": "Why are there two app entries after installation?",
-  "“Codex++”用于日常静默启动并加载配置；“Codex++ 管理工具”用于管理供应商、增强、脚本、更新和诊断。": "Codex++ launches silently for everyday use and loads your configuration. Codex++ Manager configures providers, enhancements, scripts, updates, and diagnostics.",
+  "“Acron++”用于日常静默启动并加载配置；“Acron++ 管理工具”用于管理供应商、增强、脚本、更新和诊断。": "Acron++ launches silently for everyday use and loads your configuration. Acron++ Manager configures providers, enhancements, scripts, updates, and diagnostics.",
   "不使用第三方 API 可以吗？": "Can I use it without a third-party API?",
-  "可以。选择官方登录模式即可只使用 ChatGPT / Codex 官方账号，Codex++ 也能仅作为启动和增强管理工具。": "Yes. Select official sign-in to use only your ChatGPT / Codex account. Codex++ can also serve solely as a launcher and enhancement manager.",
-  "启动后，为什么没有 Codex++ 菜单？": "Why is the Codex++ menu missing after launch?",
-  "确认从 Codex++ 入口启动。在管理工具的「安装维护」与「关于」页面检查应用路径、启动状态和诊断日志。": "Launch from the Codex++ entry point. Check the app path, launch status, and diagnostic logs in the manager's Maintenance and About pages.",
+  "可以。选择官方登录模式即可只使用 ChatGPT / Codex 官方账号，Acron++ 也能仅作为启动和增强管理工具。": "Yes. Select official sign-in to use only your ChatGPT / Codex account. Acron++ can also serve solely as a launcher and enhancement manager.",
+  "启动后，为什么没有 Acron++ 菜单？": "Why is the Acron++ menu missing after launch?",
+  "确认从 Acron++ 入口启动。在管理工具的「安装维护」与「关于」页面检查应用路径、启动状态和诊断日志。": "Launch from the Acron++ entry point. Check the app path, launch status, and diagnostic logs in the manager's Maintenance and About pages.",
   "切换供应商后，请求为什么失败？": "Why do requests fail after switching providers?",
   "先在供应商详情中运行模型测试或 Provider Doctor，确认协议、Base URL、Key 与模型匹配。提交反馈前请隐藏密钥与认证信息。": "Run a model test or Provider Doctor in the provider details, and verify that the protocol, Base URL, key, and model match. Hide keys and authentication details before submitting feedback.",
   "增强功能可以关闭吗？官方应用更新后还能用吗？": "Can I disable enhancements? Will they work after official app updates?",
-  "可以分别关闭，也可以关闭增强总开关。Codex++ 依赖官方应用的页面结构、CDP 和本地数据格式；官方更新后，部分功能可能需要跟随适配。修改供应商配置或会话数据前，请保留备份。": "Disable enhancements individually or with the master switch. Codex++ depends on the official app's page structure, CDP, and local data formats, so some features may need updates after an official release. Keep backups before changing provider settings or session data.",
+  "可以分别关闭，也可以关闭增强总开关。Acron++ 依赖官方应用的页面结构、CDP 和本地数据格式；官方更新后，部分功能可能需要跟随适配。修改供应商配置或会话数据前，请保留备份。": "Disable enhancements individually or with the master switch. Acron++ depends on the official app's page structure, CDP, and local data formats, so some features may need updates after an official release. Keep backups before changing provider settings or session data.",
   "交流与支持": "Community and support",
   "一起把「++」做得更好": "Make ++ better together",
-  "欢迎反馈问题、分享拓展、主题和使用经验。提交 Issue 时，请附上系统、Codex++ 版本、复现步骤与已脱敏的日志。": "Report issues and share extensions, themes, and tips. Include your operating system, Codex++ version, steps to reproduce, and redacted logs when opening an issue.",
+  "欢迎反馈问题、分享拓展、主题和使用经验。提交 Issue 时，请附上系统、Acron++ 版本、复现步骤与已脱敏的日志。": "Report issues and share extensions, themes, and tips. Include your operating system, Acron++ version, steps to reproduce, and redacted logs when opening an issue.",
   "QQ 交流 5 群 · 1140387985 ↗": "QQ community group 5 · 1140387985 ↗",
-  "感谢赞助商": "Thanks to our sponsors",
-  "感谢以下赞助商对项目的支持。服务范围、价格与活动以各平台官网说明为准。": "Thanks to these sponsors for supporting the project. Refer to each provider's official website for services, prices, and offers.",
-  "赞助商列表自动更新 · 查看来源 ↗": "Sponsors update automatically · View source ↗",
-  "赞助商列表加载中…": "Loading sponsors…",
-  "赞助商列表暂时无法加载，请稍后重试或查看来源。": "Sponsors could not be loaded. Try again later or view the source.",
-  "暂无有效赞助商。": "No active sponsors.",
-  "重新加载": "Retry",
-  "请启用 JavaScript 加载最新赞助商列表，或通过上方链接查看来源。": "Enable JavaScript to load the latest sponsors, or use the source link above.",
-  "想支持项目或展示品牌？": "Want to support the project or showcase your brand?",
-  "联系维护者 ↗": "Contact the maintainer ↗",
   "给 Codex 桌面应用加一点「++」": "Add a little ++ to the Codex desktop app",
   "从供应商配置到界面增强，先从管理工具开始。": "From provider settings to interface enhancements, start with the manager.",
   "反馈问题": "Report an issue",
   "社区维护的 Codex 桌面增强与管理工具。": "A community-maintained desktop enhancement and management tool for Codex.",
   "版本列表": "Release list",
-  "Codex++ 历史 Releases": "Previous Codex++ releases",
+  "Acron++ 历史 Releases": "Previous Acron++ releases",
   "v1.2.50 及更早": "v1.2.50 and earlier"
 };
 
 const pageMetadata = {
   zh: {
-    title: "Codex++ - Codex 桌面增强与管理工具",
-    description: "Codex++ 是面向 OpenAI Codex / ChatGPT 桌面应用的开源启动器与管理工具，统一管理供应商与模型，提供会话管理、社区拓展、语音输入与界面个性化。",
-    ogTitle: "Codex++ - 让 Codex 更顺手",
+    title: "Acron++ - Codex 桌面增强与管理工具",
+    description: "Acron++ 是面向 OpenAI Codex / ChatGPT 桌面应用的开源启动器与管理工具，统一管理供应商与模型，提供会话管理、社区拓展、语音输入与界面个性化。",
+    ogTitle: "Acron++ - 让 Codex 更顺手",
     ogDescription: "给 Codex 桌面应用加一点 ++。供应商与模型、工作流增强、拓展与个性化，适用于 Windows 与 macOS。",
   },
   en: {
-    title: "Codex++ - Desktop enhancements and management for Codex",
-    description: "Codex++ is an open-source launcher and manager for the OpenAI Codex / ChatGPT desktop app. Manage providers and models, organize sessions, explore community extensions, and personalize input and interface behavior.",
-    ogTitle: "Codex++ - Make Codex easier to use",
+    title: "Acron++ - Desktop enhancements and management for Codex",
+    description: "Acron++ is an open-source launcher and manager for the OpenAI Codex / ChatGPT desktop app. Manage providers and models, organize sessions, explore community extensions, and personalize input and interface behavior.",
+    ogTitle: "Acron++ - Make Codex easier to use",
     ogDescription: "Add a little ++ to the Codex desktop app. Providers and models, workflow enhancements, extensions, and personalization for Windows and macOS.",
   },
   changelog: {
     zh: {
-      title: "Codex++ 更新日志",
-      description: "Codex++ 更新日志，查看每个版本的功能、改进与修复。",
-      ogTitle: "Codex++ 更新日志",
-      ogDescription: "查看 Codex++ 每个版本的功能、改进与修复。",
+      title: "Acron++ 更新日志",
+      description: "Acron++ 更新日志，查看每个版本的功能、改进与修复。",
+      ogTitle: "Acron++ 更新日志",
+      ogDescription: "查看 Acron++ 每个版本的功能、改进与修复。",
     },
     en: {
-      title: "Codex++ Changelog",
-      description: "Codex++ changelog with release features, improvements, and fixes.",
-      ogTitle: "Codex++ Changelog",
-      ogDescription: "Explore the features, improvements, and fixes in every Codex++ release.",
+      title: "Acron++ Changelog",
+      description: "Acron++ changelog with release features, improvements, and fixes.",
+      ogTitle: "Acron++ Changelog",
+      ogDescription: "Explore the features, improvements, and fixes in every Acron++ release.",
     },
   },
 };
@@ -212,9 +202,6 @@ let detectedPlatform = "windows";
 let releaseAssets = new Map();
 let releaseVersion = null;
 let repositoryStars = null;
-let sponsorState = "loading";
-let sponsorCount = 0;
-let sponsorsLoading = false;
 
 const translate = (text) => currentLanguage === "en" ? (translations[text] || text) : text;
 
@@ -284,7 +271,6 @@ const updateDynamicLabels = () => {
     element.textContent = releaseVersion || translate("GitHub 最新发布");
   });
   releaseAssets.forEach(({ asset, legacyMacBuilds }, platform) => setPlatformAsset(platform, asset, legacyMacBuilds));
-  updateSponsorStatus();
 
   if (Number.isFinite(repositoryStars)) {
     const compact = new Intl.NumberFormat(currentLanguage === "zh" ? "zh-CN" : "en-US", {
@@ -382,167 +368,6 @@ const updateRepositoryStats = async () => {
   } catch (error) {
     console.info("Using bundled repository stats", error);
   }
-};
-
-// 与管理工具共用远端清单，不保留需要单独维护的品牌名单或图片映射。
-const sponsorSources = [
-  "https://ads.codexpp.cc/ads.json",
-  "https://raw.githubusercontent.com/BigPizzaV3/Ad-List/main/ads.json",
-  "https://cdn.jsdelivr.net/gh/BigPizzaV3/Ad-List@main/ads.json",
-];
-
-const sponsorUrl = (value, sourceUrl) => {
-  if (typeof value !== "string" || !value.trim()) return "";
-  try {
-    const url = new URL(value.trim(), sourceUrl);
-    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
-  } catch {
-    return "";
-  }
-};
-
-const normalizeSponsors = (payload, sourceUrl, now = Date.now()) => {
-  const normalize = (ad) => {
-    if (!ad || ad.type !== "sponsor") return null;
-    if (![ad.title, ad.description, ad.url].every((value) => typeof value === "string" && value.trim())) return null;
-    const url = sponsorUrl(ad.url);
-    const expiresAt = typeof ad.expires_at === "string" ? Date.parse(ad.expires_at) : NaN;
-    if (!url || (Number.isFinite(expiresAt) && expiresAt < now)) return null;
-    return {
-      title: ad.title.trim(),
-      description: ad.description.trim(),
-      url,
-      image: sponsorUrl(ad.image, sourceUrl),
-      highlights: Array.isArray(ad.highlights)
-        ? ad.highlights.filter((value) => typeof value === "string" && value.trim()).map((value) => value.trim())
-        : [],
-    };
-  };
-  const seen = new Set();
-  const collect = (items) => items.map(normalize).filter((ad) => {
-    if (!ad) return false;
-    const url = new URL(ad.url);
-    const identity = `${url.host}${url.pathname}`.replace(/\/+$/, "").toLowerCase();
-    if (seen.has(identity)) return false;
-    seen.add(identity);
-    return true;
-  });
-  const rawFeatured = payload?.top_ad ?? (Array.isArray(payload?.topAds) && payload.topAds.length ? payload.topAds : payload?.topAd);
-  const featured = collect(Array.isArray(rawFeatured) ? rawFeatured : rawFeatured ? [rawFeatured] : []);
-  const ads = collect(Array.isArray(payload?.ads) ? payload.ads : []);
-  return { featured, ads };
-};
-
-const fetchSponsorList = async () => {
-  const cacheBust = Date.now();
-  let lastError;
-  for (const sourceUrl of sponsorSources) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      const response = await fetch(`${sourceUrl}?v=${cacheBust}`, {
-        cache: "no-store",
-        credentials: "omit",
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error(`Sponsor source returned ${response.status}`);
-      const payload = await response.json();
-      if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
-          (!Array.isArray(payload.ads) && ![payload.top_ad, payload.topAds, payload.topAd].some((value) => value && typeof value === "object"))) {
-        throw new Error("Invalid sponsor list");
-      }
-      return { payload, sourceUrl };
-    } catch (error) {
-      lastError = error;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw lastError || new Error("Sponsor list unavailable");
-};
-
-const updateSponsorStatus = () => {
-  const status = document.querySelector("[data-sponsor-status]");
-  if (!status) return;
-  const message = sponsorState === "loading" ? "赞助商列表加载中…"
-    : sponsorState === "error" ? "赞助商列表暂时无法加载，请稍后重试或查看来源。"
-    : sponsorCount === 0 ? "暂无有效赞助商。" : "";
-  status.textContent = translate(message);
-  status.hidden = !message;
-  const retry = document.querySelector("[data-sponsor-retry]");
-  if (retry) retry.hidden = sponsorState !== "error";
-};
-
-const createSponsorCard = (ad, featured) => {
-  const card = document.createElement("a");
-  card.className = featured ? "sponsor-banner" : "sponsor-card";
-  card.href = ad.url;
-  card.target = "_blank";
-  card.rel = "noreferrer";
-  const placeholder = document.createElement("span");
-  placeholder.className = "sponsor-mark";
-  placeholder.textContent = ad.title.slice(0, 1);
-  placeholder.setAttribute("aria-hidden", "true");
-  if (ad.image) {
-    const image = document.createElement("img");
-    image.src = ad.image;
-    image.alt = "";
-    image.loading = "lazy";
-    image.addEventListener("error", () => image.replaceWith(placeholder), { once: true });
-    card.append(image);
-  } else {
-    card.append(placeholder);
-  }
-  const copy = document.createElement("div");
-  copy.className = "sponsor-copy";
-  const title = document.createElement("h4");
-  title.textContent = `${ad.title} ↗`;
-  const description = document.createElement("p");
-  description.textContent = ad.description;
-  copy.append(title, description);
-  if (ad.highlights.length) {
-    const highlights = document.createElement("ul");
-    highlights.className = "sponsor-highlights";
-    ad.highlights.forEach((value) => {
-      const item = document.createElement("li");
-      item.textContent = value;
-      highlights.append(item);
-    });
-    copy.append(highlights);
-  }
-  card.append(copy);
-  return card;
-};
-
-const updateSponsors = async () => {
-  const featured = document.querySelector("[data-sponsor-featured]");
-  const grid = document.querySelector("[data-sponsor-grid]");
-  if (!featured || !grid || sponsorsLoading) return;
-  sponsorsLoading = true;
-  sponsorState = "loading";
-  updateSponsorStatus();
-  try {
-    const { payload, sourceUrl } = await fetchSponsorList();
-    const sponsors = normalizeSponsors(payload, sourceUrl);
-    featured.replaceChildren(...sponsors.featured.map((ad) => createSponsorCard(ad, true)));
-    grid.replaceChildren(...sponsors.ads.map((ad) => createSponsorCard(ad, false)));
-    sponsorCount = sponsors.featured.length + sponsors.ads.length;
-    sponsorState = "loaded";
-  } catch (error) {
-    featured.replaceChildren();
-    grid.replaceChildren();
-    sponsorCount = 0;
-    sponsorState = "error";
-    console.info("Sponsor list unavailable", error);
-  } finally {
-    sponsorsLoading = false;
-    updateSponsorStatus();
-  }
-};
-
-const setupSponsors = () => {
-  document.querySelector("[data-sponsor-retry]")?.addEventListener("click", updateSponsors);
-  updateSponsors();
 };
 
 const platformFromDevice = () => {
@@ -760,7 +585,6 @@ setupPlatformPicker();
 setupLanguageSwitcher();
 setupHeroNetwork();
 setupReveal();
-setupSponsors();
 updateRelease();
 updateRepositoryStats();
 

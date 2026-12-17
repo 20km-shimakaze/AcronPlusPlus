@@ -139,7 +139,7 @@
       try {
         callback?.();
       } catch (error) {
-        console.error("Codex++ page cleanup failed", error);
+        console.error("Acron++ page cleanup failed", error);
       }
     }
     window.removeEventListener("resize", window.__codexPlusPageResizeHandler);
@@ -169,7 +169,7 @@
     return `codex-plus-ext-rail-${String(entry.id).replace(/[^\w-]/g, "_")}`;
   }
 
-  /** 两种原生布局都按注册表顺序补画拓展入口；宽侧栏入口嵌在 Codex++ 容器内，避免原生点击处理误关页面。 */
+  /** 两种原生布局都按注册表顺序补画拓展入口；宽侧栏入口嵌在 Acron++ 容器内，避免原生点击处理误关页面。 */
   function refreshCodexPlusRailNavigation() {
     if (!codexPlusInjectionStillCurrent()) return false;
     const rail = document.querySelector(codexPlusRailSelector);

@@ -753,7 +753,7 @@ export function CloudSyncPanel({ notify }: { notify?: (message: string) => void 
           <details className="cx-set-disclosure">
             <summary>{t("资源与会话链接")}<span className="cx-set-summary-hint">{tf("待上传 {0} 项 · 已拉取 {1} 项", [outgoing.length, incoming.length])}</span></summary>
             <CxRow className="cloud-sync-resources" title={t("资源与会话链接")} detail={t("可粘贴 Skill、无凭据的 MCP 导入链接或 ChatGPT 会话地址。仅传输来源链接与会话 ID，不上传本地脚本和聊天正文。")}>
-              <Input type="password" autoComplete="off" aria-label={t("资源分享链接")} placeholder="codexplusplus://… / https://chatgpt.com/c/…" disabled={isDisabled} value={resourceLink} onChange={event => setResourceLink(event.currentTarget.value)} />
+              <Input type="password" autoComplete="off" aria-label={t("资源分享链接")} placeholder="acronplusplus://… / https://chatgpt.com/c/…" disabled={isDisabled} value={resourceLink} onChange={event => setResourceLink(event.currentTarget.value)} />
               <button type="button" className="cx-secondary" disabled={isDisabled || !resourceLink.trim()} onClick={() => void handleResource(resourceLink.trim(), false)}>{t("添加")}</button>
             </CxRow>
             <CxRow className="cloud-sync-resources" title={t("从本机选择")} detail={t("只列出来源明确的已安装仓库 Skill 和会话管理中的临时索引。添加后还需手动上传。")}>

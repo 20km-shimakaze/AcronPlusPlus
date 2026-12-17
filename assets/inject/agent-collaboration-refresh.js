@@ -26,7 +26,7 @@
     && typeof client.sendRequest === "function";
   let resolvedClient = null;
   // 首选页面里断点捕获到的原生 host client；捕获失败时（#3520：会话服务正常、
-  // 这里报「暂未连接到 Codex 运行时」）退回 Codex++ 自己在用的本机 AppScope 解析。
+  // 这里报「暂未连接到 Codex 运行时」）退回 Acron++ 自己在用的本机 AppScope 解析。
   async function localClient() {
     if (isValidLocalClient(resolvedClient)) return resolvedClient;
     resolvedClient = null;

@@ -90,7 +90,7 @@ fn config_rejects_control_characters_in_key() {
 fn mcp_entry_has_launch_args_but_no_key() {
     let state = tempfile::tempdir().unwrap();
     save_key(state.path(), true, true);
-    let executable = state.path().join("Codex++ app").join("CodexPlusPlus");
+    let executable = state.path().join("Acron++ app").join("AcronPlusPlus");
     let body = deepseek_tools::mcp_toml_body(&executable, state.path()).unwrap();
     assert!(body.contains("command = "));
     assert!(body.contains(deepseek_tools::MCP_FLAG));
@@ -237,7 +237,7 @@ async fn tools_list_follows_enabled_capabilities() {
 
     let closed = call(&server, SEARCH_TOOL, json!({ "query": "x" })).await;
     assert!(is_error(&closed));
-    assert!(text_of(&closed).contains("已在 Codex++ 里关闭"));
+    assert!(text_of(&closed).contains("已在 Acron++ 里关闭"));
     let unknown = server
         .handle_request(json!({ "jsonrpc": "2.0", "id": 3, "method": "nope" }))
         .await

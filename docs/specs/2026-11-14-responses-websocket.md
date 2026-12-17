@@ -1,6 +1,6 @@
 # Responses 原生 WebSocket response.create 代理
 
-目标：让标准 Responses WS 客户端经过 Codex++ 普通代理或聚合网关后，仍能连接原生 Responses WS 上游。关联 [#2963](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2963)。
+目标：让标准 Responses WS 客户端经过 Acron++ 普通代理或聚合网关后，仍能连接原生 Responses WS 上游。关联 [#2963](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2963)。
 
 ```text
 response.create

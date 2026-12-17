@@ -19,7 +19,7 @@ The project build entry points are:
   - `cargo build --release` builds Windows binaries on Windows.
   - `cargo build --release --target <mac target>` builds macOS binaries on macOS.
 - Existing installer scripts:
-  - Windows: `scripts/installer/windows/CodexPlusPlus.nsi`
+  - Windows: `scripts/installer/windows/AcronPlusPlus.nsi`
   - macOS: `scripts/installer/macos/package-dmg.sh`
 
 ## Workflow
@@ -55,12 +55,12 @@ Steps:
 8. Run `npm run vite:build` in `apps/codex-plus-manager`.
 9. Run `cargo build --release` from the repository root.
 10. Stage Windows binaries into `dist/windows/app`:
-    - `target/release/codex-plus-plus.exe`
-    - `target/release/codex-plus-plus-manager.exe`
-11. Build the NSIS installer using `scripts/installer/windows/CodexPlusPlus.nsi`.
+    - `target/release/acron-plus-plus.exe`
+    - `target/release/acron-plus-plus-manager.exe`
+11. Build the NSIS installer using `scripts/installer/windows/AcronPlusPlus.nsi`.
 12. Upload two artifacts:
-    - `codex-plus-plus-windows-binaries`
-    - `codex-plus-plus-windows-installer`
+    - `acron-plus-plus-windows-binaries`
+    - `acron-plus-plus-windows-installer`
 
 The Windows job verifies TypeScript and Rust tests before uploading artifacts.
 
@@ -87,8 +87,8 @@ Steps for each matrix entry:
 6. Run `cargo build --release --target <target>` from the repository root.
 7. Build the DMG using `scripts/installer/macos/package-dmg.sh`, passing the package version and architecture.
 8. Upload the generated DMG as an artifact named for the architecture:
-   - `codex-plus-plus-macos-x64-dmg`
-   - `codex-plus-plus-macos-arm64-dmg`
+   - `acron-plus-plus-macos-x64-dmg`
+   - `acron-plus-plus-macos-arm64-dmg`
 
 The macOS job focuses on producing downloadable DMGs. Rust unit tests remain covered by the Windows job to keep PR runtime reasonable while still validating the workspace.
 
@@ -110,7 +110,7 @@ After implementation:
 
 1. Validate the workflow file is present at `.github/workflows/pr-build.yml`.
 2. Run a local repository build command that matches the existing project build path:
-   - `npm --prefix /e/Desktop/CodexPlusPlus/apps/codex-plus-manager run build`
+   - `npm --prefix /e/Desktop/AcronPlusPlus/apps/codex-plus-manager run build`
 3. Push the workflow to GitHub and verify a PR or manual run uploads Windows and macOS artifacts.
 
 Local execution cannot fully prove GitHub-hosted macOS runner behavior, so the first GitHub Actions run is the final integration verification.

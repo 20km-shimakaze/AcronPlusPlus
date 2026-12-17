@@ -1,4 +1,4 @@
-# Codex++ 宣传片
+# Acron++ 宣传片
 
 2 分钟、1920×1080、30fps 的宣传片，画面和配乐都由这里的脚本生成，界面截图取自当前源码构建的管理器网页演示版（演示数据，不读本机配置）。
 
@@ -8,7 +8,7 @@
 
 ```bash
 node tools/promo-video/capture-shots.mjs   # 构建演示版并按 1440×900@2x 截当前界面 → dist/promo/shots/
-node tools/promo-video/render.mjs          # 逐帧渲染、编码、并入配乐 → dist/promo/codex-plus-plus-promo.mp4
+node tools/promo-video/render.mjs          # 逐帧渲染、编码、并入配乐 → dist/promo/acron-plus-plus-promo.mp4
 ```
 
 界面改了之后重跑第一步，视频里的截图和高亮框位置（`shots/regions.json`）会一起更新。
@@ -34,7 +34,7 @@ node tools/promo-video/render.mjs          # 逐帧渲染、编码、并入配�
 
 | 时间 | 内容 |
 | --- | --- |
-| 0–12s | 开场：打字提问 → Codex++ 标志落下 |
+| 0–12s | 开场：打字提问 → Acron++ 标志落下 |
 | 12–20s | 50+ Agent 快切 |
 | 20–40s | 01 万物皆拓展：在 Codex 对话里把发送按钮改成狗头、上下文圆环改成彩虹进度条；拓展页精选 / 本地 / 社区；能力标签 |
 | 40–64s | 02 本地服务：请求流拓扑（429 限流自动换下一家）；共享供应商、路由（三种模型名写法）、Agent 接入 |

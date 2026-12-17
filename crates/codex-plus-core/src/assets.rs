@@ -256,7 +256,7 @@ pub fn dream_skin_target_engine(settings: &BackendSettings) -> &'static str {
     dream_skin_target_assets(settings).0
 }
 
-/// 交给渲染器的主题配置：设置里的主题配置，再并进只存在 Codex++ 设置里的用户偏好。
+/// 交给渲染器的主题配置：设置里的主题配置，再并进只存在 Acron++ 设置里的用户偏好。
 /// 上游渲染器约定偏好由本地注入方提供、不来自主题包：`userTransparency` 是壁纸透出百分比
 /// （30 => 面板 alpha .70）。没设时原样序列化主题配置，字节不变，现有用户外观和签名都不变（#3233）。
 fn dream_skin_theme_json(settings: &BackendSettings) -> String {
@@ -735,7 +735,7 @@ fn renderer_after_document_ready(script: &str) -> String {
 /// 所以 Page.reload、启动壳自救重载等每次新文档都会在根节点建立前执行它。这时
 /// `document.documentElement` 为空，皮肤 API 引导里的 `root.style.setProperty` 和
 /// `observer.observe(document.documentElement)` 直接抛错，整个皮肤运行时没装上，
-/// 页面里只剩 Codex++ 的其它增强，看起来就是「重启 Codex 后皮肤不生效」。
+/// 页面里只剩 Acron++ 的其它增强，看起来就是「重启 Codex 后皮肤不生效」。
 /// 实时注入（Runtime.evaluate，body 已在）仍立即执行；没开皮肤时为空串，不加任何包装。
 fn dream_skin_target_runtime_after_document_ready(settings: &BackendSettings) -> String {
     let runtime = dream_skin_target_runtime_script(settings, false);
@@ -995,7 +995,7 @@ mod tests {
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     }
 
-    // #3233：壁纸透出是 Codex++ 设置里的偏好，注入时作为 userTransparency 并进主题配置。
+    // #3233：壁纸透出是 Acron++ 设置里的偏好，注入时作为 userTransparency 并进主题配置。
     #[test]
     fn dream_skin_user_transparency_is_injected_only_when_set() {
         let mut settings = BackendSettings::default();

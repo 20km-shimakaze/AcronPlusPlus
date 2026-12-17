@@ -1,6 +1,6 @@
 // Codex「连接与供应商」页的两种连接方式与统一供应商列表：
-// - 聚合（多选）：Codex 经 Codex++ 本地服务，打开开关的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；
-// - 直连（单选）：Codex 直接连一家，关掉 Codex++ 也能用（需协议转换的除外），换供应商点「使用」。
+// - 聚合（多选）：Codex 经 Acron++ 本地服务，打开开关的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；
+// - 直连（单选）：Codex 直接连一家，关掉 Acron++ 也能用（需协议转换的除外），换供应商点「使用」。
 // 两种模式共用同一份列表、同一套行样式与菜单；当前模式不支持的条目默认折叠收在列表下方一行，不丢失也不干扰选择。
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { localProxyReasons } from "./relay-local-proxy";
@@ -139,13 +139,13 @@ export function CodexModeControls({
       <ConnectionModeSwitch
         actualMode={actualMode}
         aggregateTitle={canSwitch
-          ? t("聚合：Codex 经 Codex++ 本地服务，下面打开的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；需要 Codex++ 在后台运行")
+          ? t("聚合：Codex 经 Acron++ 本地服务，下面打开的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；需要 Acron++ 在后台运行")
           : t("先在页面底部「更多设置」里打开供应商配置切换")}
         canAggregate={canSwitch}
         connecting={connecting}
         directTitle={mode === "aggregate"
           ? t("查看直连供应商列表，点任一家「使用」即可直接切换过去")
-          : t("直连：Codex 直接连一家供应商，关掉 Codex++ 也能用（需协议转换的除外）；换供应商点「使用」")}
+          : t("直连：Codex 直接连一家供应商，关掉 Acron++ 也能用（需协议转换的除外）；换供应商点「使用」")}
         label={t("Codex 的连接方式")}
         mode={mode}
         onAggregate={onAggregate}
@@ -268,7 +268,7 @@ export function CodexProviderList({
             {onShowOtherAgents ? (
               <button className="cx-secondary" onClick={onShowOtherAgents} type="button">{t("显示其他 Agent 的供应商")}</button>
             ) : null}
-            <button className="cx-primary" onClick={onAdd} type="button">{t("添加供应商")}</button>
+            <button className="cx-primary" onClick={onAdd} type="button">{t("自定义配置")}</button>
           </CxEmpty>
         </CxCard>
       );
@@ -276,7 +276,7 @@ export function CodexProviderList({
     return (
       <CxCard>
         <CxEmpty detail={t("加进来的供应商直连和聚合两种模式都能用；Claude 等其它 Agent 也能共用。")} title={t("还没有供应商")}>
-          <button className="cx-secondary" onClick={onAdd} type="button">{t("添加供应商")}</button>
+          <button className="cx-secondary" onClick={onAdd} type="button">{t("自定义配置")}</button>
         </CxEmpty>
       </CxCard>
     );
@@ -357,7 +357,7 @@ export function CodexProviderList({
           <MenuItem
             disabled={busy !== null}
             onClick={() => void copyProviderImportLink(entry, notify)}
-            title={t("复制 codexplusplus:// 一键导入链接（API Key 已替换为占位符，不含真实密钥）")}
+            title={t("复制 acronplusplus:// 一键导入链接（API Key 已替换为占位符，不含真实密钥）")}
           >
             {t("复制导入链接")}
           </MenuItem>
@@ -396,7 +396,7 @@ export function CodexProviderList({
             {!enabled && (mode === "aggregate" || !isChatgptAccount) ? <CxBadge>{t("已停用")}</CxBadge> : null}
             {folded ? <CxBadge>{mode === "direct" ? t("仅聚合") : t("仅直连")}</CxBadge> : null}
             {reasons.length > 0 ? (
-              <CxBadge title={reasonHint}>{t("需 Codex++")}</CxBadge>
+              <CxBadge title={reasonHint}>{t("需 Acron++")}</CxBadge>
             ) : null}
             {entry ? <OwnerBadge entry={entry} page="codex" /> : null}
             {status && (status.state !== "idle" || hasHealthIssue) ? <CxBadge tone={status.state === "busy" ? "ok" : status.state === "answered" ? "neutral" : "warn"}><MemberStatusLabel status={status} /></CxBadge> : null}
@@ -485,7 +485,7 @@ export function CodexProviderList({
             <>
               <MenuItem onClick={() => { onEditLinked(profile.id); }}>{t("编辑")}</MenuItem>
               {reasonHint ? (
-                <MenuItem onClick={() => void appAlert(reasonHint, { title: t("需 Codex++") })}>{t("为什么需要 Codex++？")}</MenuItem>
+                <MenuItem onClick={() => void appAlert(reasonHint, { title: t("需 Acron++") })}>{t("为什么需要 Acron++？")}</MenuItem>
               ) : null}
               {poolActions}
               {entry && hasCredentialSettings(entry) ? (
@@ -620,7 +620,7 @@ export function CodexProviderList({
               : t("仅支持直连模式的供应商不会经本地服务转发，切到「直连」后可点「使用」。")}
             title={mode === "direct" ? t("当前没有可直接直连的供应商") : t("当前没有可用于聚合的供应商")}
           >
-            <button className="cx-secondary" onClick={onAdd} type="button">{t("添加供应商")}</button>
+            <button className="cx-secondary" onClick={onAdd} type="button">{t("自定义配置")}</button>
           </CxEmpty>
         )}
       </CxCard>

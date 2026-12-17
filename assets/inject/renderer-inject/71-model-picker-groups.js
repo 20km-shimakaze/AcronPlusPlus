@@ -44,7 +44,7 @@
   const codexPlusModelPickerNativeLabelClass = "codex-plus-model-group-native-label";
   /** 我们自己插入的模型标签类名。 */
   const codexPlusModelPickerOwnLabelClass = "codex-plus-model-group-own-label";
-  /** 在 Codex++ 里收藏过的模型，行尾的星标。 */
+  /** 在 Acron++ 里收藏过的模型，行尾的星标。 */
   const codexPlusModelPickerFavoriteClass = "codex-plus-model-group-favorite";
   /** 行上的分组标记属性。 */
   const codexPlusModelPickerGroupAttr = "data-codex-plus-model-group";
@@ -133,7 +133,7 @@
           modelCount: (count, members) => `${count} 个${members ? "成员" : "模型"}`,
           groupAria: (name, countText, current, isDefault) => `${name}${isDefault ? "（默认供应商）" : ""}，${countText}${current ? "，当前使用" : ""}`,
           groupTitle: (name, count) => `${name} · ${count}`,
-          favorite: "已收藏（在 Codex++ 里收藏的模型）",
+          favorite: "已收藏（在 Acron++ 里收藏的模型）",
           listView: "切换为列表视图",
           iconsView: "切换为图标视图",
           expandAll: "全部展开",
@@ -170,7 +170,7 @@
           modelCount: (count, members) => `${count} ${members ? "members" : "models"}`,
           groupAria: (name, countText, current, isDefault) => `${name}${isDefault ? " (default provider)" : ""}, ${countText}${current ? ", currently selected" : ""}`,
           groupTitle: (name, count) => `${name} · ${count}`,
-          favorite: "Favorite (starred in Codex++)",
+          favorite: "Favorite (starred in Acron++)",
           listView: "Switch to list view",
           iconsView: "Switch to icon view",
           expandAll: "Expand all",
@@ -872,7 +872,7 @@
       const groupId =
         typeof entry.codex_plus_group_id === "string" ? entry.codex_plus_group_id.trim() : "";
       if (!provider || !groupId) return;
-      // 在 Codex++ 里收藏过的模型（网关写的 `codex_plus_favorite`）：行尾画星标。
+      // 在 Acron++ 里收藏过的模型（网关写的 `codex_plus_favorite`）：行尾画星标。
       // slug 留给图标识别：原生行会去掉 `GPT-` 前缀，只看行文本认不出 OpenAI。
       const value = {
         provider, groupId, favorite: entry.codex_plus_favorite === true, price: codexPlusModelPickerPrice(entry),
@@ -1309,7 +1309,7 @@
   /**
    * 供应商图标只按组名认家族（"ChatGPT Pro" → OpenAI、"SuperGrok" → Grok）。
    * 不拿组内模型名兜底：中转账号里装的什么模型都有，按模型打品牌会把
-   * 「jojocodemax / a哥」这类中转错标成 OpenAI / Claude。认不出返回 null，用字母头像。
+   * 「relaydemo / a哥」这类中转错标成 OpenAI / Claude。认不出返回 null，用字母头像。
    */
   function codexPlusModelPickerProviderGlyph(group) {
     return codexPlusModelPickerGlyphHit(group?.name || "");

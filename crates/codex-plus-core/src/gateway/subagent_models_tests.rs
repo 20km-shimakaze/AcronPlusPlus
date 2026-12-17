@@ -300,7 +300,7 @@ fn follow_request_leaves_child_model_and_spawn_tools_untouched() {
         .unwrap();
     assert_eq!(child["model"], "gpt-6.1-sol");
 
-    // 带 spawn 工具的子请求：工具描述里不出现 `[Codex++ inherited model]` 指引。
+    // 带 spawn 工具的子请求：工具描述里不出现 `[Acron++ inherited model]` 指引。
     let metadata = json!({"thread_id":"child2","turn_id":"child2-turn",
         "parent_thread_id":"parent","parent_turn_id":"parent-turn"});
     let headers = vec![

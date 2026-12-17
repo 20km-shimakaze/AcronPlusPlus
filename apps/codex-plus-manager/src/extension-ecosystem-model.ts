@@ -127,7 +127,7 @@ export function resolveSafetyProfile(permissions?: SafetyPermissionsLike | null,
     return {
       level: "readonly",
       label: "只读本地",
-      summary: "仅在界面运行并读取 Codex++ 白名单本地只读数据，不改写请求或启动后台进程",
+      summary: "仅在界面运行并读取 Acron++ 白名单本地只读数据，不改写请求或启动后台进程",
     };
   }
   return {
@@ -147,7 +147,7 @@ export const AUTO_COVER_PALETTE_COUNT = 8;
 
 /** 根据名称或仓库稳定映射到 0..7 的自动封面配色槽位，保证同一拓展在各处配色一致。 */
 export function autoCoverPalette(seed: string): number {
-  const input = seed.trim().toLowerCase() || "codex++";
+  const input = seed.trim().toLowerCase() || "acron++";
   let hash = 2166136261;
   for (let index = 0; index < input.length; index += 1) {
     hash ^= input.charCodeAt(index);
@@ -168,7 +168,7 @@ export function formatAutoCoverLabels(subtitle: string, name: string): { eyebrow
     }
   }
   if (raw && raw.toLowerCase() !== normalizedName) {
-    return { eyebrow: "Codex++", slug: raw };
+    return { eyebrow: "Acron++", slug: raw };
   }
-  return { eyebrow: "Codex++", slug: "extension" };
+  return { eyebrow: "Acron++", slug: "extension" };
 }

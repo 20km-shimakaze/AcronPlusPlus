@@ -527,7 +527,7 @@
       el.draggable = Boolean(key);
       el.addEventListener("dragstart", e => {
         e.stopPropagation(); dragged = { key, group }; e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", "Codex++");
+        e.dataTransfer.setData("text/plain", "Acron++");
       });
       el.addEventListener("dragend", () => { dragged = null; });
       el.addEventListener("dragover", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); } });

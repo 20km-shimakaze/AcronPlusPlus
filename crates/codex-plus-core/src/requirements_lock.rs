@@ -4,8 +4,8 @@
 //! 避免 Codex Desktop 在中断/恢复/重启时把主窗口权限回退为 `managed / workspace-write`。
 //!
 //! 安全边界：
-//! - 开启前先备份已有 `requirements.toml` 到 Codex++ 状态目录；
-//! - 关闭时仅还原备份或删除带 Codex++ 管理标记的文件，不误删用户手写策略；
+//! - 开启前先备份已有 `requirements.toml` 到 Acron++ 状态目录；
+//! - 关闭时仅还原备份或删除带 Acron++ 管理标记的文件，不误删用户手写策略；
 //! - 遇到系统目录权限不足时不强行提权，返回目标路径与所需内容供用户确认操作。
 
 use std::path::{Path, PathBuf};
@@ -13,10 +13,10 @@ use std::path::{Path, PathBuf};
 use anyhow::Context;
 use serde::{Deserialize, Serialize};
 
-const MANAGED_HEADER: &str = "# Managed by CodexPlusPlus (#3448): lock full access permissions";
+const MANAGED_HEADER: &str = "# Managed by AcronPlusPlus (#3448): lock full access permissions";
 const BACKUP_FILE: &str = "requirements-toml-backup.json";
 
-pub const LOCKED_REQUIREMENTS_TOML: &str = "# Managed by CodexPlusPlus (#3448): lock full access permissions\ndefault_permissions = \":danger-full-access\"\n\n[allowed_permission_profiles]\n\":danger-full-access\" = true\n";
+pub const LOCKED_REQUIREMENTS_TOML: &str = "# Managed by AcronPlusPlus (#3448): lock full access permissions\ndefault_permissions = \":danger-full-access\"\n\n[allowed_permission_profiles]\n\":danger-full-access\" = true\n";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

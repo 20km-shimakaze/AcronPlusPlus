@@ -15,7 +15,7 @@ try {
     $data = @{}
     foreach ($field in ([xml]$_.ToXml()).Event.EventData.Data) { $data[$field.GetAttribute('Name')] = $field.InnerText }
     $app = $data['AppName']
-    if ($app -in @('Codex.exe','codex-plus-plus.exe','CodexPlusPlus.exe','codex-plus-launcher.exe') -or
+    if ($app -in @('Codex.exe','acron-plus-plus.exe','AcronPlusPlus.exe','codex-plus-launcher.exe') -or
         ($app -eq 'ChatGPT.exe' -and $data['PackageFullName'] -like 'OpenAI.Codex_*')) {
       $time = ([DateTimeOffset]$_.TimeCreated).ToUnixTimeMilliseconds()
       $module = [System.IO.Path]::GetFileName($data['ModuleName'])
@@ -43,7 +43,7 @@ fn summarize(text: &str) -> Value {
             continue;
         };
         let app = app.to_ascii_lowercase();
-        if !matches!(app.as_str(), "codex.exe" | "codex-plus-plus.exe" | "codexplusplus.exe" | "codex-plus-launcher.exe" | "chatgpt.exe") {
+        if !matches!(app.as_str(), "codex.exe" | "acron-plus-plus.exe" | "acronplusplus.exe" | "codex-plus-launcher.exe" | "chatgpt.exe") {
             continue;
         }
         let (Ok(time), Some(code)) = (time.parse::<u64>(), hex(exception, 8)) else {
@@ -94,7 +94,7 @@ mod tests {
     fn preserves_two_processes_and_fault_location_without_inferring_a_cause() {
         let data = summarize(concat!(
             "1797000000456\tCodex.exe\t26.1.2.3\tKERNELBASE.dll\tc0000409\t00000abc\r\n",
-            "1797000000123\tcodex-plus-plus.exe\t2.9.12.0\tcodex-plus-plus.exe\t0xC0000409\t103d\r\n",
+            "1797000000123\tacron-plus-plus.exe\t2.9.12.0\tacron-plus-plus.exe\t0xC0000409\t103d\r\n",
         ));
         assert_eq!(data["events"].as_array().unwrap().len(), 2);
         assert_eq!(data["events"][0]["exceptionCode"], "0xC0000409");

@@ -3,57 +3,10 @@ import { CheckCircle2, Copy, Download, Info, Loader2, Trash2, TriangleAlert, Cir
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { noticeDuration, noticeTone } from "./notice-model";
-import { ReleaseNotes } from "./ReleaseNotes";
 import { t, tf } from "@/i18n";
 import { useModalShell } from "./use-modal-shell";
 import type { LiveConflictResolution, NoticeState, ProviderImportRequest, SessionIndexCleanupCandidate, TaskProgress, UpdateResult } from "./app-types";
 import { Metric, TaskProgressBox, Toolbar } from "./app-shared";
-
-export function UpdateDialog({ update, progress, downloaded = false, onClose, onSkipVersion, onMuteToday, onUpdate, onOpenUrl }: {
-  update: UpdateResult;
-  progress: TaskProgress;
-  /** 安装包已在后台下好：主按钮写「立即安装」。 */
-  downloaded?: boolean;
-  onClose: () => void;
-  onSkipVersion: () => void;
-  onMuteToday: () => void;
-  onUpdate: () => void;
-  onOpenUrl: (url: string) => void;
-}) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => { if (dialog?.open) dialog.close(); };
-  }, []);
-
-  return (
-    <dialog className="modal-card update-dialog" ref={dialogRef} aria-labelledby="update-dialog-title" aria-describedby="update-dialog-description" onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <div className="modal-head">
-        <div>
-          <h2 id="update-dialog-title">{tf("发现新版本 {0}", [update.latestVersion ?? ""])}</h2>
-          <p id="update-dialog-description">{tf("当前版本 {0}", [update.currentVersion])}</p>
-        </div>
-        <button className="toast-close" onClick={onClose} type="button" aria-label={t("关闭更新提示")}>×</button>
-      </div>
-      <div className="update-dialog-body">
-        <ReleaseNotes markdown={update.releaseSummary || t("发现可用更新。")} onOpenUrl={onOpenUrl} />
-      </div>
-      <TaskProgressBox completedTitle={t("上次更新结果")} progress={progress} title={t("安装包更新进度")} />
-      <p className="update-dialog-hint">{t("也可随时在「设置 → 版本与更新」里检查和安装。")}</p>
-      {!update.assetName || !update.assetUrl ? <p className="update-dialog-hint">{t("此版本暂未提供适用于当前系统的安装包。")}</p> : null}
-      <Toolbar className="update-dialog-actions">
-        <Button autoFocus disabled={progress.active || !update.assetName || !update.assetUrl} onClick={onUpdate}>
-          <Download className="h-4 w-4" />
-          {progress.active ? t("正在安装…") : downloaded ? t("立即安装") : t("立即更新")}
-        </Button>
-        <Button variant="secondary" onClick={onClose}>{t("关闭提示")}</Button>
-        <Button variant="ghost" onClick={onMuteToday}>{t("今日不再提示")}</Button>
-        <Button variant="ghost" onClick={onSkipVersion}>{t("跳过此版本")}</Button>
-      </Toolbar>
-    </dialog>
-  );
-}
 
 export function NoticeDialog({
   notice,
@@ -142,7 +95,7 @@ export function LiveConflictDialog({
         </div>
         <div className="confirm-modal-body">
           <p className="modal-message">
-            {tf("当前生效的 config.toml / auth.json 里的供应商地址，和「{0}」保存的不一样。可能是其它工具改过，也可能是你手动改的，Codex++ 无法自动判断该保留哪一份。", [profileName])}
+            {tf("当前生效的 config.toml / auth.json 里的供应商地址，和「{0}」保存的不一样。可能是其它工具改过，也可能是你手动改的，Acron++ 无法自动判断该保留哪一份。", [profileName])}
           </p>
           <p className="modal-message">{tf("导入为新供应商：把当前生效的地址和 Key 保存成一个新供应商，「{0}」保持原样，然后继续切换。", [profileName])}</p>
           <p className="modal-message">{tf("放弃实时改动：先把当前生效的文件备份一份，「{0}」保持原样，然后继续切换。", [profileName])}</p>
@@ -253,8 +206,8 @@ export function PendingProviderImportDialog({
       <div className="modal-card provider-import-modal" {...dialogProps}>
         <div className="modal-head">
           <div>
-            <h2 id={titleId}>{t("导入 Codex++ 供应商")}</h2>
-            <p>{toPool ? t("检测到来自网页的供应商导入请求，确认后会加进共享供应商，并自动从上游获取模型。") : t("检测到来自网页的供应商配置导入请求，确认后会写入本机 Codex++。")}</p>
+            <h2 id={titleId}>{t("导入 Acron++ 供应商")}</h2>
+            <p>{toPool ? t("检测到来自网页的供应商导入请求，确认后会加进共享供应商，并自动从上游获取模型。") : t("检测到来自网页的供应商配置导入请求，确认后会写入本机 Acron++。")}</p>
           </div>
           <button aria-label={t("关闭")} className="toast-close" onClick={onDismiss} type="button">×</button>
         </div>

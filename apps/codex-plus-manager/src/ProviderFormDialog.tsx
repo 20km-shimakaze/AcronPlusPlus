@@ -597,7 +597,7 @@ export function ProviderFormDialog({
                     ) : null}
               </div>
             </details>
-            {/* 自定义请求头（#3075）：和直连模式「高级兼容选项」里的同一套编辑行与规则；订阅账号的请求头由 Codex++ 自己定，不开放。 */}
+            {/* 自定义请求头（#3075）：和直连模式「高级兼容选项」里的同一套编辑行与规则；订阅账号的请求头由 Acron++ 自己定，不开放。 */}
             {!subscriptionEditing ? (
               <details
                 className="pf-fold"

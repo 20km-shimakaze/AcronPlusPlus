@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans` 按任务执行。每一步使用 checkbox（`- [ ]`）跟踪。
 
-**Goal:** 为 Codex++ 供应商配置添加 Codex-only 的 MCP、skills、plugins 上下文管理，并支持供应商级上下文勾选、上下文大小和压缩上下文大小。
+**Goal:** 为 Acron++ 供应商配置添加 Codex-only 的 MCP、skills、plugins 上下文管理，并支持供应商级上下文勾选、上下文大小和压缩上下文大小。
 
 **Architecture:** 核心层负责 TOML 结构化解析、过滤、合并和校验；Tauri 命令层负责把核心能力暴露给前端并维持 settings 保存流程；前端在供应商配置页展示公共上下文库和每个供应商的选择。切换供应商时只把当前供应商勾选的公共上下文项合并进 live `~/.codex/config.toml`。
 
@@ -534,9 +534,9 @@ fn apply_relay_files_with_context_selection_writes_only_selected_context() {
 
     codex_plus_core::relay_config::apply_relay_files_to_home_with_context(
         temp.path(),
-        r#"model_provider = "CodexPlusPlus"
-[model_providers.CodexPlusPlus]
-name = "CodexPlusPlus"
+        r#"model_provider = "AcronPlusPlus"
+[model_providers.AcronPlusPlus]
+name = "AcronPlusPlus"
 wire_api = "responses"
 requires_openai_auth = true
 base_url = "https://relay.example/v1"
@@ -577,7 +577,7 @@ fn apply_relay_files_with_context_rejects_invalid_context_token_values() {
 
     let error = codex_plus_core::relay_config::apply_relay_files_to_home_with_context(
         temp.path(),
-        r#"model_provider = "CodexPlusPlus""#,
+        r#"model_provider = "AcronPlusPlus""#,
         r#"{"OPENAI_API_KEY":"sk-new"}"#,
         "",
         &selection,
@@ -1431,13 +1431,13 @@ Expected: `tsc --noEmit` 通过。
 Run:
 
 ```powershell
-Get-Process | Where-Object { $_.ProcessName -in @('codex-plus-plus','codex-plus-plus-manager') } | Select-Object ProcessName,Id,Path
+Get-Process | Where-Object { $_.ProcessName -in @('acron-plus-plus','acron-plus-plus-manager') } | Select-Object ProcessName,Id,Path
 ```
 
 Expected: 无输出。如果有输出，运行：
 
 ```powershell
-Get-Process | Where-Object { $_.ProcessName -in @('codex-plus-plus','codex-plus-plus-manager') } | Stop-Process -Force
+Get-Process | Where-Object { $_.ProcessName -in @('acron-plus-plus','acron-plus-plus-manager') } | Stop-Process -Force
 ```
 
 - [ ] **Step 6: Release 构建**
@@ -1453,7 +1453,7 @@ Working directory: `apps/codex-plus-manager`
 Expected: 构建成功，并输出：
 
 ```text
-Built application at: E:\Desktop\CodexPlusPlus\target\release\codex-plus-plus-manager.exe
+Built application at: E:\Desktop\AcronPlusPlus\target\release\acron-plus-plus-manager.exe
 ```
 
 - [ ] **Step 7: 最终状态检查**

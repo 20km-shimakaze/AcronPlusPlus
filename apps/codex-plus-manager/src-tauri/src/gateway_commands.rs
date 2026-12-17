@@ -142,11 +142,11 @@ pub struct GatewayAgentView {
     /// 网关默认模型的成员与可编辑共享供应商不一致时，界面只显示模型 ID。
     pub default_model_differs: bool,
     pub models: Vec<String>,
-    /// 开着网关、但配置已被别的工具改掉（请求不再经过 Codex++）。
+    /// 开着网关、但配置已被别的工具改掉（请求不再经过 Acron++）。
     pub drift: Option<codex_plus_core::gateway::drift::Drift>,
     /// 配置证据与真实网关流量合并后的诊断。
     pub diagnostics: Option<codex_plus_core::gateway::diagnostics::AgentDiagnostics>,
-    /// Agent 自带的模型（用它自己的登录或 Key 直连厂商，不经 Codex++）；没有时为 None。
+    /// Agent 自带的模型（用它自己的登录或 Key 直连厂商，不经 Acron++）；没有时为 None。
     pub own_models: Option<codex_plus_core::gateway::own_models::OwnModels>,
     /// Claude Code 没接入、正直连共享供应商里的一家时，那一家的 id（Claude 页「直连」标「使用中」）。
     pub direct_pool_provider: Option<String>,
@@ -212,7 +212,7 @@ pub struct NativeAuthState {
     pub local_login: bool,
     /// 「本地账号」现在不能用的原因（官方登录供应商等），下拉里置灰并显示。
     pub local_login_blocked_reason: Option<String>,
-    /// 选了「本地账号」但没开自动接管：从 Dock 直接打开的 Codex 没有本地后端，要提醒从 Codex++ 启动。
+    /// 选了「本地账号」但没开自动接管：从 Dock 直接打开的 Codex 没有本地后端，要提醒从 Acron++ 启动。
     pub local_login_launch_hint: Option<String>,
 }
 
@@ -826,7 +826,7 @@ fn native_auth_state() -> anyhow::Result<NativeAuthState> {
 }
 
 const LOCAL_LOGIN_LAUNCH_HINT: &str =
-    "虚拟账号要从 Codex++ 启动 Codex 才生效；想直接打开 Codex 也生效，请先在首页打开「自动接管官方 App」";
+    "虚拟账号要从 Acron++ 启动 Codex 才生效；想直接打开 Codex 也生效，请先在首页打开「自动接管官方 App」";
 
 fn codex_on_gateway(
     settings: &codex_plus_core::settings::BackendSettings,
@@ -1371,7 +1371,7 @@ pub fn save_gateway_binding(
     })();
     let name = codex_plus_core::tools::tool_display_name(&ToolId::parse(&agent));
     respond(
-        &format!("{name} 已接入 Codex++ 本地服务，新开的会话生效。"),
+        &format!("{name} 已接入 Acron++ 本地服务，新开的会话生效。"),
         "接入网关失败",
         result,
     )
@@ -1397,7 +1397,7 @@ pub fn disable_gateway_binding(
     )
 }
 
-/// 选 Agent 自带的模型：接入着就断开并还原，再把模型写进 Agent 自己的配置（直连，不经 Codex++）。
+/// 选 Agent 自带的模型：接入着就断开并还原，再把模型写进 Agent 自己的配置（直连，不经 Acron++）。
 #[tauri::command]
 pub fn use_gateway_own_model(
     agent: String,
@@ -1427,13 +1427,13 @@ pub fn use_gateway_own_model(
     let notice = if result.is_ok() { codex_login_fallback_notice(&agent) } else { "" };
     let name = codex_plus_core::tools::tool_display_name(&ToolId::parse(&agent));
     respond(
-        &format!("{name} 已改用自带的 {}，直连、不经 Codex++，新开的会话生效。{notice}", model.trim()),
+        &format!("{name} 已改用自带的 {}，直连、不经 Acron++，新开的会话生效。{notice}", model.trim()),
         "切换失败",
         result,
     )
 }
 
-/// Claude 页的「直连」：Claude Code 直接连共享供应商里的一家（Anthropic 协议、用 Key 的），不经 Codex++。
+/// Claude 页的「直连」：Claude Code 直接连共享供应商里的一家（Anthropic 协议、用 Key 的），不经 Acron++。
 /// 接入着时和「断开并还原」一样要先拿断开预览的 token。
 #[tauri::command]
 pub fn use_claude_code_pool_provider(
@@ -1457,7 +1457,7 @@ pub fn use_claude_code_pool_provider(
         codex_plus_core::gateway::claude_direct::use_pool_provider(&ctx, &settings, &id, model.as_deref())
     })();
     respond(
-        "Claude Code 已改为直连这家供应商，不经 Codex++，新开的会话生效。",
+        "Claude Code 已改为直连这家供应商，不经 Acron++，新开的会话生效。",
         "切换失败",
         result,
     )
@@ -1700,7 +1700,7 @@ pub struct GatewayPortPayload {
     pub env_port: Option<u16>,
     /// 本进程常驻本地服务正在监听的端口；没在跑时为空。
     pub running_port: Option<u16>,
-    /// 改过端口、还没重启 Codex++：正在监听的端口和下次启动的端口不一样。
+    /// 改过端口、还没重启 Acron++：正在监听的端口和下次启动的端口不一样。
     pub restart_required: bool,
 }
 
@@ -1724,7 +1724,7 @@ pub fn load_gateway_port() -> CommandResult<GatewayPortPayload> {
 /// 改本地网关端口：只写持久化端口文件，不动正在监听的服务。
 ///
 /// 不当场切换：Codex、Claude 等 Agent 的配置里写着旧端口，正在跑的会话也连着旧端口，
-/// 运行中换端口会让它们一起断。重启 Codex++ 后常驻服务按新端口监听，
+/// 运行中换端口会让它们一起断。重启 Acron++ 后常驻服务按新端口监听，
 /// 启动流程（`start_from_saved_state` → `reapply_if_port_changed`）会把走网关的 Agent 改到新端口。
 #[tauri::command]
 pub async fn save_gateway_port(port: u32) -> CommandResult<GatewayPortPayload> {
@@ -1735,7 +1735,7 @@ pub async fn save_gateway_port(port: u32) -> CommandResult<GatewayPortPayload> {
     .await;
     match result {
         Ok(Ok(true)) => ok(
-            "本地网关端口已保存。完全退出 Codex++（含托盘）后重新打开生效；走网关的 Agent 会在启动时改到新端口，没跟上的在「智能体」页重新接入一次。",
+            "本地网关端口已保存。完全退出 Acron++（含托盘）后重新打开生效；走网关的 Agent 会在启动时改到新端口，没跟上的在「智能体」页重新接入一次。",
             gateway_port_payload(),
         ),
         Ok(Ok(false)) => ok("端口没有变化。", gateway_port_payload()),
@@ -1792,7 +1792,7 @@ pub fn save_gateway_image_inline(
     respond("生图选项已保存。", "保存生图选项失败", result)
 }
 
-/// 模型下拉里列不列这个 Agent 自带的模型（直连，不经 Codex++）。
+/// 模型下拉里列不列这个 Agent 自带的模型（直连，不经 Acron++）。
 #[tauri::command]
 pub fn save_gateway_own_models_shown(
     agent: String,
@@ -4483,7 +4483,7 @@ pub fn start_from_saved_state_in_background() {
 
 /// 管理器启动时：有 Agent 开着网关就拉起常驻 helper，并在端口变化或退出 / 更新前恢复过直连的情况下重写配置。
 pub fn start_from_saved_state() {
-    // Codex 在 WSL 里运行时（仅 Windows）定期核对网关的 WSL 网卡地址：WSL 往往比 Codex++ 晚启动（#2773）。
+    // Codex 在 WSL 里运行时（仅 Windows）定期核对网关的 WSL 网卡地址：WSL 往往比 Acron++ 晚启动（#2773）。
     codex_plus_core::wsl_network::start_codex_gateway_wsl_watch();
     // 「工作位置：WSL」配置同步（#3235，仅 Windows、默认关闭）：开着时把 Windows 侧配置的变化带到 WSL 侧。
     codex_plus_core::wsl_sync::start_codex_wsl_sync_watch();
@@ -4565,7 +4565,7 @@ pub fn restore_for_uninstall() {
     );
 }
 
-/// 更新没装成、Codex++ 继续运行：把更新前恢复成直连的 Agent 重新接回网关。
+/// 更新没装成、Acron++ 继续运行：把更新前恢复成直连的 Agent 重新接回网关。
 pub fn undo_restore_for_update() {
     start_from_saved_state();
 }

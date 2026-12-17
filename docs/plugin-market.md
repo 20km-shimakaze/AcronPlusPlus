@@ -75,7 +75,7 @@ Codex 26.1117 的插件请求只走 MessagePort RPC（capnweb 帧 `["push", ["pi
 索引生成示例：
 
 ```sh
-node scripts/build-plugin-market-index.mjs /path/to/CodexPlusPlusFullPluginCache /tmp/plugin-index-v2.json
+node scripts/build-plugin-market-index.mjs /path/to/AcronPlusPlusFullPluginCache /tmp/plugin-index-v2.json
 ```
 
 条目里的 `hasApps` / `hasMcp` 标出包内有没有 `.app.json` / `.mcp.json`；没有这两项的旧索引只能显示「需服务授权」，分不出是哪一种。

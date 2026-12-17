@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 
-// #3233：Codex 皮肤页的「壁纸透出」滑块。值存在 Codex++ 设置里，经 /dream-skin 的 transparency 动作提交。
+// #3233：Codex 皮肤页的「壁纸透出」滑块。值存在 Acron++ 设置里，经 /dream-skin 的 transparency 动作提交。
 const page = readFileSync(new URL("../../../assets/inject/renderer-inject/96-dream-skin-page.js", import.meta.url), "utf8");
 
 type Request = { path: string; payload: Record<string, unknown> };

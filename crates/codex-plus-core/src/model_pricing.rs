@@ -272,7 +272,7 @@ pub async fn load_catalog(refresh: bool) -> anyhow::Result<(PriceCatalog, u64)> 
 }
 
 async fn download() -> anyhow::Result<String> {
-    let client = crate::http_client::proxied_client("codex-plus-plus")?;
+    let client = crate::http_client::proxied_client("acron-plus-plus")?;
     let response = tokio::time::timeout(DOWNLOAD_TIMEOUT, client.get(PRICE_CATALOG_URL).send())
         .await
         .context("下载价格表超时")??;

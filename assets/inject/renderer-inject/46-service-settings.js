@@ -1,9 +1,9 @@
   /**
-   * Codex++ 设置页里「语音输入」「下一步建议」两个内置拓展的服务配置：地址、模型、Key、超时等。
+   * Acron++ 设置页里「语音输入」「下一步建议」两个内置拓展的服务配置：地址、模型、Key、超时等。
    * 以前只在管理器的增强页里能改；现在管理器只留增强总开关，这些都只在这里改。
    *
    * 分工：
-   *   - 值存在 Codex++ 后端设置，经 /settings/set 合并写入（dictation 是嵌套对象，只发这次改的字段）。
+   *   - 值存在 Acron++ 后端设置，经 /settings/set 合并写入（dictation 是嵌套对象，只发这次改的字段）。
    *   - Key 不回页面（/settings/get 只给 dictation.apiKeyConfigured / codexAppStepwiseApiKeyConfigured）：
    *     输入框留空表示不改，填了失焦才写；「清除」写空串。
    *   - 本地模型下载、全局热键经 /dictation/local-model/*、/dictation/global-hotkey* 走管理器，
@@ -366,14 +366,14 @@
   function codexPlusNativeBrowserPatchLabel(state) {
     switch (state) {
       case "disabled": return "兼容选项未启用";
-      case "not_started": return "等待下次启动 Codex++；保存设置不会自动重启";
+      case "not_started": return "等待下次启动 Acron++；保存设置不会自动重启";
       case "waiting_for_runtime": return "等待原生插件生成运行时";
       case "prepared": return "兼容服务文件已准备，等待原生工作进程加载";
       case "restored": return "服务文件已恢复；扩展保留的请求标识不受此操作影响";
       case "runtime_unverified": return "未应用旧版兼容补丁：当前运行时版本不匹配";
       case "blocked": return "兼容补丁文件检查或恢复受阻，已保留文件";
       case "unsupported": return "此平台未提供 Edge / Chrome 请求标识兼容补丁";
-      case "stale": return "状态已过期；需启动本版本 Codex++ 后重新检查";
+      case "stale": return "状态已过期；需启动本版本 Acron++ 后重新检查";
       default: return "无法读取兼容补丁状态";
     }
   }
@@ -874,7 +874,7 @@
   }
 
   /**
-   * 打开 Codex++ 设置页并滚到某一节（悬浮球的「配置」用它，不再打开管理器）。
+   * 打开 Acron++ 设置页并滚到某一节（悬浮球的「配置」用它，不再打开管理器）。
    * 清单可能还在读，节要等它渲染出来，所以短时间内重试几次。
    */
   function openCodexPlusServiceSettings(section) {

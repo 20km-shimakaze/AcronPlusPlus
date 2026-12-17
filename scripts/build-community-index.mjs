@@ -2,7 +2,7 @@
 /**
  * 市场仓库每小时汇总脚本：扫描 GitHub 上带 `topic:codexpp-extension` 的仓库，
  * 拉取 `codexpp.json`、Release 包下载量、预览图地址、自动安全体检分级与低质量测试包标记，
- * 生成零 API 限额消耗的 `community.json` 供 Codex++ 客户端与 Web 拓展广场读取。
+ * 生成零 API 限额消耗的 `community.json` 供 Acron++ 客户端与 Web 拓展广场读取。
  *
  * 用法：GITHUB_TOKEN=<token> node scripts/build-community-index.mjs [输出路径]
  */
@@ -14,7 +14,7 @@ const TOKEN = (process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "").trim();
 const OUTPUT_PATH = process.argv[2] || path.resolve(process.cwd(), "community.json");
 
 function headers(url, accept = "application/vnd.github+json") {
-  const result = { Accept: accept, "User-Agent": "CodexPlusPlus-Community-Indexer/1.0" };
+  const result = { Accept: accept, "User-Agent": "AcronPlusPlus-Community-Indexer/1.0" };
   // 令牌只发往 api.github.com，不发给 raw.githubusercontent.com 或其他主机。
   if (TOKEN && url.startsWith("https://api.github.com/")) {
     result.Authorization = `Bearer ${TOKEN}`;
@@ -98,7 +98,7 @@ function computeSafetyProfile(manifest = {}) {
     return {
       level: "readonly",
       label: "只读本地",
-      summary: "仅在界面运行并读取 Codex++ 白名单本地只读数据，不改写请求或启动后台进程",
+      summary: "仅在界面运行并读取 Acron++ 白名单本地只读数据，不改写请求或启动后台进程",
     };
   }
   return {

@@ -219,7 +219,7 @@ const demoSettings = {
 // `?codexMode=aggregate`：Codex 已经经本地服务（聚合），「连接与供应商」落在聚合视图；截 README 配图用。
 // 和正式版一样，接入时直连列表里多一个本地服务托管的供应商，activeRelayId 指着它。
 if (new URLSearchParams(window.location.search).get("codexMode") === "aggregate") {
-  demoSettings.relayProfiles.push({ ...demoSettings.relayProfiles[0], id: "codex-plus-gateway", name: "Codex++", baseUrl: "http://127.0.0.1:63130/v1", upstreamBaseUrl: "http://127.0.0.1:63130/v1" });
+  demoSettings.relayProfiles.push({ ...demoSettings.relayProfiles[0], id: "codex-plus-gateway", name: "Acron++", baseUrl: "http://127.0.0.1:63130/v1", upstreamBaseUrl: "http://127.0.0.1:63130/v1" });
   demoSettings.activeRelayId = "codex-plus-gateway";
 }
 
@@ -511,7 +511,7 @@ const demoRequestFlow = (limit: number) => {
     const generating = scenario === "generating" || scenario === "mixed";
     const history = [
       { ...demoRequest(9997, 5, demoFlowTemplates[0]), id: "flow-history-ok", durationMs: 3600, usage: { inputTokens: 25000, outputTokens: 244 }, state: "success", success: true },
-      { ...demoRequest(9998, 6, { ...demoFlowTemplates[0], relayId: "jojo", relayName: "jojocodemax" }),
+      { ...demoRequest(9998, 6, { ...demoFlowTemplates[0], relayId: "relaydemo", relayName: "relaydemo" }),
         id: "flow-history-error", durationMs: 1200, state: "failed", success: false, statusCode: 429, error: "模拟历史请求：上游限流（429）" },
     ];
     if (scenario === "idle") return history;
@@ -525,7 +525,7 @@ const demoRequestFlow = (limit: number) => {
       error: scenario === "error" ? "模拟请求：上游返回 HTTP 500" : null,
       success: scenario === "done", statusCode: scenario === "error" ? 500 : 200 };
     const concurrent = scenario === "mixed" ? [{ ...active, id: "flow-preview-parallel", phase: "waiting",
-      firstTokenMs: null, estimatedOutputTokens: null, relayId: "jojo", relayName: "jojocodemax" }] : [];
+      firstTokenMs: null, estimatedOutputTokens: null, relayId: "relaydemo", relayName: "relaydemo" }] : [];
     return [active, ...concurrent, ...history].slice(0, limit);
   }
   if (now >= demoFlow.nextAt) {
@@ -577,24 +577,10 @@ const agentCacheReport = {
     cacheGroup("codex-tmp", "Codex", "temporary", 894, 0, 0),
     cacheGroup("claude-cache", "Claude", "cache", 23, 23, 120),
     cacheGroup("claude-logs", "Claude", "logs", 36, 36, 40),
-    cacheGroup("plus-update", "Codex++", "update", 459, 459, 2),
-    cacheGroup("plus-cache", "Codex++", "cache", 0.07, 0.07, 6),
+    cacheGroup("plus-update", "Acron++", "update", 459, 459, 2),
+    cacheGroup("plus-cache", "Acron++", "cache", 0.07, 0.07, 6),
   ],
 };
-
-// 推荐内容演示数据：中性名称，横幅用内联 SVG（尺寸和真实广告图一样大），不请求外部图片。
-const demoBanner = (label: string, hue: number) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="hsl(${hue} 60% 18%)"/><stop offset="1" stop-color="hsl(${hue + 40} 60% 30%)"/></linearGradient></defs><rect width="1600" height="640" fill="url(#g)"/><text x="400" y="360" font-family="Helvetica" font-size="120" font-weight="700" fill="white">${label}</text></svg>`)}`;
-const demoAds = [
-  // preset：「添加供应商」目录里的赞助商预设，和线上清单一样只来自赞助位。
-  { id: "demo-a", type: "sponsor", title: L("示例中转站 A", "Example Relay A"), description: L("稳定的 API 中转服务，支持主流模型与图像能力，适合日常开发和团队协作。", "A stable API relay for mainstream models and image generation, for daily development and team work."), url: "https://example.com/a", image: demoBanner("Relay A", 220), highlights: [L("价格划算", "Good value"), L("稳定接入", "Stable"), L("高缓存命中", "High cache hits")], preset: { id: "demo-relay-a", name: L("示例中转站 A", "Example Relay A"), baseUrl: "https://a.example.com/v1", protocol: "responses", model: "gpt-5.5" } },
-  { id: "demo-b", type: "sponsor", title: L("示例聚合平台 B", "Example Hub B"), description: L("一个 Key 访问多家模型，兼容 Claude Code 等工具。", "One key for many model vendors, works with Claude Code and more."), url: "https://example.com/b", image: demoBanner("Hub B", 280), highlights: [L("多模型", "Many models"), L("兼容 Claude Code", "Claude Code ready")], preset: { id: "demo-hub-b", name: L("示例聚合平台 B", "Example Hub B"), baseUrl: "https://b.example.com/v1", protocol: "chatCompletions", model: "" } },
-  { id: "demo-c", type: "sponsor", title: L("示例服务 C", "Example Service C"), description: L("开放、稳定、高性价比的模型中转。", "An open, stable and affordable model relay."), url: "https://example.com/c", image: demoBanner("Service C", 20), highlights: [L("按量计费", "Pay as you go")] },
-  { id: "demo-e", type: "sponsor", title: L("示例云 E", "Example Cloud E"), description: L("150+ 主流模型，企业级 MaaS，按需选用，适合团队统一采购和管理。这一句故意写得很长，用来检查一行说明超出宽度时会不会把页面撑宽。", "150+ mainstream models, enterprise MaaS, pick what you need; built for teams that buy and manage centrally. This line is deliberately long to check it never widens the page."), url: "https://example.com/e", image: demoBanner("Cloud E", 200), highlights: [L("150+ 模型", "150+ models"), L("企业级", "Enterprise")] },
-  { id: "demo-f", type: "sponsor", title: L("示例站 F", "Example Site F"), description: L("兼容 OpenAI / Anthropic 协议。", "OpenAI / Anthropic compatible."), url: "https://example.com/f", highlights: [L("支持开票", "Invoices available")] },
-  { id: "demo-g", type: "sponsor", title: L("示例平台 G", "Example Platform G"), description: L("国内直连，低延迟。", "Direct, low-latency access."), url: "https://example.com/g", image: demoBanner("G", 120), highlights: [] },
-  { id: "demo-d", type: "normal", title: L("示例教程", "Example guide"), description: L("如何把多个 Agent 接到同一个供应商池。", "How to connect several agents to one provider pool."), url: "https://example.com/d", highlights: [] },
-];
 
 // MCP 演示数据：Claude Code 与 Grok 各自已有的服务器（Codex 一列来自设置里的公共配置）。
 // Skills 页演示数据：内置、已安装（启用到不同 Agent）、仓库里未安装的各几条。
@@ -685,7 +671,7 @@ const demoComputerUseTargets = () => ({
 const demoClaudeEnhance = {
   supported: true,
   sourceApp: "/Applications/Claude.app",
-  copyApp: "~/Applications/Claude (Codex++).app",
+  copyApp: "~/Applications/Claude (Acron++).app",
   sourceVersion: "1.3.12",
   copyVersion: "1.3.12",
   prepared: true,
@@ -757,7 +743,7 @@ const demoUserScripts = { enabled: true, claude_enabled: false, skip_next_start:
       ],
       config: { minutes: 25, sound: true, theme: "red", note: "休息一下\n喝口水", tags: ["工作"], webhook: { url: "", retry: 1 } } } },
   { key: "user:future-ext", name: "未来拓展", source: "user", kind: "package", enabled: true, status: "failed",
-    error: "需要拓展 API v2，当前 Codex++ 提供 v1，请升级 Codex++", package: { id: "future-ext", version: "1.0.0", description: "", engine: 2, routes: [] } },
+    error: "需要拓展 API v2，当前 Acron++ 提供 v1，请升级 Acron++", package: { id: "future-ext", version: "1.0.0", description: "", engine: 2, routes: [] } },
   { key: "user:claude-extension-demo", name: "Claude 连通测试", source: "user", kind: "package",
     enabled: false, claude_enabled: true, status: "disabled", error: "",
     package: { id: "claude-extension-demo", version: "0.1.0", description: "按钮、后台工具与会话事件", engine: 1, routes: [], backend: true,
@@ -767,6 +753,7 @@ const settingsResult = () => ok({ revision: "web-preview", settings: demoSetting
 
 export async function invoke<T = unknown>(command: string, args: Record<string, unknown> = {}): Promise<T> {
   switch (command) {
+    case "oak_bind_codex": throw new Error(L("请在 Acron++ 桌面版中绑定 Oak。", "Connect with Oak in the Acron++ desktop app."));
     case "list_tools": return tools as T;
     case "test_gateway_provider": return ok({ ok: true, model: args.model, wireApi: "chat", httpStatus: 200, firstTokenMs: 180, totalMs: 260, reply: "OK", cooldownSeconds: args.id === "zhipu" ? 42 : undefined }) as T;
     case "load_gateway": return gateway as T;
@@ -861,10 +848,6 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
       { agent: "grok", id: "g1", title: L("解释这段正则", "Explain this regex"), cwd: "/Users/demo/Projects/data-tools", updatedAtMs: Date.now() - 5 * 3_600_000 },
     ] : [] }) as T;
     case "load_request_logs": return ok({ entries: demoRequestLogs() }) as T;
-    // 「版本与更新」演示：有新版本，后台下载 1 秒后完成（只下载不安装）。
-    case "check_update": if (!new URLSearchParams(window.location.search).has("showUpdate")) return ok({ currentVersion: "2.9.13", latestVersion: "2.9.13", releaseSummary: "", assetName: null, assetUrl: null, updateAvailable: false, progress: 0 }) as T;
-      return ok({ currentVersion: "2.9.13", latestVersion: "2.9.13", releaseSummary: "### 新增\n- 界面整体重做", assetName: "Codex++-2.3.0.dmg", assetUrl: "https://example.test/Codex++-2.3.0.dmg", updateAvailable: true, downloaded: false, progress: 0 }) as T;
-    case "download_update": await new Promise((resolve) => setTimeout(resolve, 1000)); return ok({ downloaded: true, latestVersion: "2.9.13" }) as T;
     // 「日志与诊断」演示：几条诊断日志（含出错和重试）和一份诊断报告。
     case "read_latest_logs": {
       const now = Date.now();
@@ -878,19 +861,12 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
         line(300_000, "manager.navigation_failed", { error: "route not found: legacy", route: "legacy" }),
         line(60_000, "codex.launch", { status: "ok", pid: 31877, cdp: 9229 }),
       ].join("\n");
-      return ok({ path: "~/Library/Application Support/Codex++/codex-plus.log", text, lines: 7, truncated: true, fileSize: 2_400_000 }) as T;
+      return ok({ path: "~/Library/Application Support/Acron++/codex-plus.log", text, lines: 7, truncated: true, fileSize: 2_400_000 }) as T;
     }
-    case "copy_diagnostics": return ok({ report: JSON.stringify({ generatedAtMs: Date.now(), version: "2.9.13", overview: { codex_app: { status: "found", path: "/Applications/ChatGPT.app" }, codex_version: "26.1027.61615", silent_shortcut: { status: "missing", path: "/Applications/Codex++.app" }, management_shortcut: { status: "missing", path: "/Applications/Codex++.app" }, latest_launch: { status: "stopped", phase: "user_stopped" } } }, null, 2) }) as T;
+    case "copy_diagnostics": return ok({ report: JSON.stringify({ generatedAtMs: Date.now(), version: "2.9.13", overview: { codex_app: { status: "found", path: "/Applications/ChatGPT.app" }, codex_version: "26.1027.61615", silent_shortcut: { status: "missing", path: "/Applications/Acron++.app" }, management_shortcut: { status: "missing", path: "/Applications/Acron++.app" }, latest_launch: { status: "stopped", phase: "user_stopped" } } }, null, 2) }) as T;
     case "load_request_flow": return ok({ entries: demoRequestFlow(Number(args.limit) || 30) }) as T;
-    case "startup_options": return ok({ showUpdate: false }) as T;
     case "consume_pending_manager_navigation": return null as T;
     case "load_overview": return overview as T;
-    // 置顶赞助位默认空；?showAds 放两条，?showAds=N 放 N 条（看首页横幅几个时怎么排）。
-    case "load_ads": {
-      const param = new URLSearchParams(location.search).get("showAds");
-      const count = param === null ? 0 : Number(param) > 1 ? Number(param) : 2;
-      return ok({ version: 1, ads: demoAds, topAds: demoAds.filter((ad) => ad.type === "sponsor").slice(0, count) }) as T;
-    }
     case "fetch_relay_profile_models":
       // 「从上游获取」先列出来勾选：演示上游比列表多几个模型。
       return ok({ models: ["deepseek-v4-pro", "deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-reasoner", "deepseek-chat"] }) as T;
@@ -940,11 +916,11 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
     case "load_auto_takeover_state": return ok({ running: false, enabled: false, message: "演示模式" }) as T;
     case "update_check": return ok({ currentVersion: "2.9.13", latestVersion: "2.9.13", updateAvailable: false }) as T;
     case "refresh_script_market": return ok({ market: { status: "ok", message: "演示模式", updatedAt: "2026-10-26T12:51:00Z", scripts: [
-      { id: "relay-balance", name: "Codex Relay Balance", description: "通用中转站余额与模型用量监控，支持自动读取或手动填写接口、日期范围、Token 明细和实际扣费倍率。", version: "0.3.7", author: "Codex++ Community", tags: ["codex", "relay", "balance", "usage", "quota"], homepage: "https://github.com/demo/relay-balance", script_url: "", installed: false, installedVersion: "", updateAvailable: false },
+      { id: "relay-balance", name: "Codex Relay Balance", description: "通用中转站余额与模型用量监控，支持自动读取或手动填写接口、日期范围、Token 明细和实际扣费倍率。", version: "0.3.7", author: "Acron++ Community", tags: ["codex", "relay", "balance", "usage", "quota"], homepage: "https://github.com/demo/relay-balance", script_url: "", installed: false, installedVersion: "", updateAvailable: false },
       { id: "model-matrix", name: "Codex Model Matrix", description: "紧凑且适配主题的 Codex 模型选择器，配备可拖动吸附的推理强度滑块。", version: "1.0.0", author: "lx", tags: ["codex", "models", "reasoning"], homepage: "https://github.com/demo/model-matrix", script_url: "", installed: true, installedVersion: "1.0.0", updateAvailable: false },
       { id: "context-meter", name: "Codex Context Used Meter", description: "在 Codex App 对话界面显示当前会话上下文余量。", version: "101", author: "Minghou-Lei", tags: ["context", "tokens"], homepage: "", script_url: "", installed: false, installedVersion: "", updateAvailable: false },
     ], packages: [
-      { kind: "package", id: "session-search", name: L("会话搜索", "Session search"), description: L("在侧边栏搜索全部历史会话，回车跳到命中的那一轮。", "Search all past sessions from the sidebar and jump to the matching turn."), version: "1.0.0", author: "Codex++", tags: ["history"], homepage: "", icon: "", updatedAt: "2026-10-30", repo: "BigPizzaV3/codexpp-session-search", tag: "v1.0.0", sha: "9c1e0b7d3a5f6e8c9d0a1b2c3d4e5f6a7b8c4f2a", official: true, channel: "official", installed: false, installedVersion: "", installedSha: "", updateAvailable: false },
+      { kind: "package", id: "session-search", name: L("会话搜索", "Session search"), description: L("在侧边栏搜索全部历史会话，回车跳到命中的那一轮。", "Search all past sessions from the sidebar and jump to the matching turn."), version: "1.0.0", author: "Acron++", tags: ["history"], homepage: "", icon: "", updatedAt: "2026-10-30", repo: "BigPizzaV3/codexpp-session-search", tag: "v1.0.0", sha: "9c1e0b7d3a5f6e8c9d0a1b2c3d4e5f6a7b8c4f2a", official: true, channel: "official", installed: false, installedVersion: "", installedSha: "", updateAvailable: false },
       { kind: "package", id: "word-guard", name: L("命令守卫", "Command guard"), description: L("拦截危险的 shell 命令，并给出更安全的替代写法。", "Block dangerous shell commands and suggest safer alternatives."), version: "1.2.0", author: "alice", tags: ["hooks"], homepage: "", icon: "", updatedAt: "2026-10-28", repo: "alice/codexpp-word-guard", tag: "v1.2.0", sha: "4f2a9c1e0b7d3a5f6e8c9d0a1b2c3d4e5f6a7b8c", official: false, channel: "curated", installed: true, installedVersion: "1.1.0", installedSha: "0b7d3a5f6e8c9d0a1b2c3d4e5f6a7b8c4f2a9c1e", updateAvailable: true },
     ], blockedInstalled: [] }, user_scripts: demoUserScripts }) as T;
     case "load_ccs_providers": return ok({ providers: [] }) as T;
@@ -1020,20 +996,20 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
     }
     case "set_extension_config": return settingsResult() as T;
     case "reload_user_scripts": return settingsResult() as T;
-    // DeepSeek 工具（MCP 与 Skills 页的「Codex++ 提供」一节）
+    // DeepSeek 工具（MCP 与 Skills 页的「Acron++ 提供」一节）
     case "deepseek_tools_request": return {
       config: { configured: args.action === "save" ? Boolean(args.apiKey) : false, keyHint: args.apiKey ? "••••demo" : "", search: args.search ?? true, fetch: args.fetch ?? true },
       serverId: "deepseek_tools",
-      tomlBody: 'command = "/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus"\nargs = ["--codex-plus-deepseek-mcp", "--state-dir", "/Users/demo/.codex-session-delete"]\n',
+      tomlBody: 'command = "/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus"\nargs = ["--codex-plus-deepseek-mcp", "--state-dir", "/Users/demo/.codex-session-delete"]\n',
       staleAgents: [],
       verified: args.action === "verify" ? { results: 1 } : null,
     } as T;
     case "image_mcp_request": {
       const cfg = (args.config as { defaultSize?: string; defaultAspectRatio?: string; extraParams?: unknown[]; outputDir?: string } | undefined) ?? { defaultSize: "", defaultAspectRatio: "", extraParams: [], outputDir: "" };
-      const defaultOutputDir = "/Users/demo/Pictures/Codex++";
+      const defaultOutputDir = "/Users/demo/Pictures/Acron++";
       return {
         serverId: "codex_plus_image",
-        tomlBodies: Object.fromEntries(["claude", "grok"].map((agent) => [agent, `command = "/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus"\nargs = ["--codex-plus-image-mcp", "--state-dir", "/Users/demo/.codex-session-delete", "--agent", "${agent}"]\n`])),
+        tomlBodies: Object.fromEntries(["claude", "grok"].map((agent) => [agent, `command = "/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus"\nargs = ["--codex-plus-image-mcp", "--state-dir", "/Users/demo/.codex-session-delete", "--agent", "${agent}"]\n`])),
         staleAgents: [],
         gatewayReady: true,
         imageModels: ["gpt-image-2", "qwen-image"],
@@ -1050,9 +1026,9 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
     }
     case "extension_creator_request": return {
       status: args.action === "connect" ? "connected" : args.action === "disconnect" ? "disconnected" : "not_connected",
-      message: "", configPath: "~/.codex/config.toml", extensionsDirectory: "~/.config/Codex++/user_scripts",
+      message: "", configPath: "~/.codex/config.toml", extensionsDirectory: "~/.config/Acron++/user_scripts",
     } as T;
-    // 社区拓展演示数据：一个带钩子与后台的、一个只有页面脚本且已安装的、一个需要新版 Codex++ 的。
+    // 社区拓展演示数据：一个带钩子与后台的、一个只有页面脚本且已安装的、一个需要新版 Acron++ 的。
     case "extension_publish_request": {
       const payload = args.payload as { id?: string; repoName?: string; version?: string } | undefined;
       const report = { id: payload?.id, name: L("字数统计", "Word count"), version: "1.0.0", description: L("统计输入框字数", "Count characters"), errors: [], warnings: [], secrets: [], files: 4, bytes: 5120, hasReadme: false, hasLicense: false, hasPreview: true, hasScreenshots: false, publishedRepo: null, suggestedRepoName: `codexpp-${payload?.id}`, gh: { ready: true, account: "demo-user" } };
@@ -1105,7 +1081,7 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
           rows: [
             { id: "greet", module: "dsh-greet-bundle", status: "compatible", kind: "plugin", reasons: [], notes: [], mappings: ["instructions", "PreToolUse", "Stop"], tools: [{ name: "greet", description: "Greet someone by name." }],
               configSchema: { type: "object", dict: { greeting: { type: "string", meta: { default: "Hello", description: L("问候语", "Greeting") } }, punctuation: { type: "union", list: [{ type: "const", value: "!" }, { type: "const", value: "." }], meta: { default: "!" } }, times: { type: "number", meta: { default: 1, min: 1, max: 5 } } } } },
-            { id: "session-tool", module: "./session.js", status: "incompatible", kind: "plugin", reasons: [L("依赖 Codex++ 不提供的服务：sessions（属于 dsh 的 agent 循环 / 会话 / 模型等运行时）", "Needs services Codex++ does not provide: sessions")], notes: [], tools: [] },
+            { id: "session-tool", module: "./session.js", status: "incompatible", kind: "plugin", reasons: [L("依赖 Acron++ 不提供的服务：sessions（属于 dsh 的 agent 循环 / 会话 / 模型等运行时）", "Needs services Acron++ does not provide: sessions")], notes: [], tools: [] },
             { id: "demo-mcp", module: "@deepseek-ai/dsh-mcp-client", status: "compatible", kind: "mcp", reasons: [], notes: [L("MCP 配置可导入 Codex；reconnect、toolCallTimeoutMs 等 dsh 专属字段会被丢弃", "The MCP config can be imported into Codex; dsh-only fields are dropped")], tools: [] },
           ],
         },
@@ -1146,10 +1122,10 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
       if (action === "loadPending" || action === "dismissPending") {
         return ok({ pending: null, fingerprint: "" }) as T;
       }
-      if (action === "buildSkillLink") return ok({ url: "codexplusplus://v1/import/skill?repo=demo/repo&id=demo" }) as T;
-      if (action === "buildMcpLink") return ok({ url: "codexplusplus://v1/import/mcp?configB64=" + btoa(JSON.stringify({ mcpServers: { demo: { url: "https://example.invalid/mcp" } } })) }) as T;
+      if (action === "buildSkillLink") return ok({ url: "acronplusplus://v1/import/skill?repo=demo/repo&id=demo" }) as T;
+      if (action === "buildMcpLink") return ok({ url: "acronplusplus://v1/import/mcp?configB64=" + btoa(JSON.stringify({ mcpServers: { demo: { url: "https://example.invalid/mcp" } } })) }) as T;
       if (action === "buildProviderLink" || action === "buildPromptLink") {
-        return ok({ url: "codexplusplus://v1/import/provider?name=Demo&baseUrl=https%3A%2F%2Fapi.example.com%2Fv1&apiKey=YOUR_API_KEY&wireApi=responses&target=pool" }) as T;
+        return ok({ url: "acronplusplus://v1/import/provider?name=Demo&baseUrl=https%3A%2F%2Fapi.example.com%2Fv1&apiKey=YOUR_API_KEY&wireApi=responses&target=pool" }) as T;
       }
       return ok({ kind: "mcp", importedCount: 1, agents: ["codex"] }) as T;
     }
@@ -1210,7 +1186,7 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
         const link = String((args.payload as { link?: string })?.link ?? "");
         const chat = /^https:\/\/chatgpt\.com\/c\/([a-zA-Z0-9][a-zA-Z0-9-]{7,127})$/.exec(link);
         if (chat && action === "checkResource") return ok({ label: `ChatGPT · ${chat[1]}` }) as T;
-        const kind = /^codexplusplus:\/\/(?:v1\/)?import\/(skill|mcp)\?/i.exec(link)?.[1]?.toLowerCase();
+        const kind = /^acronplusplus:\/\/(?:v1\/)?import\/(skill|mcp)\?/i.exec(link)?.[1]?.toLowerCase();
         if (!kind) throw new Error("请选择有效的 Skill 或 MCP 分享链接");
         return ok({ label: kind === "skill" ? "Skill · demo" : "MCP · demo" }) as T;
       }
@@ -1257,7 +1233,7 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
         { agent: "grok", label: "Grok", fileName: "GROK.md", filePath: "~/.grok/GROK.md", fileExists: false, hasManagedBlock: false, activePresetId: null, managedContent: null, userContentPreview: "", fullContent: "" },
       ];
       const action = String(args.action ?? "");
-      if (action === "buildShareLink") return ok({ url: "codexplusplus://v1/import/prompt?name=Demo&contentB64=SGVsbG8" }) as T;
+      if (action === "buildShareLink") return ok({ url: "acronplusplus://v1/import/prompt?name=Demo&contentB64=SGVsbG8" }) as T;
       return ok({ presets: demoPresets, agents: demoAgents, preset: demoPresets[0], agentStatus: demoAgents[0] }) as T;
     }
     case "gateway_extras_request": {
@@ -1273,7 +1249,7 @@ export async function invoke<T = unknown>(command: string, args: Record<string, 
       };
       const demoOtlpStatus = { enabled: true, exportedCount: 42, failedCount: 0, droppedCount: 0, lastExportAtMs: Date.now() - 15_000, lastError: null };
       if (action === "previewToolCompression") {
-        return ok({ skippedByWhitelist: false, beforeChars: 6420, afterChars: 1840, savedChars: 4580, estimatedTokensSaved: 1145, strategies: ["strip_ansi", "compact_test_logs"], compressedText: "running 120 tests\n... [Codex++ 已折叠 118 条通过用例] ...\ntest result: ok. 120 passed; 0 failed" }) as T;
+        return ok({ skippedByWhitelist: false, beforeChars: 6420, afterChars: 1840, savedChars: 4580, estimatedTokensSaved: 1145, strategies: ["strip_ansi", "compact_test_logs"], compressedText: "running 120 tests\n... [Acron++ 已折叠 118 条通过用例] ...\ntest result: ok. 120 passed; 0 failed" }) as T;
       }
       if (action === "testOtlp") {
         return ok({ result: { ok: true, latencyMs: 38, tracesSent: true, metricsSent: true, message: "OTLP 连通正常" }, otlpStatus: demoOtlpStatus }) as T;

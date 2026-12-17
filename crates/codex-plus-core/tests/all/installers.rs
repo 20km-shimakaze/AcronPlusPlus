@@ -10,18 +10,18 @@ use std::path::{Path, PathBuf};
 fn windows_entrypoint_plan_has_one_gui_executable_and_shortcut() {
     let options = InstallOptions {
         install_root: Some("C:/Users/A/Desktop".into()),
-        launcher_path: Some("C:/Tools/codex-plus-plus.exe".into()),
-        manager_path: Some("C:/Tools/codex-plus-plus-manager.exe".into()),
+        launcher_path: Some("C:/Tools/acron-plus-plus.exe".into()),
+        manager_path: Some("C:/Tools/acron-plus-plus-manager.exe".into()),
         remove_owned_data: false,
     };
     let plan = build_windows_entrypoint_plan(&options);
-    assert!(plan.silent_shortcut.ends_with("Codex++.lnk"));
+    assert!(plan.silent_shortcut.ends_with("Acron++.lnk"));
     assert_eq!(plan.silent_shortcut, plan.manager_shortcut);
-    assert_eq!(plan.launcher_path, "C:/Tools/codex-plus-plus.exe");
+    assert_eq!(plan.launcher_path, "C:/Tools/acron-plus-plus.exe");
     assert_eq!(plan.launcher_path, plan.manager_path);
     assert_eq!(plan.silent_icon_path, plan.manager_icon_path);
-    assert_eq!(plan.uninstall_key, "CodexPlusPlus");
-    assert_eq!(plan.legacy_uninstall_key, "Codex++");
+    assert_eq!(plan.uninstall_key, "AcronPlusPlus");
+    assert_eq!(plan.legacy_uninstall_key, "Acron++");
     assert_eq!(
         plan.uninstaller_path.replace('\\', "/"),
         "C:/Tools/uninstall.exe"
@@ -52,41 +52,41 @@ fn windows_entrypoint_plan_keeps_owned_data_removal_option() {
 fn macos_bundle_metadata_has_one_native_gui_app_with_url_protocols() {
     let options = InstallOptions {
         install_root: Some("/Applications".into()),
-        launcher_path: Some("/opt/Codex++.app/Contents/MacOS/CodexPlusPlus".into()),
+        launcher_path: Some("/opt/Acron++.app/Contents/MacOS/AcronPlusPlus".into()),
         manager_path: Some("/opt/old-manager".into()),
         remove_owned_data: false,
     };
     let app = build_macos_app_bundle(&options, false);
     assert_eq!(app, build_macos_app_bundle(&options, true));
-    assert!(app.app_path.ends_with("Codex++.app"));
-    assert!(app.info_plist.contains("<string>Codex++</string>"));
+    assert!(app.app_path.ends_with("Acron++.app"));
+    assert!(app.info_plist.contains("<string>Acron++</string>"));
     assert!(
         app.info_plist
             .contains("<key>CodexPlusUnifiedApp</key>\n  <true/>")
     );
     assert!(
         app.info_plist
-            .contains("<string>com.bigpizzav3.codexplusplus</string>")
+            .contains("<string>com.shimakaze20km.acronplusplus</string>")
     );
     assert!(app.info_plist.contains("<string>dreamskin</string>"));
-    assert!(app.info_plist.contains("<string>codexplusplus</string>"));
+    assert!(app.info_plist.contains("<string>acronplusplus</string>"));
     assert!(
         app.info_plist
             .contains("<key>LSUIElement</key>\n  <false/>")
     );
-    assert_eq!(app.binary_target_name.as_deref(), Some("CodexPlusPlus"));
+    assert_eq!(app.binary_target_name.as_deref(), Some("AcronPlusPlus"));
     assert!(app.launch_script.is_empty());
     assert_eq!(app.binary_source, options.launcher_path);
 }
 
 #[test]
 fn installer_name_helpers_and_legacy_constants_keep_api_compatibility() {
-    assert_eq!(shortcut_names(), ("Codex++.lnk", "Codex++.lnk"));
-    assert_eq!(app_bundle_names(), ("Codex++.app", "Codex++.app"));
+    assert_eq!(shortcut_names(), ("Acron++.lnk", "Acron++.lnk"));
+    assert_eq!(app_bundle_names(), ("Acron++.app", "Acron++.app"));
     assert_eq!(SILENT_BINARY, APP_BINARY);
     assert_eq!(SILENT_BUNDLE_ID, APP_BUNDLE_ID);
-    assert_eq!(MANAGER_BINARY, "codex-plus-plus-manager");
-    assert_eq!(MANAGER_BUNDLE_ID, "com.bigpizzav3.codexplusplus.manager");
+    assert_eq!(MANAGER_BINARY, "acron-plus-plus-manager");
+    assert_eq!(MANAGER_BUNDLE_ID, "com.shimakaze20km.acronplusplus.manager");
 }
 
 #[test]
@@ -143,7 +143,7 @@ fn windows_workflows_verify_nsis_and_support_both_program_files_directories() {
 #[test]
 fn windows_installer_carries_product_version_resource() {
     // #3148：按产品名放行的企业管控要求安装包带版本资源。
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi").unwrap();
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi").unwrap();
     let languages = nsi.find("!insertmacro MUI_LANGUAGE \"English\"").unwrap();
     let product_version = nsi.find("VIProductVersion").unwrap();
     assert!(languages < product_version, "版本键要在语言加载之后");
@@ -154,7 +154,7 @@ fn windows_installer_carries_product_version_resource() {
             std::fs::read_to_string(format!("../../.github/workflows/{workflow}")).unwrap();
         assert!(text.contains("\"/DVI_VERSION=$viVersion\""), "{workflow} 要传数字版本");
     }
-    for key in ["ProductName\" \"Codex++\"", "ProductVersion\" \"${VERSION}\"", "FileVersion\" \"${VERSION}\""] {
+    for key in ["ProductName\" \"Acron++\"", "ProductVersion\" \"${VERSION}\"", "FileVersion\" \"${VERSION}\""] {
         assert!(nsi.contains(key), "{key}");
     }
     for language in ["${LANG_SIMPCHINESE}", "${LANG_ENGLISH}"] {
@@ -165,9 +165,9 @@ fn windows_installer_carries_product_version_resource() {
 #[test]
 fn windows_installer_is_named_by_arch_and_refuses_the_wrong_arch() {
     // arm64 安装包装在 x64 上启动不了：装前按架构拦下，文件名带架构避免上传时互相覆盖。
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi").unwrap();
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi").unwrap();
     assert!(nsi.contains("!define ARCH \"x64\""), "没传时默认 x64");
-    assert!(nsi.contains("CodexPlusPlus-${VERSION}-windows-${ARCH}-setup.exe"));
+    assert!(nsi.contains("AcronPlusPlus-${VERSION}-windows-${ARCH}-setup.exe"));
     assert!(nsi.contains("!include \"x64.nsh\""));
     let on_init = nsi.split_once("Function .onInit").unwrap().1.split("FunctionEnd").next().unwrap();
     let (arm64, x64) = on_init.split_once("!else").unwrap();
@@ -191,26 +191,26 @@ fn windows_installer_is_named_by_arch_and_refuses_the_wrong_arch() {
 
 #[test]
 fn windows_installer_writes_the_same_uninstall_key_as_the_runtime() {
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi").unwrap();
-    assert!(nsi.contains(r"Uninstall\CodexPlusPlus"));
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi").unwrap();
+    assert!(nsi.contains(r"Uninstall\AcronPlusPlus"));
     assert!(nsi.contains(
-        r#"DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexPlusPlus""#
+        r#"DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AcronPlusPlus""#
     ));
     assert!(nsi.contains(
-        r#"DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Codex++""#
+        r#"DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Acron++""#
     ));
     assert!(!nsi.contains(
-        r#"WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Codex++""#
+        r#"WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Acron++""#
     ));
 }
 
 #[test]
 fn windows_installer_migrates_existing_shortcuts_without_reviving_deleted_ones() {
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi").unwrap();
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi").unwrap();
     let lf = nsi.replace("\r\n", "\n");
     for text in [&lf, &lf.replace('\n', "\r\n")] {
         let text = text.replace("\r\n", "\n");
-        for key in ["CodexPlusPlus", "Codex++"] {
+        for key in ["AcronPlusPlus", "Acron++"] {
             let read = format!(
                 r#"ReadRegStr $ExistingInstall HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\{key}" "InstallLocation""#
             );
@@ -219,22 +219,22 @@ fn windows_installer_migrates_existing_shortcuts_without_reviving_deleted_ones()
         assert!(text.contains("StrCmp $ExistingInstall \"\" desktop_entry_create 0"));
         assert!(text.contains("StrCmp $HadDesktopEntry 1 desktop_entry_create desktop_entry_done"));
         assert!(
-            text.contains(r#"IfFileExists "$DESKTOP\Codex++ 管理工具.lnk" desktop_entry_found 0"#)
+            text.contains(r#"IfFileExists "$DESKTOP\Acron++ 管理工具.lnk" desktop_entry_found 0"#)
         );
         assert!(
             text.contains(
-                r#"CreateShortcut "$DESKTOP\Codex++.lnk" "$INSTDIR\codex-plus-plus.exe""#
+                r#"CreateShortcut "$DESKTOP\Acron++.lnk" "$INSTDIR\acron-plus-plus.exe""#
             )
         );
-        assert!(text.contains(r#"CreateShortcut "$SMPROGRAMS\Codex++\Codex++.lnk""#));
-        assert!(!text.contains(r#"CreateShortcut "$DESKTOP\Codex++ 管理工具.lnk""#));
-        assert!(!text.contains(r#"File "${ROOT}\dist\windows\app\codex-plus-plus-manager.exe""#));
+        assert!(text.contains(r#"CreateShortcut "$SMPROGRAMS\Acron++\Acron++.lnk""#));
+        assert!(!text.contains(r#"CreateShortcut "$DESKTOP\Acron++ 管理工具.lnk""#));
+        assert!(!text.contains(r#"File "${ROOT}\dist\windows\app\acron-plus-plus-manager.exe""#));
     }
 }
 
 #[test]
 fn windows_installer_waits_for_normal_exit_and_cancels_without_writing_apps() {
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi")
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi")
         .unwrap()
         .replace("\r\n", "\n");
     assert!(!nsi.contains("taskkill"));
@@ -264,9 +264,9 @@ fn windows_installer_waits_for_normal_exit_and_cancels_without_writing_apps() {
 
 #[test]
 fn windows_installer_ignores_mcp_children_owned_by_other_apps() {
-    // issue #3153：Codex / Claude 拉起的 `codex-plus-plus.exe --codex-plus-*-mcp` 子进程
-    // 在 Codex++ 退出后仍在跑，按进程名等待会一直要求「从托盘退出」，取消就中止更新。
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi")
+    // issue #3153：Codex / Claude 拉起的 `acron-plus-plus.exe --codex-plus-*-mcp` 子进程
+    // 在 Acron++ 退出后仍在跑，按进程名等待会一直要求「从托盘退出」，取消就中止更新。
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi")
         .unwrap()
         .replace("\r\n", "\n");
     let wait = nsi
@@ -305,23 +305,23 @@ fn windows_installer_ignores_mcp_children_owned_by_other_apps() {
         .unwrap()
         .0;
     let rename = loop_body
-        .find(r#"Rename "$INSTDIR\codex-plus-plus.exe" "$INSTDIR\codex-plus-plus.exe.$LegacyDeleteTries.old""#)
+        .find(r#"Rename "$INSTDIR\acron-plus-plus.exe" "$INSTDIR\acron-plus-plus.exe.$LegacyDeleteTries.old""#)
         .expect("删不掉时改名挪开");
-    assert!(loop_body.find(r#"Delete "$INSTDIR\codex-plus-plus.exe""#).unwrap() < rename);
-    let cleanup = install.find(r#"Delete "$INSTDIR\codex-plus-plus.exe.*.old""#).unwrap();
+    assert!(loop_body.find(r#"Delete "$INSTDIR\acron-plus-plus.exe""#).unwrap() < rename);
+    let cleanup = install.find(r#"Delete "$INSTDIR\acron-plus-plus.exe.*.old""#).unwrap();
     assert!(cleanup < install.find("main_binary_delete_loop:").unwrap());
     assert!(nsi
         .split_once("Section \"Uninstall\"")
         .unwrap()
         .1
-        .contains(r#"Delete "$INSTDIR\codex-plus-plus.exe.*.old""#));
+        .contains(r#"Delete "$INSTDIR\acron-plus-plus.exe.*.old""#));
 }
 
 #[test]
 fn windows_uninstaller_restores_proxy_config_before_deleting_main_exe() {
     // issue #406：卸载后 config.toml 仍指向本机代理，官方 Codex 一直 502。
     // 卸载器必须在进程退出后、删除主程序前让主程序清理一次。
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi")
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi")
         .unwrap()
         .replace("\r\n", "\n");
     let section = nsi
@@ -332,10 +332,10 @@ fn windows_uninstaller_restores_proxy_config_before_deleting_main_exe() {
         .unwrap()
         .0;
     let cleanup = section
-        .find(r#"ExecWait '"$INSTDIR\codex-plus-plus.exe" --codex-plus-uninstall-cleanup'"#)
+        .find(r#"ExecWait '"$INSTDIR\acron-plus-plus.exe" --codex-plus-uninstall-cleanup'"#)
         .expect("卸载器应调用主程序清理代理配置");
     let last_wait = section.rfind("Call un.WaitForProcessExit").unwrap();
-    let delete_exe = section.find(r#"Delete "$INSTDIR\codex-plus-plus.exe""#).unwrap();
+    let delete_exe = section.find(r#"Delete "$INSTDIR\acron-plus-plus.exe""#).unwrap();
     assert!(last_wait < cleanup);
     assert!(cleanup < delete_exe);
 }
@@ -344,7 +344,7 @@ fn windows_uninstaller_restores_proxy_config_before_deleting_main_exe() {
 fn windows_installer_guards_protected_dirs_and_locked_main_binary() {
     // issue #3061：装到 Program Files 等系统目录时普通权限写不进 exe，报
     // “无权限操作”并要求提权。目录页离开时先拦截并提示改目录。
-    let nsi = std::fs::read_to_string("../../scripts/installer/windows/CodexPlusPlus.nsi")
+    let nsi = std::fs::read_to_string("../../scripts/installer/windows/AcronPlusPlus.nsi")
         .unwrap()
         .replace("\r\n", "\n");
     assert!(nsi.contains("!define MUI_PAGE_CUSTOMFUNCTION_LEAVE DirectoryPageLeave"));
@@ -367,10 +367,10 @@ fn windows_installer_guards_protected_dirs_and_locked_main_binary() {
         .unwrap()
         .0;
     let file_idx = install
-        .find(r#"File "${ROOT}\dist\windows\app\codex-plus-plus.exe""#)
+        .find(r#"File "${ROOT}\dist\windows\app\acron-plus-plus.exe""#)
         .unwrap();
     let delete_idx = install
-        .find(r#"Delete "$INSTDIR\codex-plus-plus.exe""#)
+        .find(r#"Delete "$INSTDIR\acron-plus-plus.exe""#)
         .unwrap();
     assert!(delete_idx < file_idx);
     assert!(install.contains("IntCmp $LegacyDeleteTries 20 main_binary_delete_failed"));
@@ -387,10 +387,10 @@ fn windows_installer_guards_protected_dirs_and_locked_main_binary() {
 fn macos_dmg_includes_one_visible_app_and_hidden_legacy_updater() {
     let script = std::fs::read_to_string("../../scripts/installer/macos/package-dmg.sh").unwrap();
     assert!(script.contains("ln -s /Applications \"$STAGE/Applications\""));
-    assert!(script.contains("Codex++.app"));
+    assert!(script.contains("Acron++.app"));
     // The legacy updater still looks up this exact companion path. It is
     // intentionally shipped as a hidden, self-exiting compatibility shim.
-    assert!(script.contains("Codex++ 管理工具.app"));
+    assert!(script.contains("Acron++ 管理工具.app"));
     assert!(script.contains("codex-plus-legacy-shim"));
     let app_commands: Vec<_> = script
         .lines()
@@ -400,18 +400,18 @@ fn macos_dmg_includes_one_visible_app_and_hidden_legacy_updater() {
     assert_eq!(
         app_commands,
         [
-            r#"create_app "Codex++" "CodexPlusPlus" "$BINARY_DIR/codex-plus-plus" "com.bigpizzav3.codexplusplus" "false""#,
-            r#"create_app "Codex++ 管理工具" "CodexPlusPlusManager" "$BINARY_DIR/codex-plus-legacy-shim" "com.bigpizzav3.codexplusplus.manager" "true""#,
+            r#"create_app "Acron++" "AcronPlusPlus" "$BINARY_DIR/acron-plus-plus" "com.shimakaze20km.acronplusplus" "false""#,
+            r#"create_app "Acron++ 管理工具" "AcronPlusPlusManager" "$BINARY_DIR/codex-plus-legacy-shim" "com.shimakaze20km.acronplusplus.manager" "true""#,
         ]
     );
-    assert!(script.contains("printf '%s\\n' \"Codex++ 管理工具.app\" > \"$STAGE/.hidden\""));
-    assert!(script.contains("chflags hidden \"$STAGE/Codex++ 管理工具.app\""));
-    assert!(script.contains("set visible of item \"Codex++ 管理工具.app\" to false"));
+    assert!(script.contains("printf '%s\\n' \"Acron++ 管理工具.app\" > \"$STAGE/.hidden\""));
+    assert!(script.contains("chflags hidden \"$STAGE/Acron++ 管理工具.app\""));
+    assert!(script.contains("set visible of item \"Acron++ 管理工具.app\" to false"));
 }
 
 #[test]
 fn both_companion_names_resolve_to_current_unified_app() {
-    let exe = Path::new("/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus");
+    let exe = Path::new("/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus");
     for binary in [APP_BINARY, MANAGER_BINARY] {
         assert_eq!(companion_binary_path_from_exe(exe, binary), exe);
         assert_eq!(
@@ -424,15 +424,15 @@ fn both_companion_names_resolve_to_current_unified_app() {
 #[test]
 fn legacy_macos_layout_redirects_companions_to_unified_app() {
     for old in [
-        "/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus",
-        "/Applications/Codex++ 管理工具.app/Contents/MacOS/CodexPlusPlusManager",
+        "/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus",
+        "/Applications/Acron++ 管理工具.app/Contents/MacOS/AcronPlusPlusManager",
     ] {
         for binary in [APP_BINARY, MANAGER_BINARY] {
             assert!(
                 companion_binary_path_from_exe(Path::new(old), binary)
                     .to_string_lossy()
                     .replace('\\', "/")
-                    .eq_ignore_ascii_case("/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus")
+                    .eq_ignore_ascii_case("/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus")
             );
             assert_eq!(
                 macos_companion_bundle_identifier_from_exe(Path::new(old), binary),
@@ -445,7 +445,7 @@ fn legacy_macos_layout_redirects_companions_to_unified_app() {
 #[test]
 fn translocated_unified_app_uses_stable_bundle_id() {
     let exe = Path::new(
-        "/private/var/folders/x/AppTranslocation/id/d/Codex++.app/Contents/MacOS/CodexPlusPlus",
+        "/private/var/folders/x/AppTranslocation/id/d/Acron++.app/Contents/MacOS/AcronPlusPlus",
     );
     assert_eq!(
         macos_companion_bundle_identifier_from_exe(exe, MANAGER_BINARY),
@@ -455,7 +455,7 @@ fn translocated_unified_app_uses_stable_bundle_id() {
 
 #[test]
 fn bare_unified_executable_resolves_both_roles_to_itself() {
-    let exe = Path::new("/tmp/target/debug/codex-plus-plus");
+    let exe = Path::new("/tmp/target/debug/acron-plus-plus");
     for binary in [APP_BINARY, MANAGER_BINARY] {
         assert_eq!(companion_binary_path_from_exe(exe, binary), exe);
         assert_eq!(
@@ -484,8 +484,8 @@ mod macos_install {
     use super::*;
 
     fn write_native_app(root: &Path) -> Vec<PathBuf> {
-        let contents = root.join("Codex++.app/Contents");
-        let binary = contents.join("MacOS/CodexPlusPlus");
+        let contents = root.join("Acron++.app/Contents");
+        let binary = contents.join("MacOS/AcronPlusPlus");
         std::fs::create_dir_all(binary.parent().unwrap()).unwrap();
         let mut bytes = vec![0_u8; 2048];
         bytes[..4].copy_from_slice(&[0xcf, 0xfa, 0xed, 0xfe]);
@@ -493,7 +493,7 @@ mod macos_install {
         std::fs::create_dir_all(contents.join("_CodeSignature")).unwrap();
         std::fs::create_dir_all(contents.join("Resources")).unwrap();
         let plist = contents.join("Info.plist");
-        std::fs::write(&plist, "<plist><dict><key>CodexPlusUnifiedApp</key><true/><key>CFBundleName</key><string>Codex++</string><key>CFBundleIdentifier</key><string>com.bigpizzav3.codexplusplus</string><key>CFBundleExecutable</key><string>CodexPlusPlus</string><key>CFBundleIconFile</key><string>native.icns</string><key>LSUIElement</key><false/></dict></plist>").unwrap();
+        std::fs::write(&plist, "<plist><dict><key>CodexPlusUnifiedApp</key><true/><key>CFBundleName</key><string>Acron++</string><key>CFBundleIdentifier</key><string>com.shimakaze20km.acronplusplus</string><key>CFBundleExecutable</key><string>AcronPlusPlus</string><key>CFBundleIconFile</key><string>native.icns</string><key>LSUIElement</key><false/></dict></plist>").unwrap();
         let signature = contents.join("_CodeSignature/CodeResources");
         std::fs::write(&signature, b"sealed resource sentinel").unwrap();
         let icon = contents.join("Resources/native.icns");
@@ -529,10 +529,10 @@ mod macos_install {
         assert!(
             !root
                 .path()
-                .join("Codex++.app/Contents/MacOS/codex-plus-plus")
+                .join("Acron++.app/Contents/MacOS/acron-plus-plus")
                 .exists()
         );
-        assert!(!root.path().join("Codex++ 管理工具.app").exists());
+        assert!(!root.path().join("Acron++ 管理工具.app").exists());
     }
 
     #[test]
@@ -569,7 +569,7 @@ mod macos_install {
             .collect::<Vec<_>>();
         assert_eq!(snapshot(&copied), before);
         assert_eq!(snapshot(&files), before);
-        assert!(!target.path().join("Codex++ 管理工具.app").exists());
+        assert!(!target.path().join("Acron++ 管理工具.app").exists());
     }
 
     #[test]
@@ -577,10 +577,10 @@ mod macos_install {
         let root = tempfile::tempdir().unwrap();
         let files = write_native_app(root.path());
         let before_gui = snapshot(&files);
-        let original = root.path().join("Codex++.app");
-        let renamed = root.path().join("Codex++ 2.app");
-        std::fs::rename(root.path().join("Codex++.app"), &renamed).unwrap();
-        let current = renamed.join("Contents/MacOS/CodexPlusPlus");
+        let original = root.path().join("Acron++.app");
+        let renamed = root.path().join("Acron++ 2.app");
+        std::fs::rename(root.path().join("Acron++.app"), &renamed).unwrap();
+        let current = renamed.join("Contents/MacOS/AcronPlusPlus");
         let legacy = write_native_app(root.path());
         let plist = std::fs::read_to_string(&legacy[0]).unwrap().replace(
             "<key>CodexPlusUnifiedApp</key><true/>",
@@ -617,19 +617,19 @@ mod macos_install {
         let error =
             codex_plus_core::install::macos::native_application_bundle_from_executable(&auxiliary)
                 .unwrap_err();
-        assert!(error.to_string().contains("不是 Codex++ 原生界面的主程序"));
+        assert!(error.to_string().contains("不是 Acron++ 原生界面的主程序"));
     }
 
     #[test]
     fn bare_binary_cannot_create_a_partial_or_unsigned_wrapper_app() {
         let root = tempfile::tempdir().unwrap();
-        let binary = root.path().join("codex-plus-plus");
+        let binary = root.path().join("acron-plus-plus");
         std::fs::write(&binary, vec![0_u8; 2048]).unwrap();
         let target = root.path().join("apps");
         let error =
             codex_plus_core::install::macos::install_app_bundles(&options(&target, &binary))
                 .unwrap_err();
-        assert!(error.to_string().contains("完整的 Codex++.app"));
+        assert!(error.to_string().contains("完整的 Acron++.app"));
         assert!(!target.exists());
     }
 
@@ -646,7 +646,7 @@ mod macos_install {
         let error =
             codex_plus_core::install::macos::install_app_bundles(&options(root.path(), &files[1]))
                 .unwrap_err();
-        assert!(error.to_string().contains("Codex++ 原生界面包"));
+        assert!(error.to_string().contains("Acron++ 原生界面包"));
         assert_eq!(snapshot(&files), before);
     }
 

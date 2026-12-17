@@ -234,7 +234,7 @@ async function evaluate(c, expression) {
         const detail = (r.stderr || r.stdout || '').trim();
         console.error('✗ open 失败：' + detail);
         if (/Launchd job spawn failed|RBSRequestErrorDomain|Code=153|Code=163/.test(detail)) {
-          console.error('  提示：macOS 拒绝启动补丁副本（常见于新版官方应用新增受限签名权限或隔离属性），请先在 Codex++ 中重新制作补丁版后再试。');
+          console.error('  提示：macOS 拒绝启动补丁副本（常见于新版官方应用新增受限签名权限或隔离属性），请先在 Acron++ 中重新制作补丁版后再试。');
         }
         process.exit(1);
       }

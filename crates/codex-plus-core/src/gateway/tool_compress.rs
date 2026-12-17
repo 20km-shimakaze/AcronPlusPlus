@@ -1073,7 +1073,7 @@ fn truncate_head_tail(input: &str, head_lines: usize, tail_lines: usize) -> (Str
         .map(|l| l.chars().count() + 1)
         .sum();
     let marker = format!(
-        "... [Codex++ 已压缩中间 {omitted_lines} 行，约省 {middle_chars} 字符] ..."
+        "... [Acron++ 已压缩中间 {omitted_lines} 行，约省 {middle_chars} 字符] ..."
     );
 
     let mut out: Vec<&str> = Vec::with_capacity(head_lines + tail_lines + 1);

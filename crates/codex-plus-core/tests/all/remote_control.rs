@@ -567,7 +567,7 @@ fn server_starts_serves_page_and_stops() {
     let host = format!("127.0.0.1:{port}");
     let page = get("/", &host, None);
     assert!(page.starts_with("HTTP/1.1 200"), "{page}");
-    assert!(page.contains("Codex++ 远程控制"));
+    assert!(page.contains("Acron++ 远程控制"));
     assert!(page.contains("frame-ancestors 'none'"));
     assert!(page.contains("apple-touch-icon"));
     let manifest = get("/manifest.webmanifest", &host, None);
@@ -1234,7 +1234,7 @@ fn mirror_frames_wait_for_page_acks() {
     assert!(page.contains("function queueWheel(") && !page.contains(r#"send({ type: "wheel", x, y, deltaX: event.deltaX"#), "滚轮合并后再发");
 }
 
-/// 远程控制开着时，从 Codex++ 启动 Codex 带上不降帧的开关（窗口在后台、被挡住时镜像照常出画面）；关着不加；不重复加。
+/// 远程控制开着时，从 Acron++ 启动 Codex 带上不降帧的开关（窗口在后台、被挡住时镜像照常出画面）；关着不加；不重复加。
 #[test]
 fn mirror_launch_args_follow_remote_control_switch() {
     use codex_plus_core::remote_control::{MIRROR_LAUNCH_ARGS, append_mirror_launch_args, update_state, with_mirror_launch_args};
@@ -1430,7 +1430,7 @@ fn live_cloudflare_quick_tunnel_smoke() {
     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
     rt.block_on(async {
         let client = codex_plus_core::http_client::proxied_client_for_url_with_timeouts(
-            "CodexPlusPlus-TunnelSmoke",
+            "AcronPlusPlus-TunnelSmoke",
             &public_url,
             Duration::from_secs(15),
             Duration::from_secs(30),

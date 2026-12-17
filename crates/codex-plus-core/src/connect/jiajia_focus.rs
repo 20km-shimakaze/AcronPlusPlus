@@ -366,7 +366,7 @@ fn display_title(title: &str) -> &str {
     if title.trim().is_empty() { "未命名会话" } else { title }
 }
 
-/// `/会话` 的一行：「1. 重构登录 · CodexPlusPlus · 运行中 · 3 分钟前」。
+/// `/会话` 的一行：「1. 重构登录 · AcronPlusPlus · 运行中 · 3 分钟前」。
 pub fn session_line(no: usize, thread: &ThreadSummary, now_secs: i64, current: bool) -> String {
     let mut parts = vec![clip(display_title(&thread.title), 30)];
     let project = project_name(&thread.cwd);
@@ -544,7 +544,7 @@ impl JiajiaBridge {
     pub(super) async fn run_focus_command(&self, peer: &str, command: Command) -> String {
         if !self.is_owner(peer) {
             return if self.owner.is_none() {
-                "还没认出扫码绑定的本人，暂时不能用专注模式：请在 Codex++ 管理器里重新扫码登录微信后再试。".into()
+                "还没认出扫码绑定的本人，暂时不能用专注模式：请在 Acron++ 管理器里重新扫码登录微信后再试。".into()
             } else {
                 "专注模式只对扫码绑定的本人开放；你的消息会继续直接交给 Codex。".into()
             };

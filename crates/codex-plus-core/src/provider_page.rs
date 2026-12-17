@@ -175,7 +175,7 @@ fn registered_host() -> anyhow::Result<ProviderPageHost> {
         .lock()
         .ok()
         .and_then(|slot| slot.clone())
-        .ok_or_else(|| anyhow::anyhow!("Codex++ 管理器未运行，暂时不能在 Codex 里修改供应商；请先打开 Codex++。"))
+        .ok_or_else(|| anyhow::anyhow!("Acron++ 管理器未运行，暂时不能在 Codex 里修改供应商；请先打开 Acron++。"))
 }
 
 /// 打码后的 Key 预览：只留前 3 位和末 4 位，短 Key 全部隐藏。
@@ -463,7 +463,7 @@ pub fn commit_providers(
     let needs_apply = switching || active_profile_changed(&stored, &next);
     if needs_apply && !next.relay_profiles_enabled {
         if switching {
-            anyhow::bail!("供应商配置总开关已关闭，不能切换；请先在 Codex++ 里打开总开关。");
+            anyhow::bail!("供应商配置总开关已关闭，不能切换；请先在 Acron++ 里打开总开关。");
         }
     } else if needs_apply {
         let result = (host.switch)(next, stored.active_relay_id.clone(), request.conflict_resolution);

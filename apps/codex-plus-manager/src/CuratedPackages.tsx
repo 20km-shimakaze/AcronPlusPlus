@@ -172,7 +172,7 @@ export function CuratedPackagesSection({
       const result = await request<{ hooksAdded?: boolean; hooksError?: string | null }>("install", { token: target.token, enable, replace: target.conflict !== null });
       const parts = [enable ? t("拓展已安装并启用。") : t("拓展已安装，尚未启用，可在「本地拓展」里启用。")];
       if (result.hooksError) parts.push(tf("Codex 钩子配置未能同步：{0}", [result.hooksError]));
-      else if (result.hooksAdded) parts.push(t("Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。"));
+      else if (result.hooksAdded) parts.push(t("Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。"));
       setNotice(`${target.name} ${target.tag ?? target.sha.slice(0, 7)}：${parts.join("")}`);
       await onInstalled();
     } catch (failure) {
@@ -282,7 +282,7 @@ export function CuratedPackagesSection({
         { label: t("锁定提交"), value: detailItem.sha.slice(0, 7) },
         { label: t("仓库"), value: <button className="ext-detail-repo-link" onClick={() => onOpenUrl(repoUrl)} type="button">{detailItem.repo}<ExternalLink size={12} /></button> },
         { label: t("更新时间"), value: detailItem.updatedAt ? detailItem.updatedAt.slice(0, 10) : "" },
-        { label: t("审核状态"), value: detailItem.official ? t("Codex++ 官方拓展，安装的是审核过的版本。") : t("经 Codex++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。") },
+        { label: t("审核状态"), value: detailItem.official ? t("Acron++ 官方拓展，安装的是审核过的版本。") : t("经 Acron++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。") },
       ],
       tags: detailItem.tags,
       actions: (
@@ -311,7 +311,7 @@ export function CuratedPackagesSection({
   return (
     <>
       {blockedInstalled.length ? (
-        <CxBanner icon={<ShieldAlert />} title={t("已安装的拓展被下架")} tone="warn" detail={tf("这些已安装的拓展已被 Codex++ 下架，建议在「本地拓展」里停用：{0}", [blockedInstalled.map((item) => `${item.id}（${item.repo}）`).join("、")])} />
+        <CxBanner icon={<ShieldAlert />} title={t("已安装的拓展被下架")} tone="warn" detail={tf("这些已安装的拓展已被 Acron++ 下架，建议在「本地拓展」里停用：{0}", [blockedInstalled.map((item) => `${item.id}（${item.repo}）`).join("、")])} />
       ) : null}
       {topSlot}
       {error ? <div className="community-ext-notice is-error" role="alert">{error}</div> : null}

@@ -1,7 +1,7 @@
 /**
  * 「全局系统提示词预设」管理页（Feature 5）：
  * 统一维护跨 Agent（Codex / Claude Code / Gemini CLI / OpenCode / Grok）的系统提示词预设，
- * 仅在用户显式点击应用时更新对应文件内的 Codex++ 托管区块，完整保留用户自写内容与拓展指令。
+ * 仅在用户显式点击应用时更新对应文件内的 Acron++ 托管区块，完整保留用户自写内容与拓展指令。
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -354,7 +354,7 @@ function SafeMarkdownPreview({ content }: { content: string }) {
   return <div className="cx-prompts-markdown-preview">{blocks}</div>;
 }
 
-/** 高亮标注文件里的 Codex++ 托管区块，便于用户核对手写内容原封不动。 */
+/** 高亮标注文件里的 Acron++ 托管区块，便于用户核对手写内容原封不动。 */
 function RawPromptFileView({ content }: { content: string }) {
   if (!content) {
     return <pre className="cx-prompts-raw-file mg-muted">{t("（文件尚未创建或当前为空）")}</pre>;
@@ -371,7 +371,7 @@ function RawPromptFileView({ content }: { content: string }) {
   return (
     <pre className="cx-prompts-raw-file">
       {before}
-      <span className="cx-prompts-raw-managed" title={t("Codex++ 托管区块")}>
+      <span className="cx-prompts-raw-managed" title={t("Acron++ 托管区块")}>
         {managed}
       </span>
       {after}
@@ -685,7 +685,7 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
         const presetName = presetById.get(presetId)?.name ?? presetId;
         emitNotice(tf("已将预设「{0}」写入 {1} ({2}) 的托管区块", [presetName, agent.label, agent.fileName]));
       } else {
-        emitNotice(tf("已清除 {0} ({1}) 中的 Codex++ 托管区块", [agent.label, agent.fileName]));
+        emitNotice(tf("已清除 {0} ({1}) 中的 Acron++ 托管区块", [agent.label, agent.fileName]));
       }
     });
 
@@ -741,7 +741,7 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
     items.push({
       value: CLEAR_MANAGED_VALUE,
       label: t("清除托管段"),
-      hint: t("仅移除 Codex++ 托管区块，保留你手写的全部内容"),
+      hint: t("仅移除 Acron++ 托管区块，保留你手写的全部内容"),
     });
     return items;
   }, [presets]);
@@ -791,7 +791,7 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
       {/* 第一节：各 Agent 当前提示词 */}
       <CxSection count={agents.length} title={t("各 Agent 当前提示词")}>
         <p className="cx-prompts-subtitle">
-          {t("仅更新文件内的 Codex++ 托管区块，保留你手写的全部提示词与拓展指令，改写前自动备份")}
+          {t("仅更新文件内的 Acron++ 托管区块，保留你手写的全部提示词与拓展指令，改写前自动备份")}
         </p>
         <CxCard>
           {loading && !agents.length ? (
@@ -897,8 +897,8 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
                       title={
                         canCommit
                           ? isSelectingClear
-                            ? t("点击清除该文件的 Codex++ 托管区块（改写前自动备份）")
-                            : t("点击将所选预设写入该文件的 Codex++ 托管区块（改写前自动备份）")
+                            ? t("点击清除该文件的 Acron++ 托管区块（改写前自动备份）")
+                            : t("点击将所选预设写入该文件的 Acron++ 托管区块（改写前自动备份）")
                           : t("先在左侧选择预设或「清除托管段」，再点击应用")
                       }
                     >
@@ -1016,7 +1016,7 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
                       onClick={() => handleCopyShareLink(preset)}
                       title={
                         preset.content.trim()
-                          ? t("复制 codexplusplus://v1/import/prompt 一键导入链接")
+                          ? t("复制 acronplusplus://v1/import/prompt 一键导入链接")
                           : t("预设内容为空，无法生成导入链接")
                       }
                     >
@@ -1062,7 +1062,7 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
           title={editor.id ? t("编辑提示词预设") : t("新建提示词预设")}
         >
           <p className="mg-muted">
-            {t("保存仅更新 Codex++ 预设库，不会自动改写任何 Agent 磁盘上的提示词文件。")}
+            {t("保存仅更新 Acron++ 预设库，不会自动改写任何 Agent 磁盘上的提示词文件。")}
           </p>
 
           <Field label={t("预设名称")}>
@@ -1152,7 +1152,7 @@ export function PromptsPage({ notify }: { notify?: (message: string) => void }) 
                   editor.content.length,
                 ])}
               </span>
-              <span>{t("应用时将自动包裹在 Codex++ 托管区块内")}</span>
+              <span>{t("应用时将自动包裹在 Acron++ 托管区块内")}</span>
             </div>
           </section>
 

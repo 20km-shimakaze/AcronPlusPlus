@@ -16,7 +16,6 @@
 
 mod common;
 
-mod ads;
 mod agent_collaboration;
 mod agent_collaboration_integration;
 mod agent_collaboration_queue;

@@ -2,7 +2,7 @@
 
 final result: passed
 
-按用户附件 `codex-clipboard-da4d79f0-be0f-4579-9953-3f37112108de.png` 完整移除管理器内容区顶部的 C++ / Codex++ 品牌条。删除其 JSX、专用样式、更新圆点与未使用的图标导入；外壳改为单行网格，移除40px预留高度，并同步内容区高度公式。
+按用户附件 `codex-clipboard-da4d79f0-be0f-4579-9953-3f37112108de.png` 完整移除管理器内容区顶部的 C++ / Acron++ 品牌条。删除其 JSX、专用样式、更新圆点与未使用的图标导入；外壳改为单行网格，移除40px预留高度，并同步内容区高度公式。
 
 - 隔离预览证据：`/Users/mac/.codex/visualizations/2026/10/08/01a11b0a-e04d-7f31-bee4-672ad6ef5da1/manager-no-brand-header/preview.jpg`。
 - 页面中品牌栏节点数量为0；单一网格行占满视口，图标栏、导航栏、工作区的top均为0。
@@ -56,20 +56,15 @@ final result: passed
 
 ## 既有页面检查记录
 
-# Codex++ 拓展与推荐页原生样式核对
 
 final result: passed
 
 ## 范围与视觉证据
 
-本轮对照用户提供的 Codex 原生插件页面，调整拓展与推荐内容页的布局和视觉风格。当前代码直接在隔离预览中执行；安装、启停、卸载测试只修改内存夹具，不操作真实脚本或本机配置。已安装启动器尚未更新。
+本轮对照用户提供的 Codex 原生插件页面，调整拓展页的布局和视觉风格。当前代码直接在隔离预览中执行；安装、启停、卸载测试只修改内存夹具，不操作真实脚本或本机配置。已安装启动器尚未更新。
 
 - 视觉参考：`/var/folders/0s/y8fsqjhd20d_twbcc2j7mj040000gn/T/codex-clipboard-4e01003c-8d57-48c9-b3d5-ef2e26577871.png`，3440 × 1968 px，按密度 2 归一，再裁出 1663 × 936 的应用内容区。
-- 原拓展与推荐页：用户附件 `codex-clipboard-334422ac-181e-4b75-9ede-13ddc70d5b0d.png`、`codex-clipboard-0f2f0bc7-6e5e-45e5-b27b-383466a77817.png`。
 - 证据目录：`/Users/mac/.codex/visualizations/2026/10/08/01a11b0a-e04d-7f31-bee4-672ad6ef5da1/codex-plus-discovery/`。
-- 最终拓展截图：`extensions-hires.png` / `extensions-dark.jpg`；推荐页：`sponsor-hires.png` / `sponsor-dark.jpg`。CSS 视口均为 1663 × 936，原截图 3326 × 1872，密度 2；JPEG 按密度归一到 CSS 尺寸。
-- 明亮主题：`extensions-light-hires.png`、`sponsor-light-hires.png`。窄窗口：`extensions-narrow-light.jpg`、`sponsor-narrow-light.jpg`，360 × 800。
-- 整体比较：`extensions-comparison.jpg`；文字、图标与列表局部：`extensions-detail-comparison.jpg`、`sponsor-comparison.jpg`。
 - 原生页面的插件、技能、热门等文案属于原产品的数据与功能。本轮保留自己的市场、已安装、详情和合作伙伴内容，未添加无数据来源的分类或无功能的按钮。
 
 ## 五项视觉核对
@@ -77,7 +72,6 @@ final result: passed
 - 字体与文字：继承宿主字体；页面标题、分组标题、名称和简介分别保持明确层级。拓展名称和单行简介截断后，详情仍提供完整内容。
 - 布局与间距：312px 紧凑侧栏，主内容 900px 居中；两列列表，每列 434px；拓展条目 56px 高、行距 12px，36px 图标。搜索框与低调的刷新、安装按钮对齐。
 - 色彩：主区深色回落值与参考同为 #181818，侧栏 #1e1e1e，选中背景 #2f2f2f；浅色主题与键盘焦点清晰可读。优惠文字取消大块橙色底。
-- 图像：拓展继续使用市场图标或既有默认扩展字形；推荐页五个真实 Logo 均加载成功。图标、箭头与品牌图片保持比例，未创造或替换品牌标识。
 - 文案与数据：保留真实市场清单、原始外链、简介、优惠文案、使用要求与限制；安装目录、脚本 key、启停数据属性与用户/内置卸载权限保持原契约。
 
 ## 比较与修正记录
@@ -89,9 +83,9 @@ final result: passed
 
 ## 交互与回归
 
-预览已核对搜索与空结果、详情、返回、市场/已安装筛选、刷新、模拟安装/卸载、键盘启停和筛选焦点；控制台未发现 error / warn。广告原始 URL 与图片保留，五个 Logo 加载成功。
+预览已核对搜索与空结果、详情、返回、市场/已安装筛选、刷新、模拟安装/卸载、键盘启停和筛选焦点；控制台未发现 error / warn。
 
-`cargo test -p codex-plus-core --test custom_layout_runtime custom_layout_renderer_integration_preserves_existing_enhancements` 通过，包含真实渲染函数的数据筛选、转义、独立按钮、搜索 DOM 和广告字段回归。`--test ads` 的7项测试与 `--test cdp_bridge injection_script_menu_` 的2项测试通过。分片组装与产物一致，`git diff --check` 通过。
+`cargo test -p codex-plus-core --test custom_layout_runtime custom_layout_renderer_integration_preserves_existing_enhancements` 通过，包含真实渲染函数的数据筛选、转义、独立按钮和搜索 DOM 回归。`--test cdp_bridge injection_script_menu_` 的2项测试通过。分片组装与产物一致，`git diff --check` 通过。
 
 没有剩余 P0 / P1 / P2 发现。完整应用内的效果需在重新构建启动器后核对；本轮未更新正在运行的应用。
 
@@ -99,13 +93,13 @@ final result: passed
 
 ## 既有设置页及导航检查记录
 
-# Codex++ 设置页样式核对
+# Acron++ 设置页样式核对
 
 final result: passed
 
 ## 范围与证据
 
-本次对齐 Codex 原生设置页的视觉样式，保留 Codex++ 自身的设置内容与数据契约。
+本次对齐 Codex 原生设置页的视觉样式，保留 Acron++ 自身的设置内容与数据契约。
 实现预览直接执行仓库中的页面模板、样式、开关刷新和下拉控制函数；后端使用固定数据，不写实际配置。
 当前运行中的 Codex 原生窗口未做自动核对，也未更新已安装的启动器。
 
@@ -131,7 +125,7 @@ final result: passed
 - 布局：页面顶部留白、48px 分组间距、16px 卡片圆角、细分隔线、32 × 20px 开关；下拉触发器 28px 高，菜单 220px 宽。1.2 倍缩放时菜单右边缘与按钮的差值为 0。
 - 颜色：使用宿主语义令牌和按明暗主题区分的回落值；设置表面、控件、选中状态和焦点有清晰层级。
 - 资产：保留既有状态点；新增箭头及勾选采用仓库已安装的 Lucide ChevronDown / Check 图标路径，没有新增栅格资产。
-- 文案：保留原有 Codex++ 设置、四个打字特效选项、说明、链接和 Windows 条件项。原生文件打开应用图标与文案属于另一项设置，不复制到打字特效菜单。
+- 文案：保留原有 Acron++ 设置、四个打字特效选项、说明、链接和 Windows 条件项。原生文件打开应用图标与文案属于另一项设置，不复制到打字特效菜单。
 
 ## 交互与回归
 
@@ -152,7 +146,7 @@ final result: passed
 
 # 管理器导航与标题视觉检查
 
-当前最终行为：应用标题横跨整个窗口，单行纯色 Codex++，高度 40px。最左栏上方切换 Agent，下方为推荐、缓存清理、关于、设置及语言/主题按钮。通用页面占满整个右侧，Agent 工作区显示对应导航。页面始终直接切换，没有页面过渡，也没有过渡模式选择项。
+当前最终行为：应用标题横跨整个窗口，单行纯色 Acron++，高度 40px。最左栏上方切换 Agent，下方为推荐、缓存清理、关于、设置及语言/主题按钮。通用页面占满整个右侧，Agent 工作区显示对应导航。页面始终直接切换，没有页面过渡，也没有过渡模式选择项。
 
 ## 参考与最终证据
 
@@ -166,7 +160,7 @@ final result: passed
 
 将修改前设置截图与最终截图放在同一比较输入中，视口、主题、页面和数据相同。页面切换效果行已移除，后续卡片自然上移；应用标题、导航、现有设置排版和按钮样式保持一致，没有出现空行或错位。
 
-- 字体与文字：Codex++ 为纯色主题前景，副标题已移除。页面与设置沿用原有字体、字号及层级。
+- 字体与文字：Acron++ 为纯色主题前景，副标题已移除。页面与设置沿用原有字体、字号及层级。
 - 布局与间距：顶部 40px；最左栏 64px。Agent 工作区为 64px / 232px / 内容，窄窗导航收至 68px；通用页为 64px / 内容，没有中间空列。
 - 色彩：深浅主题保持可读，通用入口选中状态与键盘焦点可区分；标题没有彩虹或光晕。
 - 图像：Codex / Grok 使用随应用打包的真实品牌 SVG；来源和许可位于 assets/agents/LICENSE.txt，图标不依赖运行时网络加载。

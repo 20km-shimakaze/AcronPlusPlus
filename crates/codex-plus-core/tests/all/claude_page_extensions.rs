@@ -1,6 +1,6 @@
 //! Claude 页面拓展：`codexpp.json` 的 `claudeDesktop.renderer` / `styles` / `methods`。
 //!
-//! 这三个字段的规则在 claude-local 里（ClaudeMom 仓库，单独的 ClaudeMom 也用它），Codex++ 解析自己目录里的
+//! 这三个字段的规则在 claude-local 里（ClaudeMom 仓库，单独的 ClaudeMom 也用它），Acron++ 解析自己目录里的
 //! 拓展包时调的是同一份。这里对着两边共用的用例再跑一遍，并确认页面包受 Claude 的两级开关约束、
 //! 页面调后台和 Code 会话里的按钮用的是同一个后台实例。
 
@@ -31,7 +31,7 @@ fn write_package(temp: &tempfile::TempDir, id: &str, manifest: Value, backend: O
     }
 }
 
-/// 两个仓库共用的用例：claude-local 的单元测试对着同一份文件跑。这里走的是 Codex++ 自己的解析入口，
+/// 两个仓库共用的用例：claude-local 的单元测试对着同一份文件跑。这里走的是 Acron++ 自己的解析入口，
 /// 页面部分得到的结果必须和 claude-local 一样。
 #[test]
 fn shared_manifest_cases_parse_the_same_as_in_claude_local() {

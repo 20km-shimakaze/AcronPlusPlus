@@ -394,7 +394,7 @@ async fn remote_compaction_does_not_move_to_another_responses_provider() {
     assert!(!received(&main).await.is_empty());
 }
 
-/// v2 远程压缩落到 Chat 上游时由 Codex++ 合成明文摘要，和模型无关，可以改发。
+/// v2 远程压缩落到 Chat 上游时由 Acron++ 合成明文摘要，和模型无关，可以改发。
 #[tokio::test]
 async fn remote_compaction_can_move_to_a_chat_provider() {
     let (main, cheap) = (upstream(200).await, upstream(200).await);

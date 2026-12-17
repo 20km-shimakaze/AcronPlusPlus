@@ -60,7 +60,7 @@ import type {
 /// 增强设置项清单按平台过滤（例如桌宠跟随鼠标只在 Windows / macOS 显示）。
 export const enhancementPlatform = enhancementPlatformFromUserAgent(navigator.userAgent);
 
-/** Codex++ 自己的 logo：与应用图标（src-tauri/icons/icon.png）同一张图。 */
+/** Acron++ 自己的 logo：与应用图标（src-tauri/icons/icon.png）同一张图。 */
 export const APP_LOGO_URL = new URL("./assets/codex-plus-logo.png", import.meta.url).href;
 
 export const defaultSettings: BackendSettings = {
@@ -80,8 +80,8 @@ export const defaultSettings: BackendSettings = {
   threadModelFollowSwitchEnabled: false,
   keepProjectsWithoutAccount: false,
   chatgptCompatEnabled: false,
-  updateAutoCheck: true,
-  updateAutoDownload: true,
+  updateAutoCheck: false,
+  updateAutoDownload: false,
   updateSkippedVersion: "",
   updateChannel: "",
   updateDownloadMirror: "",
@@ -527,7 +527,7 @@ export const claudeLocalMemo: {
 } = { status: null, autoDetected: false };
 
 /**
- * Claude 增强页跨挂载的记忆：Codex++ 运行期间只在第一次进入时自动检测一次，
+ * Claude 增强页跨挂载的记忆：Acron++ 运行期间只在第一次进入时自动检测一次，
  * 之后再进来直接显示上次结果，需要时手动点「检测 Claude」刷新。
  *
  * 检测已在后台线程跑、带 15 秒超时，未安装 Claude 时直接早退（#2539 的死机不会再现），
@@ -725,7 +725,7 @@ export function healthItems(overview: OverviewResult | null): Array<{ title: str
       title: t("调试连接状态"),
       status: "unattached",
       ok: false,
-      detail: t("Codex 不是经 Codex++ 启动的，增强脚本没有挂载；重启 Codex 即可挂载"),
+      detail: t("Codex 不是经 Acron++ 启动的，增强脚本没有挂载；重启 Codex 即可挂载"),
       icon: Bug,
       action: "restart" as const,
     }

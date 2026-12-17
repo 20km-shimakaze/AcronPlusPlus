@@ -9,7 +9,7 @@
 
 ## 缺陷 1：切回 official 后中转站配置残留（**已独立复现**）
 
-对应 issue [#2216](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2216)，严重度**高**。
+对应 issue [#2216](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2216)，严重度**高**。
 
 ### 复现
 
@@ -48,7 +48,7 @@ show-context-window-usage = true
 
 ```rust
 const RELAY_PROVIDER: &str = "custom";
-const LEGACY_RELAY_PROVIDERS: &[&str] = &["CodexPlusPlus", "CodexPP"];
+const LEGACY_RELAY_PROVIDERS: &[&str] = &["AcronPlusPlus", "CodexPP"];
 ```
 
 - 它只对 `LEGACY_RELAY_PROVIDERS` 里的名字调用 `remove_table`（删整个 provider 段）；

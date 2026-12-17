@@ -224,7 +224,7 @@ export function ClaudeLocalizationScreen(
     try {
       type EnableResult = CommandResult<{ needsReplaceConfirm?: boolean; model?: string }>;
       let configured = await invoke<EnableResult>("enable_local_sensevoice_for_claude");
-      // 语音识别是 Codex++ 共享设置：已经在用远程服务时，先问再替换，不悄悄改掉用户配好的服务。
+      // 语音识别是 Acron++ 共享设置：已经在用远程服务时，先问再替换，不悄悄改掉用户配好的服务。
       if (configured.status !== "ok" && configured.needsReplaceConfirm) {
         const replace = await appConfirm(
           tf("语音识别现在用的是远程服务（{0}），Codex 里的听写也在用它。换成本地 SenseVoice 会替换服务地址和模型（Key 会保留），之后两边都改用本地识别。", [configured.model || t("远程服务")]),
@@ -701,7 +701,7 @@ export function ClaudeLocalizationScreen(
           <CxRow
             detail={(local?.config.codeShareHome ?? true)
               ? t("Code 页签和命令行的 Claude Code 共用 ~/.claude：会话、MCP、插件是同一份；~/.claude/settings.json 里的接口地址（env）会优先于本地服务。从这里启动后生效。")
-              : t("Code 页签用独立目录，请求走 Codex++ 本地服务；平时在命令行 / 3p 模式建的会话要靠会话同步才能打开。")}
+              : t("Code 页签用独立目录，请求走 Acron++ 本地服务；平时在命令行 / 3p 模式建的会话要靠会话同步才能打开。")}
             title={t("和命令行共用 ~/.claude")}
           >
             <Switch
@@ -803,7 +803,7 @@ export function ClaudeLocalizationScreen(
                     Math.round((dictationModelStatus.completedBytes || 0) / 1_000_000),
                     Math.round((dictationModelStatus.totalBytes || 239_549_735) / 1_000_000),
                   ])
-                  : t("从此页启用并下载本地 SenseVoice；必要时会同时打开 Claude 麦克风入口。语音服务是 Codex++ 共享设置，模型约 240 MB，识别在本机运行。")}
+                  : t("从此页启用并下载本地 SenseVoice；必要时会同时打开 Claude 麦克风入口。语音服务是 Acron++ 共享设置，模型约 240 MB，识别在本机运行。")}
                 title={t("语音识别")}
               >
                 <button
@@ -958,7 +958,7 @@ export function ClaudeLocalizationScreen(
             </>
           )}
           detail={<span title={t("所有补丁的前置条件：官方 Claude.app 与 app.asar 保持原样，补丁通过副本和启动时注入生效。")}>{s && !s.supported
-            ? t("未检测到 Claude，请先安装官方应用。你可以继续使用 Codex++ 的其他功能。")
+            ? t("未检测到 Claude，请先安装官方应用。你可以继续使用 Acron++ 的其他功能。")
             : s?.supported && !s.prepared ? t("首次启动会先制作独立副本；官方 Claude.app 与 app.asar 不改动") : meta}</span>}
           icon={<CxStatusIcon tone={statusTone === "ok" ? "ok" : statusTone === "warn" ? "warn" : "off"}><PackageOpen /></CxStatusIcon>}
           title={t("补丁版 Claude")}

@@ -536,7 +536,7 @@ impl Store {
             .unwrap_or_else(|| infer_role(&request.prompt));
         self.with_state(|state| {
             if !state.config.enabled {
-                bail!("请先在 Codex++ 中开启 agent 协作");
+                bail!("请先在 Acron++ 中开启 agent 协作");
             }
             // 推断角色仍可用于模型组，但不能据此更换执行器。选择与入队共用配置快照。
             let routes = &state.config.role_agents;
@@ -1204,7 +1204,7 @@ fn resolve_task_model_group(
 ) -> anyhow::Result<Option<String>> {
     if agent.id != "codex" {
         if override_group.is_some() {
-            bail!("模型组路由只允许显式启用 Codex++ Gateway 的 Codex CLI");
+            bail!("模型组路由只允许显式启用 Acron++ Gateway 的 Codex CLI");
         }
         return Ok(None);
     }
@@ -1214,7 +1214,7 @@ fn resolve_task_model_group(
         Err(error) if error.kind() == std::io::ErrorKind::NotFound && override_group.is_none() => {
             return Ok(None);
         }
-        Err(error) => return Err(error).context("无法读取 Codex++ Gateway 模型组配置"),
+        Err(error) => return Err(error).context("无法读取 Acron++ Gateway 模型组配置"),
     };
     let route_codex_cli_tasks = serde_json::from_str::<Value>(&gateway_json)
         .ok()
@@ -1226,13 +1226,13 @@ fn resolve_task_model_group(
         .unwrap_or(false);
     if !route_codex_cli_tasks {
         if override_group.is_some() {
-            bail!("请先在 Codex++ 中启用 Codex CLI 角色模型路由");
+            bail!("请先在 Acron++ 中启用 Codex CLI 角色模型路由");
         }
         return Ok(None);
     }
     let gateway = gateway_store
         .load()
-        .context("无法读取 Codex++ Gateway 模型组配置")?;
+        .context("无法读取 Acron++ Gateway 模型组配置")?;
     let group_id = match override_group {
         Some(group_id) => group_id.trim(),
         None => gateway.multi_agent_routing.group_for(role).trim(),
@@ -1299,7 +1299,7 @@ fn expire_abandoned_tasks(owners_dir: &Path, state: &mut State) {
                     "failed"
                 }
                 .to_string();
-                task.error = "排队期间提交此任务的执行进程（Codex++ 或 MCP）已退出或失联，任务未启动，没有执行任何操作；可以重新提交。".to_string();
+                task.error = "排队期间提交此任务的执行进程（Acron++ 或 MCP）已退出或失联，任务未启动，没有执行任何操作；可以重新提交。".to_string();
                 task.progress = QUEUE_ABANDONED_PROGRESS.to_string();
                 task.updated_at_ms = timestamp;
                 continue;

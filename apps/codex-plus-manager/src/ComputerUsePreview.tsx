@@ -193,7 +193,7 @@ export function ComputerUsePreview() {
       <div className="cu-card-head">
         <div>
           <h2 id="cu-preview-title">{t("窗口预览")}</h2>
-          <p>{t("实时看 Codex 正在操作的目标窗口。画面由 Codex++ 自己抓取，和官方窗口镜像同源，只是不经官方通道。")}</p>
+          <p>{t("实时看 Codex 正在操作的目标窗口。画面由 Acron++ 自己抓取，和官方窗口镜像同源，只是不经官方通道。")}</p>
         </div>
         {permitted ? (
           <button className="cx-secondary" type="button" disabled={locked} onClick={() => void loadWindows()}>
@@ -209,7 +209,7 @@ export function ComputerUsePreview() {
             <ShieldAlert size={16} aria-hidden="true" />
             <span>{t("需要屏幕录制权限才能预览窗口")}</span>
           </div>
-          <p>{t("请先申请并在「系统设置 → 隐私与安全性 → 屏幕录制」中勾选 Codex++，授权后重启 Codex++ 即可生效。")}</p>
+          <p>{t("请先申请并在「系统设置 → 隐私与安全性 → 屏幕录制」中勾选 Acron++，授权后重启 Acron++ 即可生效。")}</p>
           <div className="cu-permission-card-actions">
             <button className="cx-primary" type="button" disabled={locked} onClick={() => void requestPermission()}>
               {busy === "permission" ? <Loader2 size={15} className="cu-spin" /> : <ShieldAlert size={15} />}
@@ -282,7 +282,7 @@ export function ComputerUsePreview() {
       {!error && notice && <p className="cu-hint">{notice}</p>}
       {!error && hint && <p className="cu-hint">{hint}</p>}
       <p className="cu-note">
-        {t("第一次使用会在 系统设置 → 隐私与安全性 → 屏幕录制 里请求授权，授权后需重启 Codex++ 才生效。")}
+        {t("第一次使用会在 系统设置 → 隐私与安全性 → 屏幕录制 里请求授权，授权后需重启 Acron++ 才生效。")}
       </p>
     </section>
   );

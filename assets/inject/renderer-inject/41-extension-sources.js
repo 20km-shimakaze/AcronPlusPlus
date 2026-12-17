@@ -31,7 +31,7 @@
     const result = await postJson(codexPlusExtensionSourceRoutes[source], { action, payload });
     if (!result || result.status === "failed") {
       const message = result?.message || "未知错误";
-      throw new Error(message === "Unknown bridge path" ? "这个功能需要新版 Codex++ 管理工具在运行" : message);
+      throw new Error(message === "Unknown bridge path" ? "这个功能需要新版 Acron++ 管理工具在运行" : message);
     }
     return result;
   }
@@ -517,7 +517,7 @@
       const result = await codexPlusExtensionSourceCall("community", "install", { token: prepared.token, enable, replace: !!prepared.conflict });
       const parts = [enable ? "拓展已安装并启用。" : "拓展已安装，尚未启用，可在「本地」里启用。"];
       if (result.hooksError) parts.push(`Codex 钩子配置未能同步：${result.hooksError}`);
-      else if (result.hooksAdded) parts.push("Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。");
+      else if (result.hooksAdded) parts.push("Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。");
       state.notice = `${prepared.name || repo} ${prepared.tag || String(prepared.sha || "").slice(0, 7)}：${parts.join("")}`;
       await reloadUserScriptsAfterChange();
       await loadCodexPlusCommunity(false);
@@ -542,7 +542,7 @@
   }
 
   function codexPlusEngineWarning(engine) {
-    return typeof engine === "number" ? `需要拓展 API v${engine}，请先更新 Codex++` : `需要 Codex++ ${engine}，当前版本不兼容`;
+    return typeof engine === "number" ? `需要拓展 API v${engine}，请先更新 Acron++` : `需要 Acron++ ${engine}，当前版本不兼容`;
   }
 
   function codexPlusCommunitySortValue() {
@@ -564,7 +564,7 @@
     if (sort === "updated") sorted.sort((a, b) => String(b.pushedAt || "").localeCompare(String(a.pushedAt || "")));
     else if (sort === "name") sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
     else sorted.sort((a, b) => (b.stars || 0) - (a.stars || 0));
-    // 需要更新 Codex++ 的排到最后。
+    // 需要更新 Acron++ 的排到最后。
     return sorted.sort((a, b) => Number(!!b.compatible) - Number(!!a.compatible));
   }
 
@@ -588,10 +588,10 @@
       !entry.compatible ? codexPlusEngineWarning(entry.engine) : "",
     ].filter(Boolean).join(" · ");
     const badges = [
-      codexPlusExtensionBadge("社区", "neutral", "来自 GitHub 社区，未经 Codex++ 审核"),
+      codexPlusExtensionBadge("社区", "neutral", "来自 GitHub 社区，未经 Acron++ 审核"),
       `<span class="codex-plus-extension-badge" data-tone="neutral" title="GitHub 星数">${codexPlusExtensionSourceIcons.star}${escapeHtml(String(entry.stars || 0))}</span>`,
       entry.warnings?.length ? codexPlusExtensionBadge("可疑", "danger", entry.warnings.join("\n")) : "",
-      !entry.compatible ? codexPlusExtensionBadge("需要更新 Codex++", "warn", facts) : "",
+      !entry.compatible ? codexPlusExtensionBadge("需要更新 Acron++", "warn", facts) : "",
       local ? codexPlusExtensionBadge("本机源码") : "",
     ].join("");
     const safetyLevel = entry.safetyProfile?.level || "";
@@ -625,7 +625,7 @@
     return `
       <div class="codex-plus-community-safety-box">
         <h3>安全体检 · ${escapeHtml(safety?.label || "社区拓展")}</h3>
-        <p>${escapeHtml(safety?.summary || "社区拓展未经 Codex++ 审核，安装前会列出它声明的全部权限。")}</p>
+        <p>${escapeHtml(safety?.summary || "社区拓展未经 Acron++ 审核，安装前会列出它声明的全部权限。")}</p>
         <div class="codex-plus-community-risk-list">
           ${risks.length ? risks.map((item) => codexPlusExtensionBadge(item, "warn")).join("") : codexPlusExtensionBadge("未声明敏感后台或网关权限", "ok")}
         </div>
@@ -642,7 +642,7 @@
     const banner = `
       <div class="codex-plus-extensions-banner" data-tone="warn">
         <div class="codex-plus-extensions-banner-text">
-          <strong>社区拓展未经 Codex++ 审核</strong>
+          <strong>社区拓展未经 Acron++ 审核</strong>
           <span title="这里列出 GitHub 上打了 codexpp-extension 标签的拓展包仓库。作者可以在新版本里加入任意代码，只安装你信任的作者的拓展。安装时锁定到作者发布的版本，并在安装前列出它要的权限。">只安装你信任的作者的拓展；安装前会列出它要的权限。</span>
         </div>
         <label class="codex-plus-extensions-banner-switch"><span>显示社区拓展</span><button type="button" class="codex-plus-toggle" data-codex-community-enabled="${String(enabled)}" data-enabled="${String(enabled)}" role="switch" aria-checked="${String(enabled)}" aria-label="显示社区拓展"><span></span></button></label>
@@ -861,7 +861,7 @@
     const answer = await codexPlusAsk({
       title: "移除 dsh 插件",
       message: plugin.managed
-        ? `移除 ${plugin.name}？下载的包会移入 Codex++ 的备份目录。`
+        ? `移除 ${plugin.name}？下载的包会移入 Acron++ 的备份目录。`
         : `移除 ${plugin.name}？只解除登记，不会删除你的本地目录。`,
       options: [{ value: "remove", label: "移除" }],
     });
@@ -928,8 +928,8 @@
       : !companion.scriptsEnabled ? "拓展总开关已关闭，配套拓展包不会运行。"
       : !companion.enabled ? "配套拓展包已停用。" : "";
     const notes = [
-      companion.instructions ? "提示词只对经 Codex++ 本地代理 / 网关发出的请求生效。" : "",
-      companion.hooks?.length ? "钩子需在 Codex 的 Hooks 设置里信任「Codex++ 拓展钩子」；插件在常驻进程里运行，内存状态跨事件保留。" : "",
+      companion.instructions ? "提示词只对经 Acron++ 本地代理 / 网关发出的请求生效。" : "",
+      companion.hooks?.length ? "钩子需在 Codex 的 Hooks 设置里信任「Acron++ 拓展钩子」；插件在常驻进程里运行，内存状态跨事件保留。" : "",
     ].join("");
     return `<div class="codex-plus-dsh-companion">配套拓展「${escapeHtml(companion.id)}」：${escapeHtml(parts.join("；"))}。${escapeHtml(notes)}${state ? `<div class="codex-plus-dsh-warning">${escapeHtml(state)}</div>` : ""}</div>`;
   }
@@ -1030,7 +1030,7 @@
     if (snapshot && !snapshot.toolchain?.node) {
       banner = '<div class="codex-plus-extensions-banner" data-tone="warn"><div class="codex-plus-extensions-banner-text"><strong>没有找到 Node 运行时</strong><span>请安装 Codex App（自带 Node）或 Node.js 后再导入。</span></div></div>';
     } else if (integration && !integration.registered) {
-      banner = `<div class="codex-plus-extensions-banner" data-tone="warn"><div class="codex-plus-extensions-banner-text"><strong>dsh 插件 MCP 未接入 Codex</strong><span>${escapeHtml(integration.status === "conflict" ? integration.message : "工具插件需要先把 dsh 插件 MCP 接入 Codex（只写入 Codex++ 托管的一条 MCP 配置）。")}</span></div><button type="button" class="codex-plus-extensions-detail-button" data-codex-dsh-action="connect_codex"${busy || integration.status === "conflict" ? " disabled" : ""}>${state.busy === "connect_codex" ? "正在接入…" : "接入 Codex"}</button></div>`;
+      banner = `<div class="codex-plus-extensions-banner" data-tone="warn"><div class="codex-plus-extensions-banner-text"><strong>dsh 插件 MCP 未接入 Codex</strong><span>${escapeHtml(integration.status === "conflict" ? integration.message : "工具插件需要先把 dsh 插件 MCP 接入 Codex（只写入 Acron++ 托管的一条 MCP 配置）。")}</span></div><button type="button" class="codex-plus-extensions-detail-button" data-codex-dsh-action="connect_codex"${busy || integration.status === "conflict" ? " disabled" : ""}>${state.busy === "connect_codex" ? "正在接入…" : "接入 Codex"}</button></div>`;
     }
     const shown = plugins.filter((plugin) => codexPlusExtensionSourceMatches([plugin.name, plugin.id, plugin.report?.title, plugin.report?.description]));
     const toolTotal = plugins.filter((plugin) => plugin.enabled).reduce((sum, plugin) => sum + (plugin.toolCount || 0), 0);
@@ -1038,7 +1038,7 @@
     const list = shown.length
       ? `<div class="codex-plus-dsh-list">${shown.map(renderCodexPlusDshPlugin).join("")}</div>`
       : renderCodexPlusExtensionSourceEmpty(state.loading || !state.loaded ? "正在读取 dsh 插件…" : plugins.length ? "没有匹配的插件。" : "还没有导入 dsh 插件。在下面填 npm 包名、git 地址或本地目录。");
-    const intro = "导入 dsh（deepseek-harness）插件：工具插件经 Codex++ 托管的 MCP 在 Codex 里调用，skill 导入 Codex Skills，MCP 配置可一键复制导入；系统提示词与工具前后、回合前后的事件经自动生成的配套拓展转成网关 instructions 与 Codex 钩子。依赖 dsh agent 循环、会话或模型服务的插件无法在 Codex 里运行，会逐项说明原因。";
+    const intro = "导入 dsh（deepseek-harness）插件：工具插件经 Acron++ 托管的 MCP 在 Codex 里调用，skill 导入 Codex Skills，MCP 配置可一键复制导入；系统提示词与工具前后、回合前后的事件经自动生成的配套拓展转成网关 instructions 与 Codex 钩子。依赖 dsh agent 循环、会话或模型服务的插件无法在 Codex 里运行，会逐项说明原因。";
     const market = state.market?.length
       ? `<ul class="codex-plus-dsh-tools codex-plus-dsh-market">${state.market.map((entry, index) => `<li><code>${escapeHtml(entry.title || entry.name)}${entry.version ? ` ${escapeHtml(entry.version)}` : ""}</code><span>${escapeHtml(entry.description || "")}${entry.note ? `（${escapeHtml(entry.note)}）` : ""}</span><button type="button" class="codex-plus-extensions-text-button" data-codex-dsh-import-index="${index}"${busy}>导入</button></li>`).join("")}</ul>`
       : "";
@@ -1161,7 +1161,7 @@
           params.set("channel", pinned.official ? "official" : "curated");
         }
         params.set("source", "codex");
-        const url = `codexplusplus://v1/extension/install?${params}`;
+        const url = `acronplusplus://v1/extension/install?${params}`;
         Promise.resolve().then(() => navigator.clipboard.writeText(url))
           .then(() => showToast("一键安装链接已复制", null), () => showToast("复制失败", { type: "error" }));
       }

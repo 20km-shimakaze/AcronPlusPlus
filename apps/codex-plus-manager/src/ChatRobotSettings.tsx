@@ -58,7 +58,7 @@ function RobotForm({ provider, status, busy, run }: {
         onToggle={() => void run("save", provider, { enabled: !status.enabled })} />
     </CxRow>
     {editing && <>
-      <CxRow title={t("机器人 Webhook")} detail={t("在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Codex++。") }>
+      <CxRow title={t("机器人 Webhook")} detail={t("在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Acron++。") }>
         <Input aria-label={`${name} Webhook`} type="password" autoComplete="off" spellCheck={false} disabled={busy}
           placeholder={status.hasWebhook ? t("已保存，留空保留") : "https://…"} value={webhook} onChange={event => setWebhook(event.target.value)} />
       </CxRow>

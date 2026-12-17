@@ -51,7 +51,7 @@ function PluginIcon({ plugin }: { plugin: MarketPlugin }) {
   );
 }
 
-/** onOpenExtensions：Codex 插件和 Codex++ 拓展是两回事，页头一行指向「万物皆拓展」。 */
+/** onOpenExtensions：Codex 插件和 Acron++ 拓展是两回事，页头一行指向「万物皆拓展」。 */
 export function PluginMarketScreen({ onOpenExtensions, configEntries, onSaveConfig, onInstalledChanged }: {
   onOpenExtensions?: () => void;
   /** config.toml 里的 `[plugins.*]` 条目：「已安装」按它列（含 Codex 自带的插件）；不传就只列目录里装了的。 */
@@ -321,7 +321,7 @@ export function PluginMarketScreen({ onOpenExtensions, configEntries, onSaveConf
         </p>
         {onOpenExtensions ? (
           <p className="cx-aggregate-note plugin-market-crosslink">
-            <span>{t("这里是 Codex 插件（官方目录）；Codex++ 自己的拓展在「万物皆拓展」里。")}</span>
+            <span>{t("这里是 Codex 插件（官方目录）；Acron++ 自己的拓展在「万物皆拓展」里。")}</span>
             <button className="cx-link" onClick={onOpenExtensions} type="button">{t("打开万物皆拓展")}</button>
           </p>
         ) : null}
@@ -343,7 +343,7 @@ export function PluginMarketScreen({ onOpenExtensions, configEntries, onSaveConf
             detail={!notice.restart ? undefined
               : notice.connector === "mcp" ? t("新开聊天后加载。连接器要先登录：打开 Codex 的「设置 → MCP」，找到这个插件的服务后登录。")
               : notice.connector === "hosted" ? t("新开聊天后加载。连接器由 ChatGPT 托管，要给 Codex 登录 ChatGPT 账号才能连接；Skills 不受影响。")
-              : t("新开聊天或重启 Codex++ 后加载已安装插件。")}
+              : t("新开聊天或重启 Acron++ 后加载已安装插件。")}
             icon={notice.failed ? <X aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
             title={notice.message}
             tone={notice.failed ? "warn" : "ok"}

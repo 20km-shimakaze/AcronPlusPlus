@@ -273,7 +273,7 @@ fn default_device_name() -> String {
             }
         }
     }
-    "Codex++ Device".to_string()
+    "Acron++ Device".to_string()
 }
 
 pub fn config_path_in(state_dir: &Path) -> PathBuf {

@@ -33,7 +33,7 @@ const MAX_BODY_BYTES: usize = 1024 * 1024;
 pub const MAX_UPLOAD_BYTES: usize = 30 * 1024 * 1024;
 const PAGE: &str = include_str!("../../assets/remote-control/index.html");
 const MANIFEST: &str = r##"{
-    "name":"Codex++ 远程控制", "short_name":"Codex++", "id":"/", "start_url":"/", "display":"standalone",
+    "name":"Acron++ 远程控制", "short_name":"Acron++", "id":"/", "start_url":"/", "display":"standalone",
     "background_color":"#0f1115", "theme_color":"#0f1115",
     "icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},
              {"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]
@@ -363,14 +363,14 @@ async fn handle_connection<S: Connection>(mut stream: S, peer: SocketAddr, conte
     }
     let Some(principal) = authenticate(&request, &context, &peer) else {
         let error = match context.scope {
-            Scope::Loopback => "令牌无效，请从 Codex++ 重新打开远程控制页面",
-            Scope::Lan | Scope::Tunnel => "这台设备未配对或已被移除，请在 Codex++ 里重新扫码配对",
+            Scope::Loopback => "令牌无效，请从 Acron++ 重新打开远程控制页面",
+            Scope::Lan | Scope::Tunnel => "这台设备未配对或已被移除，请在 Acron++ 里重新扫码配对",
         };
         return write_json(&mut stream, 401, &json!({ "ok": false, "error": error })).await;
     };
     let segments: Vec<&str> = request.path.trim_start_matches("/api/").split('/').filter(|s| !s.is_empty()).collect();
     if principal.role() < required_role(&request.method, &segments) {
-        return write_json(&mut stream, 403, &json!({ "ok": false, "error": "这台设备的权限不够，可在 Codex++ 的设备列表里调整" })).await;
+        return write_json(&mut stream, 403, &json!({ "ok": false, "error": "这台设备的权限不够，可在 Acron++ 的设备列表里调整" })).await;
     }
     let limit = if request.method == "POST" && segments.as_slice() == ["uploads"] { MAX_UPLOAD_BYTES } else { MAX_BODY_BYTES };
     if let Err(error) = read_body(&mut stream, &mut request, limit).await {

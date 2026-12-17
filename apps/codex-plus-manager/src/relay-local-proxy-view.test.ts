@@ -4,7 +4,7 @@ import { localProxyReasons, profileHasModelRoutes, profileRequiresLocalProxy, re
 import type { RelayProfile } from "./app-types";
 
 /**
- * 直连模式的「需 Codex++」判定必须和后端写 config.toml 时强制换成本地代理
+ * 直连模式的「需 Acron++」判定必须和后端写 config.toml 时强制换成本地代理
  * base_url 的条件一致（issue #3359）：后端只要供应商开了这些开关就把请求
  * 引到 127.0.0.1 的本地网关，界面却只看协议和模型路由，把这类供应商当成
  * 纯直连显示，用户以为请求直达上游。
@@ -42,7 +42,7 @@ test("非 Responses 协议 / 模型路由仍判为需要代理", () => {
   );
 });
 
-test("开了会经本地代理转发的兼容开关时要标「需 Codex++」", () => {
+test("开了会经本地代理转发的兼容开关时要标「需 Acron++」", () => {
   assert.equal(profileRequiresLocalProxy({ ...base, webSearchHistoryCompat: true }), true);
   assert.equal(profileRequiresLocalProxy({ ...base, localCompactionPromptAtEnd: true }), true);
   assert.equal(profileRequiresLocalProxy({ ...base, stripImageGenerationTool: true }), true);

@@ -1,6 +1,6 @@
 # 模型请求上游超时配置（`upstreamStreamHeaderTimeoutSecs`）
 
-Codex++ 本地协议代理与本地服务（聚合网关）统一通过 `settings.json` 中的 `upstreamStreamHeaderTimeoutSecs`（单位：**秒**）控制模型请求等待上游返回响应头的超时策略。
+Acron++ 本地协议代理与本地服务（聚合网关）统一通过 `settings.json` 中的 `upstreamStreamHeaderTimeoutSecs`（单位：**秒**）控制模型请求等待上游返回响应头的超时策略。
 
 ## 配置语义与取值规则
 

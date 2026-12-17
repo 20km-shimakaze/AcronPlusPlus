@@ -22,13 +22,13 @@ fn version_comparison_uses_numeric_segments() {
 fn github_payload_selects_platform_installer() {
     let release = release_from_github_payload(&json!({
         "tag_name": "v1.0.9",
-        "html_url": "https://github.com/BigPizzaV3/CodexPlusPlus/releases/tag/v1.0.9",
+        "html_url": "https://github.com/20km-shimakaze/AcronPlusPlus/releases/tag/v1.0.9",
         "body": "fixes",
         "assets": [
             {"name": "source.zip", "browser_download_url": "https://example.test/source.zip"},
-            {"name": "codex-plus-plus-manager.exe", "browser_download_url": "https://example.test/manager.exe"},
-            {"name": "CodexPlusPlus_1.0.9_x64-setup.exe", "browser_download_url": "https://example.test/setup.exe"},
-            {"name": "CodexPlusPlus_1.0.9_x64.dmg", "browser_download_url": "https://example.test/app.dmg"}
+            {"name": "acron-plus-plus-manager.exe", "browser_download_url": "https://example.test/manager.exe"},
+            {"name": "AcronPlusPlus_1.0.9_x64-setup.exe", "browser_download_url": "https://example.test/setup.exe"},
+            {"name": "AcronPlusPlus_1.0.9_x64.dmg", "browser_download_url": "https://example.test/app.dmg"}
         ]
     }))
     .unwrap();
@@ -37,12 +37,12 @@ fn github_payload_selects_platform_installer() {
     if cfg!(windows) {
         assert_eq!(
             release.asset_name.as_deref(),
-            Some("CodexPlusPlus_1.0.9_x64-setup.exe")
+            Some("AcronPlusPlus_1.0.9_x64-setup.exe")
         );
     } else if cfg!(target_os = "macos") {
         assert_eq!(
             release.asset_name.as_deref(),
-            Some("CodexPlusPlus_1.0.9_x64.dmg")
+            Some("AcronPlusPlus_1.0.9_x64.dmg")
         );
     } else {
         assert_eq!(release.asset_name.as_deref(), None);
@@ -53,12 +53,12 @@ fn github_payload_selects_platform_installer() {
 fn latest_json_payload_selects_platform_installer_without_github_api_shape() {
     let release = release_from_latest_json_payload(&json!({
         "version": "v1.1.6",
-        "url": "https://github.com/BigPizzaV3/CodexPlusPlus/releases/tag/v1.1.6",
+        "url": "https://github.com/20km-shimakaze/AcronPlusPlus/releases/tag/v1.1.6",
         "body": "静态更新描述",
         "assets": [
             {"name": "source.zip", "url": "https://example.test/source.zip"},
-            {"name": "CodexPlusPlus-1.1.6-windows-x64-setup.exe", "url": "https://example.test/setup.exe"},
-            {"name": "CodexPlusPlus-1.1.6-macos-x64.dmg", "url": "https://example.test/app.dmg"}
+            {"name": "AcronPlusPlus-1.1.6-windows-x64-setup.exe", "url": "https://example.test/setup.exe"},
+            {"name": "AcronPlusPlus-1.1.6-macos-x64.dmg", "url": "https://example.test/app.dmg"}
         ]
     }))
     .unwrap();
@@ -68,12 +68,12 @@ fn latest_json_payload_selects_platform_installer_without_github_api_shape() {
     if cfg!(windows) {
         assert_eq!(
             release.asset_name.as_deref(),
-            Some("CodexPlusPlus-1.1.6-windows-x64-setup.exe")
+            Some("AcronPlusPlus-1.1.6-windows-x64-setup.exe")
         );
     } else if cfg!(target_os = "macos") {
         assert_eq!(
             release.asset_name.as_deref(),
-            Some("CodexPlusPlus-1.1.6-macos-x64.dmg")
+            Some("AcronPlusPlus-1.1.6-macos-x64.dmg")
         );
     } else {
         assert_eq!(release.asset_name.as_deref(), None);
@@ -84,29 +84,29 @@ fn latest_json_payload_selects_platform_installer_without_github_api_shape() {
 fn asset_selection_prefers_current_platform_artifacts() {
     let assets = vec![
         (
-            "CodexPlusPlus.zip".to_string(),
+            "AcronPlusPlus.zip".to_string(),
             "https://example.test/source.zip".to_string(),
         ),
         (
-            "codex-plus-plus-manager.exe".to_string(),
+            "acron-plus-plus-manager.exe".to_string(),
             "https://example.test/manager.exe".to_string(),
         ),
         (
-            "CodexPlusPlus_1.0.9_x64-setup.exe".to_string(),
+            "AcronPlusPlus_1.0.9_x64-setup.exe".to_string(),
             "https://example.test/setup.exe".to_string(),
         ),
         (
-            "CodexPlusPlus_1.0.9_x64.dmg".to_string(),
+            "AcronPlusPlus_1.0.9_x64.dmg".to_string(),
             "https://example.test/app.dmg".to_string(),
         ),
     ];
 
     if cfg!(windows) {
         let selected = select_update_asset(&assets).unwrap();
-        assert_eq!(selected.name, "CodexPlusPlus_1.0.9_x64-setup.exe");
+        assert_eq!(selected.name, "AcronPlusPlus_1.0.9_x64-setup.exe");
     } else if cfg!(target_os = "macos") {
         let selected = select_update_asset(&assets).unwrap();
-        assert_eq!(selected.name, "CodexPlusPlus_1.0.9_x64.dmg");
+        assert_eq!(selected.name, "AcronPlusPlus_1.0.9_x64.dmg");
     } else {
         assert!(select_update_asset(&assets).is_none());
     }
@@ -119,11 +119,11 @@ fn asset_selection_distinguishes_x64_and_arm64_macos_dmgs() {
     // not check the arch token in the filename.
     let assets = vec![
         (
-            "CodexPlusPlus-1.2.17-macos-arm64.dmg".to_string(),
+            "AcronPlusPlus-1.2.17-macos-arm64.dmg".to_string(),
             "https://example.test/app-arm64.dmg".to_string(),
         ),
         (
-            "CodexPlusPlus-1.2.17-macos-x64.dmg".to_string(),
+            "AcronPlusPlus-1.2.17-macos-x64.dmg".to_string(),
             "https://example.test/app-x64.dmg".to_string(),
         ),
     ];
@@ -132,8 +132,8 @@ fn asset_selection_distinguishes_x64_and_arm64_macos_dmgs() {
         let selected = select_update_asset(&assets)
             .expect("a macOS DMG should be selected for the running arch");
         let expected = match std::env::consts::ARCH {
-            "x86_64" => "CodexPlusPlus-1.2.17-macos-x64.dmg",
-            "aarch64" => "CodexPlusPlus-1.2.17-macos-arm64.dmg",
+            "x86_64" => "AcronPlusPlus-1.2.17-macos-x64.dmg",
+            "aarch64" => "AcronPlusPlus-1.2.17-macos-arm64.dmg",
             other => panic!("unexpected target arch in test: {other}"),
         };
         assert_eq!(
@@ -154,14 +154,14 @@ fn asset_selection_accepts_universal_macos_dmg_on_either_arch() {
     // makes the universal build work, so pin it down here: if someone later
     // makes an arch token mandatory, this test is what catches it.
     let assets = vec![(
-        "CodexPlusPlus-1.5.4-macos-universal.dmg".to_string(),
+        "AcronPlusPlus-1.5.4-macos-universal.dmg".to_string(),
         "https://example.test/app-universal.dmg".to_string(),
     )];
 
     if cfg!(target_os = "macos") {
         let selected = select_update_asset(&assets)
             .expect("the universal DMG must be selectable on any macOS arch");
-        assert_eq!(selected.name, "CodexPlusPlus-1.5.4-macos-universal.dmg");
+        assert_eq!(selected.name, "AcronPlusPlus-1.5.4-macos-universal.dmg");
     } else {
         assert!(select_update_asset(&assets).is_none());
     }
@@ -175,11 +175,11 @@ fn asset_selection_prefers_universal_over_single_arch_dmg() {
     // one wins: the point is that a mixed release is ambiguous.
     let assets = vec![
         (
-            "CodexPlusPlus-1.5.4-macos-universal.dmg".to_string(),
+            "AcronPlusPlus-1.5.4-macos-universal.dmg".to_string(),
             "https://example.test/app-universal.dmg".to_string(),
         ),
         (
-            "CodexPlusPlus-1.5.4-macos-arm64.dmg".to_string(),
+            "AcronPlusPlus-1.5.4-macos-arm64.dmg".to_string(),
             "https://example.test/app-arm64.dmg".to_string(),
         ),
     ];
@@ -261,10 +261,10 @@ fn prune_installed_installers_removes_versions_not_newer_than_current() {
     // 后台已下好、比当前新的保留；认不出版本号的文件不动。
     let dir = tempfile::tempdir().unwrap();
     let names = [
-        "CodexPlusPlus-2.6.6-windows-x64-setup.exe",
-        "CodexPlusPlus-2.6.7-windows-x64-setup.exe",
-        "CodexPlusPlus-2.6.8-macos-universal.dmg",
-        "CodexPlusPlus-2.10.0-linux-amd64.deb",
+        "AcronPlusPlus-2.6.6-windows-x64-setup.exe",
+        "AcronPlusPlus-2.6.7-windows-x64-setup.exe",
+        "AcronPlusPlus-2.6.8-macos-universal.dmg",
+        "AcronPlusPlus-2.10.0-linux-amd64.deb",
         "setup.exe",
         "notes-2.6.6.txt",
     ];
@@ -279,15 +279,15 @@ fn prune_installed_installers_removes_versions_not_newer_than_current() {
     assert_eq!(
         removed,
         vec![
-            dir.path().join("CodexPlusPlus-2.6.6-windows-x64-setup.exe"),
-            dir.path().join("CodexPlusPlus-2.6.7-windows-x64-setup.exe"),
+            dir.path().join("AcronPlusPlus-2.6.6-windows-x64-setup.exe"),
+            dir.path().join("AcronPlusPlus-2.6.7-windows-x64-setup.exe"),
         ]
     );
-    assert!(!dir.path().join("CodexPlusPlus-2.6.6-windows-x64-setup.exe.complete").exists());
-    assert!(!dir.path().join("CodexPlusPlus-2.6.7-windows-x64-setup.exe.complete").exists());
+    assert!(!dir.path().join("AcronPlusPlus-2.6.6-windows-x64-setup.exe.complete").exists());
+    assert!(!dir.path().join("AcronPlusPlus-2.6.7-windows-x64-setup.exe.complete").exists());
     for kept in [
-        "CodexPlusPlus-2.6.8-macos-universal.dmg",
-        "CodexPlusPlus-2.10.0-linux-amd64.deb",
+        "AcronPlusPlus-2.6.8-macos-universal.dmg",
+        "AcronPlusPlus-2.10.0-linux-amd64.deb",
         "setup.exe",
         "notes-2.6.6.txt",
     ] {

@@ -28,7 +28,7 @@ pub struct ClaudeDesktopExtension {
     pub events: BTreeMap<String, String>,
     #[serde(default)]
     pub tools: Vec<ClaudeTool>,
-    // 页面部分的三个字段：规则在 claude-local（ClaudeMom 与 Codex++ 共用），这里只收下原值，
+    // 页面部分的三个字段：规则在 claude-local（ClaudeMom 与 Acron++ 共用），这里只收下原值，
     // 解析结果放在 `page` 里。
     #[serde(default, skip_serializing)]
     renderer: Option<Value>,
@@ -184,7 +184,7 @@ pub fn prepare_managed_plugin() -> anyhow::Result<PathBuf> {
     prepare_managed_plugin_at(
         &crate::user_scripts::default_user_script_manager(),
         &crate::paths::default_app_state_dir(),
-        &std::env::current_exe().context("无法定位 Codex++ 可执行文件")?,
+        &std::env::current_exe().context("无法定位 Acron++ 可执行文件")?,
     )
 }
 
@@ -221,8 +221,8 @@ pub fn prepare_managed_plugin_at(
     let manifest = json!({
         "name": PLUGIN_NAME,
         "version": env!("CARGO_PKG_VERSION"),
-        "description": "Codex++ extensions for Claude Desktop",
-        "author": {"name": "CodexPlusPlus"},
+        "description": "Acron++ extensions for Claude Desktop",
+        "author": {"name": "AcronPlusPlus"},
     });
     let mcp = json!({
         "mcpServers": {
@@ -321,7 +321,7 @@ pub async fn handle_request(manager: &UserScriptManager, request: Value) -> Opti
         Some("ping") => json!({}),
         Some("tools/list") => json!({"tools": [{
             "name": TOOL_NAME,
-            "description": "Call a backend method explicitly declared by an enabled Codex++ Claude Desktop extension.",
+            "description": "Call a backend method explicitly declared by an enabled Acron++ Claude Desktop extension.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -378,7 +378,7 @@ pub async fn call(manager: &UserScriptManager, arguments: &Value) -> anyhow::Res
         crate::extension_backend::DEFAULT_CALL_TIMEOUT
     };
     // 常驻 helper 在线时交给它托管：页面里的拓展脚本调的也是那一个后台实例，状态才对得上。
-    // 之前在本进程里起过的那一份先停掉。helper 不在线（没开 Codex++）时照旧在本进程里托管。
+    // 之前在本进程里起过的那一份先停掉。helper 不在线（没开 Acron++）时照旧在本进程里托管。
     if let Some(result) = crate::claude_page_host::forward_mods_call(manager, key, method, &params, timeout, session_id).await {
         crate::extension_backend::stop_claude(manager, key).await;
         return result;

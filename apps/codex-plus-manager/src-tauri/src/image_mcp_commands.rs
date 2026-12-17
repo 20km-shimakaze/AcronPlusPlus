@@ -1,4 +1,4 @@
-//! 「MCP」页里 Codex++ 自带的生图工具（issue #3564）：给出要写进各 Agent 的 MCP 条目，以及本地服务的就绪情况。
+//! 「MCP」页里 Acron++ 自带的生图工具（issue #3564）：给出要写进各 Agent 的 MCP 条目，以及本地服务的就绪情况。
 //!
 //! 按 Agent 启停复用 MCP 页的通用写入（Claude / Grok 走各自的文件），默认不写，用户手动打开（opt-in）。
 //! 这里不直接改任何 Agent 的配置；条目里只有启动命令、状态目录和 Agent 身份，没有 token。
@@ -77,7 +77,7 @@ fn save(
 
 fn status(bodies: BTreeMap<String, String>) -> anyhow::Result<Value> {
     let state_dir = codex_plus_core::paths::default_app_state_dir();
-    let executable = std::env::current_exe().context("无法定位 Codex++ 程序")?;
+    let executable = std::env::current_exe().context("无法定位 Acron++ 程序")?;
     let mut entries = serde_json::Map::new();
     for agent in &AGENTS {
         entries.insert(

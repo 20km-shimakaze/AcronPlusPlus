@@ -9,7 +9,7 @@
    * 1. 经 Codex 的 `config/batchWrite` 写 live config.toml，再 `config/read` 回读。batchWrite 只查类型，
    *    超范围的值（阈值 150）照样写进去，之后每次 `thread/start` 都失败——所以先在这里校验范围，
    *    回读失败或值对不上就把改过的键写回原值。
-   * 2. 同步进 Codex++ 的通用配置（`/session-tuning/write`）。否则切换供应商重写 config.toml 时，
+   * 2. 同步进 Acron++ 的通用配置（`/session-tuning/write`）。否则切换供应商重写 config.toml 时，
    *    这些键会被回存进旧供应商的快照、换到别的供应商就没了。
    */
   const codexPlusContextTuningFields = [
@@ -144,9 +144,9 @@
   }
 
   async function codexPlusContextTuningBackend(path, payload) {
-    if (typeof postJson !== "function") throw new Error("Codex++ 后端还没就绪");
+    if (typeof postJson !== "function") throw new Error("Acron++ 后端还没就绪");
     const result = await postJson(path, payload || {});
-    if (!result || result.status !== "ok") throw new Error(result?.message || "Codex++ 后端没有响应");
+    if (!result || result.status !== "ok") throw new Error(result?.message || "Acron++ 后端没有响应");
     return result;
   }
 
@@ -344,7 +344,7 @@
       { className: "codex-plus-context-tuning" },
       el("p", {
         className: "cct-sub",
-        text: "Codex 自带、但设置里没有入口的几项。保存后新会话立即生效，已打开的会话保持原样；同时写进 Codex++ 通用配置，切换供应商不会丢。",
+        text: "Codex 自带、但设置里没有入口的几项。保存后新会话立即生效，已打开的会话保持原样；同时写进 Acron++ 通用配置，切换供应商不会丢。",
       }),
       scopeNote,
       el("h3", { text: "压缩" }),
@@ -421,7 +421,7 @@
         try {
           showScope(await codexPlusContextTuningBackend("/session-tuning/read", {}));
         } catch (error) {
-          scopeNote.textContent = `读不到 Codex++ 通用配置（${error?.message || error}），保存后切换供应商可能丢失这些设置。`;
+          scopeNote.textContent = `读不到 Acron++ 通用配置（${error?.message || error}），保存后切换供应商可能丢失这些设置。`;
         }
       } catch (error) {
         setStatus(`读取 Codex 配置失败：${error?.message || error}`, "error");
@@ -446,7 +446,7 @@
           showScope(await codexPlusContextTuningBackend("/session-tuning/write", { edits }));
           setStatus("已保存。新会话立即生效，已打开的会话保持原样。", "ok");
         } catch (error) {
-          setStatus(`已对 Codex 生效，但没能同步进 Codex++ 通用配置（${error?.message || error}）：切换供应商后可能丢失。`, "warn");
+          setStatus(`已对 Codex 生效，但没能同步进 Acron++ 通用配置（${error?.message || error}）：切换供应商后可能丢失。`, "warn");
         }
       } catch (error) {
         setStatus(`没有保存：${error?.message || error}`, "error");

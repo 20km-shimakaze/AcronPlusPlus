@@ -53,7 +53,7 @@ export type OverviewResult = CommandResult<{
     local_server: RuntimeServiceState;
     debugger: RuntimeServiceState;
     protocol_conversion_enabled: boolean | null;
-    /** Codex 在运行但不是经 Codex++ 启动的（外部启动、增强脚本未挂载）；旧后端没有这个字段。 */
+    /** Codex 在运行但不是经 Acron++ 启动的（外部启动、增强脚本未挂载）；旧后端没有这个字段。 */
     codex_unattached?: boolean;
   };
   current_version: string;
@@ -102,10 +102,10 @@ export type BackendSettings = WhaleBalanceSettings & {
   chatgptCompatUsername?: string;
   chatgptCompatEmail?: string;
   nativeAuthSelection?: { mode: "none" } | { mode: "account"; accountRef: string } | null;
-  /** 启动时及运行期间自动检查 Codex++ 更新（#1272），默认开。 */
-  updateAutoCheck?: boolean;
+  /** 启动时及运行期间自动检查 Acron++ 更新（#1272），默认开。 */
+  updateAutoCheck?: boolean; // 旧版配置兼容字段，当前不触发应用更新
   /** 检查到新版本时在后台下好安装包，但不安装；点「安装」才安装。默认开。 */
-  updateAutoDownload?: boolean;
+  updateAutoDownload?: boolean; // 旧版配置兼容字段，当前不触发应用更新
   /** 更新提示里「跳过此版本」记下的版本（#1272）。 */
   updateSkippedVersion?: string;
   /** 更新通道（#3461）：空串 / stable 只接收正式稳定版；beta 接收预发布尝鲜版。 */
@@ -927,27 +927,6 @@ export type UpdateResult = CommandResult<{
 /** 后台下载更新的状态：只下载、不安装。 */
 export type UpdateDownloadState = { version: string; state: "downloading" | "ready" | "failed"; percent: number | null; message?: string };
 
-export type AdItem = {
-  id?: string;
-  type: "sponsor" | "normal" | string;
-  title: string;
-  description: string;
-  url: string;
-  image?: string;
-  highlights?: string[];
-  expires_at?: string;
-  preset?: unknown;
-};
-
-export type AdsResult = CommandResult<{
-  version: number;
-  ads: AdItem[];
-  /// 兼容旧数据和旧管理端消费者的首条置顶赞助位。
-  topAd?: AdItem;
-  /// 独立置顶赞助位列表，供概览横幅轮播。
-  topAds?: AdItem[];
-}>;
-
 export type ScriptMarketItem = {
   id: string;
   name: string;
@@ -997,8 +976,6 @@ export type Actions = {
   restart: (syncActiveRelay?: boolean) => Promise<boolean>;
   stopCodex: () => Promise<boolean>;
   repairShortcuts: () => Promise<void>;
-  checkUpdate: () => Promise<void>;
-  performUpdate: () => Promise<void>;
   saveSettings: () => Promise<void>;
   saveSettingsValue: (settings: BackendSettings, silent?: boolean) => Promise<BackendSettings | null>;
   autoSaveSettings: (settings: BackendSettings) => Promise<AutoSaveOutcome>;
@@ -1029,7 +1006,6 @@ export type Actions = {
   importMagpieProviders: (ids: string[]) => Promise<void>;
   refreshLiveContextEntries: () => Promise<LiveContextEntriesResult | null>;
   syncLiveContextEntries: (settings: BackendSettings, silent?: boolean) => Promise<LiveContextEntriesResult | null>;
-  refreshAds: () => Promise<void>;
   refreshScriptMarket: (silent?: boolean, force?: boolean) => Promise<void>;
   refreshUserScriptInventory: () => Promise<SettingsResult | null>;
   reloadUserScripts: () => Promise<void>;

@@ -51,13 +51,13 @@
 //!    wrapper 现已在首行之后显式执行 `chcp 65001 >nul 2>&1` 切到 UTF-8 代码页，仍需在中文
 //!    Windows 实机确认包上下文下的控制台代码页切换生效；
 //! 6. 包上下文里拉起的 Codex 是否依赖发起激活的 PowerShell 宿主存活（issue #2764：宿主一直
-//!    存活的交互式 shell 能拉起，宿主立刻退出的 Codex++ 拉不起）。主实例兜底因此让宿主活到
+//!    存活的交互式 shell 能拉起，宿主立刻退出的 Acron++ 拉不起）。主实例兜底因此让宿主活到
 //!    调试端口可连，再看 Codex 在宿主退出后是否仍在（诊断日志的 `codex_pids_after`）。
 //!    2.1.1 的日志表明另一类失败与宿主无关：主 Codex 已经开着但没带调试端口（回退前后同一批
 //!    进程原样存在），新进程拿不到单实例锁直接退出。launcher 现在启动前先识别这种情况
 //!    （`main_instances_blocking_debug_launch`）；其余失败靠 wrapper 轨迹与宿主内的
 //!    `SEEN_PIDS` 区分「wrapper 没执行 / Codex 没起来 / 起来又退了」。
-//! 7. Codex++ 以管理员身份运行时，Codex 继承提权令牌，会被 Chromium 经 explorer 降权重启而
+//! 7. Acron++ 以管理员身份运行时，Codex 继承提权令牌，会被 Chromium 经 explorer 降权重启而
 //!    脱离包上下文（issue #2789 的 `elevated:true` + 「出现过 1 个进程、随后 0 个」）。现在提权
 //!    时带上 [`DO_NOT_DE_ELEVATE_SWITCH`]；这一推断同样只能靠实机日志确认。
 //!
@@ -89,10 +89,10 @@ const ACTIVATION_TIMEOUT: Duration = Duration::from_secs(30);
 /// 要求 PowerShell 宿主等待调试端口时的上限（秒），见 [`activation_script`]。
 pub const HOST_PORT_WAIT_SECS: u64 = 20;
 
-/// 不能从 Codex++ 进程一路继承给 Codex 的环境变量（issue #2764）。
+/// 不能从 Acron++ 进程一路继承给 Codex 的环境变量（issue #2764）。
 ///
 /// AUMID 激活（开始菜单同款）由系统代为创建进程，拿的是用户默认环境；包上下文兜底则是
-/// Codex++ → powershell → cmd → Codex 逐级继承，Codex++ 进程环境里的东西会被带进 Codex。
+/// Acron++ → powershell → cmd → Codex 逐级继承，Acron++ 进程环境里的东西会被带进 Codex。
 /// 这里只列「会让 Electron 不按桌面应用启动」的运行时开关：
 /// - `ELECTRON_RUN_AS_NODE`：exe 退化成 Node，遇到 `--remote-debugging-port` 直接报错退出；
 /// - `ELECTRON_NO_ASAR`：关掉 asar 支持，应用包读不出来；
@@ -167,14 +167,14 @@ fn push_extra_env_lines(script: &mut String, extra_env: &[(&str, String)]) -> an
 /// `kDoNotDeElevateOnLaunch`）。Codex 的 Windows 版基于含 chrome 层的 Chromium 外壳，
 /// 主进程 JS 也在读这个开关（`hasDoNotDeElevateSwitch`），说明这条逻辑在 Codex 里生效。
 ///
-/// 对 Codex++ 的影响：Codex++ 被以管理员身份运行时，包上下文 wrapper 拉起的 Codex 继承
+/// 对 Acron++ 的影响：Acron++ 被以管理员身份运行时，包上下文 wrapper 拉起的 Codex 继承
 /// 提权令牌，Chromium 随即经 explorer 降权重启——重启出来的进程不再处于 MSIX 包上下文
 /// （没有包身份），也拿不到 wrapper 设置的环境；表现就是「出现过 1 个 Codex 进程，随后
-/// 一个不剩、调试端口始终不监听」。所以 Codex++ 提权时显式带上本开关，让 Codex 留在
-/// 包上下文里启动（与 Codex++ 同权限）。未提权时 Chromium 本来就不会降权，不加。
+/// 一个不剩、调试端口始终不监听」。所以 Acron++ 提权时显式带上本开关，让 Codex 留在
+/// 包上下文里启动（与 Acron++ 同权限）。未提权时 Chromium 本来就不会降权，不加。
 pub const DO_NOT_DE_ELEVATE_SWITCH: &str = "--do-not-de-elevate";
 
-/// 打包版主实例的启动附加参数：Codex++ 提权运行时补上 [`DO_NOT_DE_ELEVATE_SWITCH`]
+/// 打包版主实例的启动附加参数：Acron++ 提权运行时补上 [`DO_NOT_DE_ELEVATE_SWITCH`]
 /// （纯函数）。用户自己已经写了该开关时不重复添加；未提权时原样返回。
 pub fn packaged_launch_extra_args(extra_args: &[String], elevated: bool) -> Vec<String> {
     let mut args = extra_args.to_vec();
@@ -193,7 +193,7 @@ pub fn packaged_launch_extra_args(extra_args: &[String], elevated: bool) -> Vec<
 /// `IApplicationActivationManager::ActivateApplication` 的调用上限（issue #2795）。
 ///
 /// 正常几秒内返回。#2795 的日志停在 `launch_codex` 阶段十几分钟没有下文，同时任务管理器里
-/// 有一个「已挂起」、内存 0.1 MB 的 Codex 进程——激活调用原先没有超时，一旦卡住 Codex++
+/// 有一个「已挂起」、内存 0.1 MB 的 Codex 进程——激活调用原先没有超时，一旦卡住 Acron++
 /// 就一直停在「启动 Codex」、没有任何报错。超过上限即放弃本次激活并给出提示。
 pub const AUMID_ACTIVATION_CALL_TIMEOUT: Duration = Duration::from_secs(20);
 
@@ -756,7 +756,7 @@ pub fn existing_main_instance_blocks_launch_message(
          {debug_port}：可能未开启调试，也可能使用了其他端口或属于隔离实例。\
          如果它与本次启动共用用户数据目录，新进程可能将请求交给已有实例后退出，\
          导致本次端口无法注入。关闭窗口或托盘图标消失并不代表主进程已退出。\
-         可以在 Codex++ 中点击「重启 Codex」尝试恢复；无法确认目标身份时会保留进程并提示原因。"
+         可以在 Acron++ 中点击「重启 Codex」尝试恢复；无法确认目标身份时会保留进程并提示原因。"
     )
 }
 
@@ -808,7 +808,7 @@ pub fn blocking_main_instance_leftovers(
     leftovers
 }
 
-/// 挡路主进程退出后残留的某个进程能否由 Codex++ 结束（纯函数）。
+/// 挡路主进程退出后残留的某个进程能否由 Acron++ 结束（纯函数）。
 ///
 /// 只认同一 MSIX 包内的 Codex 自家进程：
 /// - 与 Codex 同名（`ChatGPT.exe`）的 Electron 子进程（命令行带 `--type=`）；
@@ -980,7 +980,7 @@ impl AumidActivationWatch {
 /// - 仅在 cmdlet 真报回 `Id` 时输出 `PID=` 标记；
 /// - `wait_port` 为 `Some` 时，PowerShell 宿主激活后继续存活，直到该回环端口可连接或
 ///   [`HOST_PORT_WAIT_SECS`] 秒耗尽，再输出 `PORT_READY=1/0`。issue #2764 的对照实验里，
-///   同一份 wrapper 在「宿主一直存活」的交互式 PowerShell 里能拉起 Codex，而 Codex++ 的宿主
+///   同一份 wrapper 在「宿主一直存活」的交互式 PowerShell 里能拉起 Codex，而 Acron++ 的宿主
 ///   激活后立刻退出；这里让宿主活过 Codex 的启动阶段，与可用的形态保持一致。
 ///
 /// 所有动态值都走 PowerShell 单引号字面量，内部的 `'` 按 `''` 转义。
@@ -1094,7 +1094,7 @@ fn activation_powershell_arguments(script: &str) -> Vec<String> {
 
 /// 系统自带 Windows PowerShell 的绝对路径；拿不到 `SystemRoot` 时退回按 PATH 查找。
 ///
-/// 不依赖 PATH：Codex++ 进程的 PATH 可能与用户交互式 shell 不同（issue #2764 的差异排查项）。
+/// 不依赖 PATH：Acron++ 进程的 PATH 可能与用户交互式 shell 不同（issue #2764 的差异排查项）。
 #[cfg(any(windows, test))]
 fn windows_powershell_path(system_root: Option<&std::ffi::OsStr>) -> PathBuf {
     match system_root.filter(|root| !root.is_empty()) {
@@ -1592,7 +1592,7 @@ mod tests {
         let executable = Path::new("/Applications/Codex App/Contents/app/ChatGPT.exe");
         let codex_home = Path::new("/Users/a b/.codex");
         let sqlite_home = Path::new("/Users/a b/.codex-sqlite");
-        let user_data_dir = Path::new("/Users/a b/Codex++/instance 1/user-data");
+        let user_data_dir = Path::new("/Users/a b/Acron++/instance 1/user-data");
         let port = free_port();
 
         let script = build_wrapper_script(
@@ -1612,7 +1612,7 @@ mod tests {
         assert!(script.contains("set \"CODEX_HOME=/Users/a b/.codex\"\r\n"));
         assert!(script.contains("set \"CODEX_SQLITE_HOME=/Users/a b/.codex-sqlite\"\r\n"));
         assert!(script.contains(
-            "set \"CODEX_ELECTRON_USER_DATA_PATH=/Users/a b/Codex++/instance 1/user-data\"\r\n"
+            "set \"CODEX_ELECTRON_USER_DATA_PATH=/Users/a b/Acron++/instance 1/user-data\"\r\n"
         ));
         assert!(script.contains(&format!(
             "set \"CODEX_PLUS_STATE_DIR={}\"\r\n",
@@ -1621,7 +1621,7 @@ mod tests {
         assert!(script.contains("set \"CODEX_PLUS_MULTI_INSTANCE=1\"\r\n"));
         assert!(script.contains(&format!("--remote-debugging-port={port}")));
         assert!(script.contains(&format!("--remote-allow-origins=http://127.0.0.1:{port}")));
-        assert!(script.contains("--user-data-dir=\"/Users/a b/Codex++/instance 1/user-data\""));
+        assert!(script.contains("--user-data-dir=\"/Users/a b/Acron++/instance 1/user-data\""));
         // start 的第一个参数必须是空标题，否则含空格的 exe 路径会被当成窗口标题。
         assert!(script.contains(&format!(
             "start \"\" /b \"/Applications/Codex App/Contents/app/ChatGPT.exe\" \
@@ -1644,7 +1644,7 @@ mod tests {
             Path::new(WINDOWS_EXE),
             Path::new(r"C:\Users\a b\.codex"),
             Path::new(r"C:\Users\a b\.codex-sqlite"),
-            Path::new(r"C:\Users\a b\AppData\Local\Codex++\instance 1\user data"),
+            Path::new(r"C:\Users\a b\AppData\Local\Acron++\instance 1\user data"),
             free_port(),
             &[],
         )
@@ -1652,11 +1652,11 @@ mod tests {
 
         assert!(script.contains(&format!("start \"\" /b \"{WINDOWS_EXE}\"")));
         assert!(script.contains(
-            "--user-data-dir=\"C:\\Users\\a b\\AppData\\Local\\Codex++\\instance 1\\user data\""
+            "--user-data-dir=\"C:\\Users\\a b\\AppData\\Local\\Acron++\\instance 1\\user data\""
         ));
         assert!(script.contains("set \"CODEX_HOME=C:\\Users\\a b\\.codex\""));
         assert!(script.contains(
-            "set \"CODEX_ELECTRON_USER_DATA_PATH=C:\\Users\\a b\\AppData\\Local\\Codex++\\instance 1\\user data\""
+            "set \"CODEX_ELECTRON_USER_DATA_PATH=C:\\Users\\a b\\AppData\\Local\\Acron++\\instance 1\\user data\""
         ));
     }
 
@@ -2016,7 +2016,7 @@ mod tests {
         for name in ["ELECTRON_RUN_AS_NODE", "ELECTRON_NO_ASAR", "NODE_OPTIONS"] {
             assert!(SCRUBBED_CODEX_ENV_VARS.contains(&name), "{name}");
         }
-        // 用户有意设置的 Codex 数据目录 / Codex++ 状态目录不能被清掉。
+        // 用户有意设置的 Codex 数据目录 / Acron++ 状态目录不能被清掉。
         for name in ["CODEX_HOME", "CODEX_SQLITE_HOME", STATE_DIR_ENV, "PATH"] {
             assert!(!SCRUBBED_CODEX_ENV_VARS.contains(&name), "{name}");
         }
@@ -2730,7 +2730,7 @@ mod tests {
             None,
             Some(&format!("{STORE_EXE} --type=gpu-process"))
         ));
-        // 包外的程序（用户装的 codex CLI、VS Code、node、浏览器、Codex++ 自身）：一律不碰。
+        // 包外的程序（用户装的 codex CLI、VS Code、node、浏览器、Acron++ 自身）：一律不碰。
         assert!(!allowed(
             "codex.exe",
             Some(r"C:\Users\me\AppData\Roaming\npm\node_modules\@openai\codex\codex.exe"),
@@ -2748,8 +2748,8 @@ mod tests {
             None
         ));
         assert!(!allowed(
-            "CodexPlusPlus.exe",
-            Some(r"C:\Program Files\Codex++\CodexPlusPlus.exe"),
+            "AcronPlusPlus.exe",
+            Some(r"C:\Program Files\Acron++\AcronPlusPlus.exe"),
             None
         ));
     }
@@ -2914,13 +2914,13 @@ mod tests {
         // issue #3709：中文用户名路径写入 UTF-8 .cmd 时，未切换 UTF-8 代码页会被 cmd.exe
         // 按系统 OEM 代码页（如简体中文 CP936）错误解码（“力作” → “鍔涗綔”）。
         let user_data_dir =
-            Path::new(r"C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53");
+            Path::new(r"C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53");
         let state_dir =
-            Path::new(r"C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53\state");
+            Path::new(r"C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53\state");
         let codex_home =
-            Path::new(r"C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53\codex");
+            Path::new(r"C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53\codex");
         let sqlite_home =
-            Path::new(r"C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53\sqlite");
+            Path::new(r"C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53\sqlite");
         let extra_env = [(
             "CODEX_TEST_NON_ASCII",
             r"C:\Users\力作02\extra".to_string(),
@@ -2974,13 +2974,13 @@ mod tests {
         }
 
         assert!(multi.contains(
-            r#"set "CODEX_ELECTRON_USER_DATA_PATH=C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53""#
+            r#"set "CODEX_ELECTRON_USER_DATA_PATH=C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53""#
         ));
         assert!(multi.contains(
-            r#"--user-data-dir="C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53""#
+            r#"--user-data-dir="C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53""#
         ));
         assert!(main.contains(
-            r#"--user-data-dir=C:\Users\力作02\AppData\Local\CodexPlusPlus\multi\relay-mxmrgu53"#
+            r#"--user-data-dir=C:\Users\力作02\AppData\Local\AcronPlusPlus\multi\relay-mxmrgu53"#
         ));
     }
 

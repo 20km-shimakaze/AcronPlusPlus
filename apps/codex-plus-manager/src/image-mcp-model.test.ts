@@ -5,7 +5,7 @@ import { mergeMcpRows } from "./agent-mcp-model.ts";
 import { IMAGE_SERVER_ID, imageBodies, imageMcpAgents, isImageRow } from "./image-mcp-model.ts";
 
 test("按条目 id 认出生图工具行，只收集 Claude Code / Grok 里已有的表体", () => {
-  const body = 'command = "/app/CodexPlusPlus"\nargs = ["--codex-plus-image-mcp", "--agent", "claude"]\n';
+  const body = 'command = "/app/AcronPlusPlus"\nargs = ["--codex-plus-image-mcp", "--agent", "claude"]\n';
   const rows = mergeMcpRows([{ id: IMAGE_SERVER_ID, tomlBody: body, enabled: true }], {
     claude: [{ id: IMAGE_SERVER_ID, tomlBody: body, enabled: true }, { id: "fetch", tomlBody: 'command = "uvx"\n', enabled: true }],
   });
@@ -20,7 +20,7 @@ test("Codex 自带生图，生图工具只给 Claude Code 和 Grok", () => {
   assert.deepEqual(imageMcpAgents(["codex"]), []);
 });
 
-test("后端命令已注册，MCP 页把生图行放在「Codex++ 提供」一节、默认不写进任何 Agent", () => {
+test("后端命令已注册，MCP 页把生图行放在「Acron++ 提供」一节、默认不写进任何 Agent", () => {
   const lib = readFileSync(new URL("../src-tauri/src/lib.rs", import.meta.url), "utf8");
   assert.ok(lib.includes("image_mcp_commands::image_mcp_request"));
   const main = readFileSync(new URL("../src-tauri/src/main.rs", import.meta.url), "utf8");

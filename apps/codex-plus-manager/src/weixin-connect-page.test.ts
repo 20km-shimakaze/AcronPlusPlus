@@ -124,7 +124,7 @@ test("路由不开放给拓展；routes.rs 有专门的分支，管理器没跑�
   assert.ok(!extensionApi.includes(`"/weixin-connect"`), "不开放给拓展");
   assert.match(page, /pub const BRIDGE_ROUTE: &str = "\/weixin-connect";/);
   assert.match(routes, /crate::connect::page::BRIDGE_ROUTE => match host_route\(path\) \{/);
-  assert.match(routes, /Codex\+\+ 管理器未运行，暂时不能在 Codex 里操作微信连接/);
+  assert.match(routes, /Acron\+\+ 管理器未运行，暂时不能在 Codex 里操作微信连接/);
 });
 
 test("宿主路由在管理器登记，每个动作调管理器微信页同一组命令函数，不另写一份", async () => {
@@ -185,8 +185,8 @@ test("Codex 左侧图标栏的「微信连接」入口：紧跟远程控制，�
   assert.match(renderer, /codexPlusRailWeixinId = "codex-plus-rail-weixin"/);
   assert.match(renderer, /codexPlusWeixinConnectTab = "weixin-connect"/);
   assert.match(renderer, /openCodexPlusRemoteControlPage\(\) \},\n\s*\{ entry: "weixin", label: "微信连接", icon: icons\.weixin, open: \(\) => openCodexPlusWeixinConnectPage\(\) \}/);
-  assert.match(renderer, /\[codexPlusRailNavId, \["home", \.\.\.codexPlusFoldedPages\(\)\.map\(\(page\) => page\.entry\)\]\],/, "打开时亮 Codex++ 入口");
-  assert.match(source, /mountCodexPlusPage\(overlay, "weixin"\);\n(?:\s*\/\/[^\n]*\n)*\s*installCodexPlusEmbeddedNav\(overlay(?:, codexPlus\w+SectionNav)?\);/, "在 Codex++ 页面里面打开：最左边保留 Codex++ 分组栏");
+  assert.match(renderer, /\[codexPlusRailNavId, \["home", \.\.\.codexPlusFoldedPages\(\)\.map\(\(page\) => page\.entry\)\]\],/, "打开时亮 Acron++ 入口");
+  assert.match(source, /mountCodexPlusPage\(overlay, "weixin"\);\n(?:\s*\/\/[^\n]*\n)*\s*installCodexPlusEmbeddedNav\(overlay(?:, codexPlus\w+SectionNav)?\);/, "在 Acron++ 页面里面打开：最左边保留 Acron++ 分组栏");
   assert.match(renderer, /if \(tab === codexPlusWeixinConnectTab\) return "weixin";/);
   // 旧外壳的一处共享图标栏监听排除内置入口。
   assert.equal(renderer.split("#${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}`)) return;").length - 1, 1);
@@ -330,8 +330,8 @@ test("没登录：主操作是扫码登录；二维码在页内显示，链接�
 test("还没读到状态：读取中 / 失败时给重试；出错信息进横幅", async () => {
   const { codexPlusWeixinPageHtml } = await loadShard();
   assert.match(codexPlusWeixinPageHtml(baseState({ data: null, busy: "load" })), /正在读取…/);
-  const failed = codexPlusWeixinPageHtml(baseState({ data: null, error: "Codex++ 管理器未运行，暂时不能在 Codex 里操作微信连接；请先打开 Codex++。" }));
-  assert.match(failed, /role="alert">Codex\+\+ 管理器未运行/);
+  const failed = codexPlusWeixinPageHtml(baseState({ data: null, error: "Acron++ 管理器未运行，暂时不能在 Codex 里操作微信连接；请先打开 Acron++。" }));
+  assert.match(failed, /role="alert">Acron\+\+ 管理器未运行/);
   assert.match(failed, /data-codex-weixin-action="reload">重试</);
 });
 

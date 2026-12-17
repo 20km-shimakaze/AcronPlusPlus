@@ -31,8 +31,8 @@ test("isLowQualityEntry flags smoke-test and nameless numeric placeholders witho
 
 test("deep link and share link encode repo and channel cleanly", () => {
   const communityLink = plaza.buildInstallDeepLink({ repo: "alice/codexpp-demo", id: "demo", channel: "community" });
-  assert.equal(communityLink, "codexplusplus://v1/extension/install?repo=alice%2Fcodexpp-demo&source=web-plaza");
+  assert.equal(communityLink, "acronplusplus://v1/extension/install?repo=alice%2Fcodexpp-demo&source=web-plaza");
   const curatedLink = plaza.buildInstallDeepLink({ repo: "BigPizzaV3/codexpp-demo", id: "demo", channel: "official" });
-  assert.equal(curatedLink, "codexplusplus://v1/extension/install?repo=BigPizzaV3%2Fcodexpp-demo&id=demo&channel=official&source=web-plaza");
+  assert.equal(curatedLink, "acronplusplus://v1/extension/install?repo=BigPizzaV3%2Fcodexpp-demo&id=demo&channel=official&source=web-plaza");
   assert.equal(plaza.buildShareLink("alice/codexpp-demo"), "https://codexpp.cc/extensions.html?repo=alice%2Fcodexpp-demo");
 });

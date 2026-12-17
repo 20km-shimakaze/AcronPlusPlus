@@ -1945,7 +1945,7 @@ mod tests {
 
     fn arguments(options: &Path) -> Vec<String> {
         vec![
-            "CodexPlusPlus.exe".into(),
+            "AcronPlusPlus.exe".into(),
             "--codex-plus-multi-worker".into(),
             options.to_string_lossy().into_owned(),
         ]

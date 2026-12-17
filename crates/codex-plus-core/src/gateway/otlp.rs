@@ -712,7 +712,7 @@ fn is_loopback_url(target_url: &str) -> bool {
 fn build_otlp_client(target_url: &str, timeout_ms: u64) -> anyhow::Result<reqwest::Client> {
     let total_timeout = Duration::from_millis(timeout_ms.clamp(MIN_TIMEOUT_MS, MAX_TIMEOUT_MS));
     let connect_timeout = Duration::from_millis(timeout_ms.clamp(MIN_TIMEOUT_MS, 5000));
-    let user_agent = format!("CodexPlusPlus-OTLP/{}", env!("CARGO_PKG_VERSION"));
+    let user_agent = format!("AcronPlusPlus-OTLP/{}", env!("CARGO_PKG_VERSION"));
     if is_loopback_url(target_url) {
         // 本机 Collector（如 127.0.0.1:4318）始终直连，避免被系统代理劫持。
         let builder = reqwest::Client::builder()

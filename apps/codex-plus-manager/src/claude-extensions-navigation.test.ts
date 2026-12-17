@@ -286,7 +286,7 @@ test("Claude 页只显示已声明适配的本地包，并按 Claude 开关排�
   const h = extensionHarness();
   const props = extensionScreenProps(h, "claude");
   // Claude 下「已安装」里两类一起列：页面扩展目录里的（页面扩展组件自己画，胶囊那排也由它出），
-  // 下面接着是 Codex++ 拓展目录里适配 Claude 的拓展包。
+  // 下面接着是 Acron++ 拓展目录里适配 Claude 的拓展包。
   let nodes = elements(h.render("UserScriptsScreen", props));
   const page = nodes.find((node) => node.type === "ClaudePageExtensions");
   assert.ok(page);
@@ -298,7 +298,7 @@ test("Claude 页只显示已声明适配的本地包，并按 Claude 开关排�
   assert.ok(rows.every((node) => node.props.host === "claude" && node.props.globalEnabled === true && node.props.pageStatus === null));
   // 按 Claude 开关分两节。
   const sections = nodes.filter((node) => node.type === "CxSection").map((node) => [node.props.title, node.props.count]);
-  assert.deepEqual(sections, [["Codex++ 拓展包", 1], ["Codex++ 拓展包 · 未启用", 1]]);
+  assert.deepEqual(sections, [["Acron++ 拓展包", 1], ["Acron++ 拓展包 · 未启用", 1]]);
   // Claude 页面回报过加载结果后，对应的那一行带上它。
   page.props.onPageStatus({ "user:claude-on": { status: "loaded", error: "", unsupported: [], loadedAt: "" } });
   const reported = elements(h.render("UserScriptsScreen", props)).filter((node) => node.type === h.context.ScriptRow);

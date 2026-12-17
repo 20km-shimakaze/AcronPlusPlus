@@ -524,15 +524,15 @@ fn app_paths_saved_path_is_used_when_no_explicit_path_is_provided() {
 #[test]
 fn app_paths_rejects_codex_plus_plus_install_dir_as_codex_app() {
     let temp = tempfile::tempdir().unwrap();
-    let manager = temp.path().join("Programs").join("Codex++");
+    let manager = temp.path().join("Programs").join("Acron++");
     std::fs::create_dir_all(&manager).unwrap();
     // 真实安装根里是产品自己的文件：管理工具二进制 + 卸载器（见 install/windows.rs）。
-    std::fs::write(manager.join("codex-plus-plus-manager.exe"), "").unwrap();
+    std::fs::write(manager.join("acron-plus-plus-manager.exe"), "").unwrap();
     std::fs::write(manager.join("uninstall.exe"), "").unwrap();
 
     assert_eq!(normalize_codex_app_path(&manager), None);
     assert_eq!(
-        normalize_codex_app_path(&manager.join("codex-plus-plus-manager.exe")),
+        normalize_codex_app_path(&manager.join("acron-plus-plus-manager.exe")),
         None
     );
 
@@ -542,11 +542,11 @@ fn app_paths_rejects_codex_plus_plus_install_dir_as_codex_app() {
 
 #[test]
 fn app_paths_accepts_real_codex_inside_a_codex_plus_plus_named_directory() {
-    // issue #1036：用户把真正的 Codex 放在 C:\codex++ 下，按目录名一刀切会连真
+    // issue #1036：用户把真正的 Codex 放在 C:\acron++ 下，按目录名一刀切会连真
     // Codex 一起拒掉（版本为 null、启动报 failed to launch）。目录名只是线索，
     // 没有本产品文件时应当放行。
     let temp = tempfile::tempdir().unwrap();
-    let app_dir = temp.path().join("codex++");
+    let app_dir = temp.path().join("acron++");
     std::fs::create_dir_all(&app_dir).unwrap();
     std::fs::write(app_dir.join("Codex.exe"), "").unwrap();
     std::fs::create_dir(app_dir.join("resources")).unwrap();
@@ -564,16 +564,16 @@ fn app_paths_accepts_real_codex_inside_a_codex_plus_plus_named_directory() {
 
 #[test]
 fn app_paths_rejects_codex_plus_plus_app_bundle_by_its_macos_executable() {
-    // macOS 布局：安装根下是 Codex++.app，Contents/MacOS 里是 bundle 可执行文件名。
+    // macOS 布局：安装根下是 Acron++.app，Contents/MacOS 里是 bundle 可执行文件名。
     let temp = tempfile::tempdir().unwrap();
-    let bundle = temp.path().join("Applications").join("Codex++.app");
+    let bundle = temp.path().join("Applications").join("Acron++.app");
     let macos_dir = bundle.join("Contents").join("MacOS");
     std::fs::create_dir_all(&macos_dir).unwrap();
-    std::fs::write(macos_dir.join("CodexPlusPlusManager"), "").unwrap();
+    std::fs::write(macos_dir.join("AcronPlusPlusManager"), "").unwrap();
 
     assert_eq!(normalize_codex_app_path(&bundle), None);
     assert_eq!(
-        normalize_codex_app_path(&macos_dir.join("CodexPlusPlusManager")),
+        normalize_codex_app_path(&macos_dir.join("AcronPlusPlusManager")),
         None
     );
 }
@@ -652,10 +652,10 @@ fn app_paths_empty_saved_path_matches_no_saved_path() {
 #[test]
 fn app_paths_invalid_saved_path_falls_back_instead_of_sticking() {
     let temp = tempfile::tempdir().unwrap();
-    let junk = temp.path().join("Codex++");
+    let junk = temp.path().join("Acron++");
     std::fs::create_dir_all(&junk).unwrap();
 
-    // 合法独立安装：即使 saved 指向 Codex++，规范化失败后应能落到该候选
+    // 合法独立安装：即使 saved 指向 Acron++，规范化失败后应能落到该候选
     // （通过显式 app_dir 验证回退链之外的合法路径仍可用）
     let standalone = temp.path().join("Programs").join("OpenAI").join("Codex");
     std::fs::create_dir_all(&standalone).unwrap();
@@ -955,12 +955,12 @@ fn launcher_keeps_packaged_codex_taskbar_identity_and_icons() {
     let source = include_str!("../../src/launcher.rs");
     // 打包版 Codex 必须保留包自身的 AppUserModelID，否则任务栏白图标且不与原应用合并（#2499、#2668）。
     for forbidden in [
-        "apply_codexplusplus_taskbar_after_launch",
-        "apply_codexplusplus_taskbar_to_process_window",
-        "apply_codexplusplus_window_icon",
+        "apply_acronplusplus_taskbar_after_launch",
+        "apply_acronplusplus_taskbar_to_process_window",
+        "apply_acronplusplus_window_icon",
         "apply_native_codex_taskbar",
-        "apply_codexplusplus_icon",
-        "windows_apply_codexplusplus_icon",
+        "apply_acronplusplus_icon",
+        "windows_apply_acronplusplus_icon",
         "WM_SETICON",
         "PKEY_AppUserModel",
         "ImplicitAppShortcuts",
@@ -988,12 +988,12 @@ const source = fs.readFileSync(process.argv[1], 'utf8');
 const fn = source.match(/^function localBundleProcessPattern\(bundle\) \{[^]*?^\}/m);
 assert.ok(fn);
 const pattern = new Function(fn[0] + '; return localBundleProcessPattern;')();
-const bundle = '/tmp/work+[fixture]/Codex++.app';
+const bundle = '/tmp/work+[fixture]/Acron++.app';
 const re = new RegExp(pattern(bundle));
-assert.ok(re.test(bundle + '/Contents/MacOS/CodexPlusPlus'));
-assert.ok(!re.test('/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus'));
-assert.ok(!re.test('/tmp/work+[fixture]/Codexxx.app/Contents/MacOS/CodexPlusPlus'));
-assert.ok(!re.test(bundle + '.other/Contents/MacOS/CodexPlusPlus'));
+assert.ok(re.test(bundle + '/Contents/MacOS/AcronPlusPlus'));
+assert.ok(!re.test('/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus'));
+assert.ok(!re.test('/tmp/work+[fixture]/Codexxx.app/Contents/MacOS/AcronPlusPlus'));
+assert.ok(!re.test(bundle + '.other/Contents/MacOS/AcronPlusPlus'));
 "#;
     let output = std::process::Command::new("node")
         .args(["-e", fixture]).arg(script).output().unwrap();

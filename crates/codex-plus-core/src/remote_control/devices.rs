@@ -223,7 +223,7 @@ pub fn current_pairing() -> Option<Pairing> {
 /// 用配对码领取设备令牌。成功后配对码作废；错 5 次也作废。
 pub fn redeem(code: &str, name: &str) -> anyhow::Result<(Device, String)> {
     let mut registry = lock();
-    let Some(pairing) = registry.pairing.as_mut() else { bail!("没有进行中的配对，请在 Codex++ 里重新生成配对码") };
+    let Some(pairing) = registry.pairing.as_mut() else { bail!("没有进行中的配对，请在 Acron++ 里重新生成配对码") };
     if pairing.expires_at <= now() {
         registry.pairing = None;
         bail!("配对码已过期，请重新生成");

@@ -273,7 +273,7 @@ fn reject_state_path(path: &Path) -> anyhow::Result<()> {
     );
     if let Some(appdata) = std::env::var_os("APPDATA") {
         states.extend([
-            PathBuf::from(&appdata).join("Codex++"),
+            PathBuf::from(&appdata).join("Acron++"),
             PathBuf::from(appdata).join("Codex"),
         ]);
     }
@@ -347,7 +347,7 @@ fn reject_sensitive_path(path: &Path) -> anyhow::Result<()> {
                         | ".config"
                         | ".codex"
                         | ".codex-session-delete"
-                        | "codex++"
+                        | "acron++"
                         | "auth.json"
                         | "config.toml"
                         | "settings.json"
@@ -1302,7 +1302,7 @@ mod tests {
     #[test]
     fn outbound_rejects_sensitive_files_inside_workspace() {
         let workspace = tempfile::tempdir().unwrap();
-        for name in [".codex", ".ssh", ".aws", "Codex++", ".docker"] {
+        for name in [".codex", ".ssh", ".aws", "Acron++", ".docker"] {
             let directory = workspace.path().join(name);
             std::fs::create_dir(&directory).unwrap();
             std::fs::write(directory.join("result.txt"), b"private").unwrap();

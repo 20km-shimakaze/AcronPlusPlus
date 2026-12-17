@@ -1,5 +1,5 @@
 /* ============================================================
-   Codex++ 官网 · 样式（首页与使用教程共用）
+   Acron++ 官网 · 样式（首页与使用教程共用）
    - 颜色全部走 :root 变量；默认跟随系统明暗，顶栏按钮可手动切换
      （html[data-theme="light" | "dark"]）
    - 截图本身是深色界面，截图框统一用管理器的背景色衔接
@@ -644,7 +644,7 @@ code, .mono { font-family: var(--mono); }
 .faq-a p { font-size: 14.5px; color: var(--ink-2); line-height: 1.8; }
 .faq-a .mono { font-size: 0.92em; }
 
-/* ============ 社区与赞助 ============ */
+/* ============ 社区 ============ */
 
 .comm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .comm-card {
@@ -661,46 +661,6 @@ code, .mono { font-family: var(--mono); }
 .comm-card b { font-size: 16px; }
 .comm-card span { font-size: 13.5px; color: var(--ink-3); }
 
-.sponsor-block { margin-top: 64px; }
-.sponsor-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
-.sponsor-head h3 { font-size: 22px; font-weight: 800; }
-.sponsor-head p { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
-.sponsor-meta { font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.sponsor-meta a { color: var(--brand-ink); }
-.sponsor-banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
-  margin-bottom: 16px;
-  transition: border-color 0.2s;
-}
-.sponsor-banner:hover { border-color: var(--brand); }
-.sponsor-banner img { width: 100%; height: 100%; object-fit: cover; min-height: 180px; }
-.sponsor-banner .sponsor-copy { padding: 26px; }
-.sponsor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.sponsor-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  transition: border-color 0.2s;
-}
-.sponsor-card:hover { border-color: var(--brand); }
-.sponsor-card img { height: 44px; width: auto; max-width: 160px; object-fit: contain; object-position: left center; border-radius: 6px; }
-.sponsor-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-ink); font-weight: 800; }
-.sponsor-copy h4 { font-size: 16px; font-weight: 700; }
-.sponsor-copy p { margin-top: 6px; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.sponsor-highlights { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-.sponsor-highlights li { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
-.sponsor-contact { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
-.sponsor-contact a { color: var(--brand-ink); font-weight: 600; }
 
 /* ============ 结尾行动 ============ */
 
@@ -783,7 +743,6 @@ code, .mono { font-family: var(--mono); }
   .downloads .guide { grid-column: span 2; }
   .split { grid-template-columns: 1fr; gap: 64px; }
   .comm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sponsor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
@@ -797,8 +756,6 @@ code, .mono { font-family: var(--mono); }
   .strip, .compare, .steps { grid-template-columns: 1fr; }
   .window-note { grid-template-columns: 1fr; padding: 22px; }
   .syntax-row { grid-template-columns: 1fr; gap: 4px; padding: 14px 18px; }
-  .sponsor-banner { grid-template-columns: 1fr; }
-  .sponsor-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {

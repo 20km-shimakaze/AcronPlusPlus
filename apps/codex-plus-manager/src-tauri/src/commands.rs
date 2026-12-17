@@ -51,7 +51,7 @@ pub fn enable_local_sensevoice_for_claude(replace_remote: Option<bool>) -> Comma
     match SettingsStore::default().load() {
         Ok(settings) if !settings.enhancements_enabled => {
             return failed(
-                "请先在 Codex++ 设置中启用增强总开关，再准备共享语音服务。",
+                "请先在 Acron++ 设置中启用增强总开关，再准备共享语音服务。",
                 json!({}),
             );
         }
@@ -64,7 +64,7 @@ pub fn enable_local_sensevoice_for_claude(replace_remote: Option<bool>) -> Comma
             );
         }
         Ok(_) => {}
-        Err(error) => return failed(&format!("读取 Codex++ 设置失败：{error}"), json!({})),
+        Err(error) => return failed(&format!("读取 Acron++ 设置失败：{error}"), json!({})),
     }
     match SettingsStore::default().update(json!({
         "dictation": {
@@ -383,7 +383,7 @@ pub async fn claude_enhance_set_bash_timeout(
 fn page_extensions_payload() -> Value {
     let extensions = codex_plus_core::claude_local_backend::page_extensions();
     codex_plus_core::claude_localization::refresh_page_injection();
-    // pageStatus：Claude 页面回报的各拓展加载结果，按脚本 key；「万物皆拓展」里 Codex++ 拓展目录的那几行也用它。
+    // pageStatus：Claude 页面回报的各拓展加载结果，按脚本 key；「万物皆拓展」里 Acron++ 拓展目录的那几行也用它。
     json!({ "extensions": extensions, "pageStatus": codex_plus_core::claude_local_backend::page_status() })
 }
 
@@ -1129,7 +1129,7 @@ pub struct LaunchRequest {
 ///
 /// 这个入口故意不复用 `launch_codex_plus`：后者只管理默认 CODEX_HOME，且
 /// launcher/helper 的生命周期是单例。多开实例通过隐藏 worker 进程复用完整的
-/// Codex++ launcher/injection 链，并给每个供应商分配独立的 CODEX_HOME、SQLite、
+/// Acron++ launcher/injection 链，并给每个供应商分配独立的 CODEX_HOME、SQLite、
 /// Electron user-data-dir 和 CDP/helper 端口。
 #[derive(Debug, Clone, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1162,7 +1162,7 @@ pub struct CodexMultiWorkerOptions {
     pub app_path: String,
     pub debug_port: u16,
     pub helper_port: u16,
-    /// 实例自己的 Codex++ 状态目录。
+    /// 实例自己的 Acron++ 状态目录。
     ///
     /// 多开隔离原先靠给 worker 换 `HOME`，但这只在 Unix 成立：`directories` 在
     /// Windows 上用 `SHGetKnownFolderPath(FOLDERID_Profile)`，完全不读 `HOME`，
@@ -1283,18 +1283,6 @@ pub struct WatcherPayload {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct AdsPayload {
-    pub version: u64,
-    pub ads: Vec<Value>,
-    /// 单条兼容字段，保留给仍使用旧格式的管理端消费者。
-    #[serde(rename = "topAd", skip_serializing_if = "Option::is_none")]
-    pub top_ad: Option<Value>,
-    /// 独立于推荐池的置顶赞助位，支持概览横幅轮播。
-    #[serde(rename = "topAds", skip_serializing_if = "Vec::is_empty")]
-    pub top_ads: Vec<Value>,
-}
-
-#[derive(Debug, Clone, Serialize)]
 pub struct ScriptMarketPayload {
     pub market: Value,
     pub user_scripts: Value,
@@ -1320,12 +1308,6 @@ pub struct SkillsPayload {
     pub shared_skills_dir: Option<PathBuf>,
     /// Codex 之外各 Agent 的 skills 目录（Agent id → 目录），前端用来标列头的提示。
     pub agent_skills_dirs: std::collections::BTreeMap<String, String>,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct StartupPayload {
-    pub show_update: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1420,35 +1402,10 @@ pub fn backend_version() -> CommandResult<VersionPayload> {
 }
 
 #[tauri::command]
-pub fn startup_options() -> CommandResult<StartupPayload> {
-    ok(
-        "启动参数已读取。",
-        StartupPayload {
-            show_update: startup_should_show_update(),
-        },
-    )
-}
-
-#[tauri::command]
 pub fn consume_pending_manager_navigation()
 -> Result<Option<codex_plus_core::manager_navigation::ManagerNavigationIntent>, String> {
     codex_plus_core::manager_navigation::consume_pending_manager_navigation()
         .map_err(|error| error.to_string())
-}
-
-pub fn startup_should_show_update() -> bool {
-    should_show_update(
-        std::env::args(),
-        std::env::var("CODEX_PLUS_SHOW_UPDATE").ok().as_deref(),
-    )
-}
-
-fn should_show_update<I, S>(args: I, env_value: Option<&str>) -> bool
-where
-    I: IntoIterator<Item = S>,
-    S: AsRef<str>,
-{
-    args.into_iter().any(|arg| arg.as_ref() == "--show-update") || env_value == Some("1")
 }
 
 /// 只查 Codex 桌面端进程还在不在，给前端定期轻量轮询用（#2778：在 Codex 自己的窗口里
@@ -2876,7 +2833,7 @@ fn terminate_multi_worker(
 /// Hidden child process used by Codex multi-launch. Its environment is isolated
 /// before this function is called, so the normal launcher can safely use its
 /// existing default-home/settings/helper/bridge code without touching the main
-/// Codex++ instance.
+/// Acron++ instance.
 ///
 /// 就绪校验（issue：多开在 Windows 上静默失败）：
 /// launcher 的 `start` 只保证「激活流程走完」，不代表 Codex 真的起来了。
@@ -3312,7 +3269,7 @@ fn multi_instance_user_data_dir_with_root(
         let name = root
             .file_name()
             .and_then(|name| name.to_str())
-            .unwrap_or("CodexPlusPlus");
+            .unwrap_or("AcronPlusPlus");
         return parent.join(format!("{name}-multi")).join(slug);
     }
     // 显式状态目录是多开的隔离边界；普通实例继续使用历史布局。
@@ -3359,7 +3316,7 @@ fn legacy_multi_instance_user_data_dir(slug: &str) -> PathBuf {
     codex_plus_core::user_dirs::BaseDirs::new()
         .map(|dirs| {
             dirs.data_local_dir()
-                .join("CodexPlusPlus")
+                .join("AcronPlusPlus")
                 .join("multi")
                 .join(slug)
         })
@@ -3781,7 +3738,7 @@ pub fn launch_in_progress() -> bool {
 /// 临时状态。
 pub fn run_auto_takeover_launch(request: LaunchRequest) -> Result<(), String> {
     if crate::app_is_exiting() {
-        return Err("Codex++ 正在退出，未启动 Codex".to_string());
+        return Err("Acron++ 正在退出，未启动 Codex".to_string());
     }
     let launch_options = codex_plus_launcher::LaunchOptions {
         app_dir: (!request.app_path.trim().is_empty())
@@ -4034,7 +3991,7 @@ fn restart_codex_plus_blocking(request: LaunchRequest) -> CommandResult<Value> {
     if let Err(error) = save_requested_launch_status(
         &request,
         "starting",
-        "Codex++ launcher is starting",
+        "Acron++ launcher is starting",
         launch_started_at_ms,
     ) {
         let message = format!("记录重启状态失败，未执行重启：{error}");
@@ -4367,9 +4324,9 @@ fn restart_stop_failure_message(error: &RestartStopError) -> String {
 ///
 /// helper 过去只随 `launch_and_inject` 的 Codex 会话启动、Codex 退出即关闭；
 /// 而 live `config.toml` 里写死了本地代理地址，于是终端 `codex`、IDE 插件等
-/// 不经过 Codex++ 启动的客户端会连到一个没人监听的端口。现在只要管理器在跑、
+/// 不经过 Acron++ 启动的客户端会连到一个没人监听的端口。现在只要管理器在跑、
 /// 且当前供应商需要本地代理，就把 helper 托管在管理器进程里：Codex 会话退出
-/// 不影响它，只有 Codex++ 退出才停止。Claude 副本开着语音输入时同理常驻，
+/// 不影响它，只有 Acron++ 退出才停止。Claude 副本开着语音输入时同理常驻，
 /// 它的转写也走这个 helper。
 ///
 /// 返回实际监听的端口；当前配置不需要本地代理或启动失败时返回 `None`。
@@ -4703,7 +4660,7 @@ fn spawn_codex_plus_launch_with(
     if let Err(error) = save_requested_launch_status(
         &request,
         "starting",
-        "Codex++ launcher is starting",
+        "Acron++ launcher is starting",
         launch_started_at_ms,
     ) {
         return failed(
@@ -4840,9 +4797,9 @@ fn start_embedded_launcher_with(
     request: &LaunchRequest,
     replace_blocking_main_instance: bool,
 ) -> anyhow::Result<()> {
-    anyhow::ensure!(!crate::app_is_exiting(), "Codex++ 正在退出，未启动 Codex");
+    anyhow::ensure!(!crate::app_is_exiting(), "Acron++ 正在退出，未启动 Codex");
     // 先让常驻 helper 占住协议代理端口：启动链路会识别并复用，Codex 会话退出
-    // 时就不再关闭它，从而实现「Codex++ 在跑，本地代理就一直可用」。
+    // 时就不再关闭它，从而实现「Acron++ 在跑，本地代理就一直可用」。
     sync_resident_helper();
     codex_plus_launcher::start(codex_plus_launcher::LaunchOptions {
         app_dir: (!request.app_path.trim().is_empty())
@@ -5310,7 +5267,7 @@ pub fn find_desktop_codex_cli() -> CommandResult<Value> {
                 json!({ "path": path.to_string_lossy() }),
             ),
             None => failed(
-                "未找到可运行的桌面版内置 Codex CLI。请先通过 Codex++ 启动一次 Codex 桌面版后重试，\
+                "未找到可运行的桌面版内置 Codex CLI。请先通过 Acron++ 启动一次 Codex 桌面版后重试，\
                  或将「Codex CLI 路径」留空自动查找。",
                 json!({ "path": null }),
             ),
@@ -5731,7 +5688,7 @@ fn save_settings_inner(
             crate::auto_takeover::apply_enabled(settings.codex_app_auto_takeover);
             crate::claude_auto_takeover::apply_enabled(settings.claude_app_auto_takeover);
             // 请求体上限是运行期策略：保存后立刻让正在运行的本地代理按新上限收请求，
-            // 不必重启 Codex++/Codex。等待下一次 helper 启动的路径也会读到同一设置。
+            // 不必重启 Acron++/Codex。等待下一次 helper 启动的路径也会读到同一设置。
             codex_plus_core::launcher::set_http_body_limit_bytes(
                 settings.helper_max_request_body_bytes(),
             );
@@ -6296,7 +6253,7 @@ fn managed_dream_skin_image_backup(
     state_dir: &Path,
 ) -> anyhow::Result<ManagedDreamSkinImageBackup> {
     if !codex_plus_core::dream_skin::is_managed_dream_skin_image(path, state_dir) {
-        anyhow::bail!("Dream Skin image is not managed by Codex++");
+        anyhow::bail!("Dream Skin image is not managed by Acron++");
     }
     Ok(ManagedDreamSkinImageBackup {
         path: path.to_path_buf(),
@@ -7538,8 +7495,8 @@ fn apply_session_relocation_blocking(
 ///
 /// 之前的写法是 normalize 成功才覆盖、失败就原样保留，于是误选的路径会被存进
 /// settings.json。而 launcher 拿到显式 --app-path 且无效时不回退自动探测，
-/// 结果就是启动永久失败、只能手改配置文件才能恢复（#1972：用户误选了 Codex++
-/// 自己的 codex-plus-plus.exe，因为文件选择器只按 exe 扩展名过滤）。
+/// 结果就是启动永久失败、只能手改配置文件才能恢复（#1972：用户误选了 Acron++
+/// 自己的 acron-plus-plus.exe，因为文件选择器只按 exe 扩展名过滤）。
 ///
 /// 清空之后 resolve_codex_app_dir_with_saved 会走自动探测，至少还能起来。
 fn normalized_codex_app_path_for_save(raw: &str) -> String {
@@ -8308,22 +8265,6 @@ fn persist_provider_sync_selection(provider: &str) {
     settings.provider_sync_saved_providers =
         normalize_provider_sync_provider_list(settings.provider_sync_saved_providers);
     let _ = store.save(&settings);
-}
-
-#[tauri::command]
-pub async fn load_ads() -> CommandResult<AdsPayload> {
-    match codex_plus_core::ads::fetch_ad_list().await {
-        Ok(payload) => ok("推荐内容已加载。", ads_payload(payload)),
-        Err(error) => failed(
-            &format!("推荐内容加载失败：{error}"),
-            AdsPayload {
-                version: 1,
-                ads: Vec::new(),
-                top_ad: None,
-                top_ads: Vec::new(),
-            },
-        ),
-    }
 }
 
 /// 读拓展市场清单。`force` 省略或为 false 时用内存缓存（进页面、装完拓展后刷新都走这条），
@@ -10267,267 +10208,12 @@ pub async fn repair_shortcuts() -> InstallActionResult {
         .unwrap_or_else(|error| install_background_failure("修复快捷方式", error))
 }
 
-/// 更新提示里的「跳过此版本」（#1272）：只写 settings.json 的 `updateSkippedVersion` 一个键，
-/// 不经前端整份表单保存，避免把其他未保存的草稿一起写进去。返回最新设置供前端合并版本号。
-#[tauri::command]
-pub fn skip_update_version(version: String) -> CommandResult<SettingsPayload> {
-    let version = version.trim().to_string();
-    if version.is_empty() {
-        return failed("要跳过的版本号为空。", fallback_settings_payload());
-    }
-    match SettingsStore::default().update(json!({ "updateSkippedVersion": version })) {
-        Ok(_) => settings_payload(
-            &format!("已跳过 {version}，出现更新的版本时再提示。"),
-            "保存跳过版本后重新读取设置失败",
-        ),
-        Err(error) => failed(
-            &format!("保存跳过版本失败：{error}"),
-            fallback_settings_payload(),
-        ),
-    }
-}
-
-fn configured_update_channel() -> codex_plus_core::update::UpdateChannel {
-    SettingsStore::default()
-        .load()
-        .map(|settings| codex_plus_core::update::UpdateChannel::parse(&settings.update_channel))
-        .unwrap_or_default()
-}
-
-fn configured_update_download_options() -> codex_plus_core::update::UpdateDownloadOptions {
-    let download_mirror = SettingsStore::default()
-        .load()
-        .ok()
-        .map(|settings| settings.update_download_mirror.trim().to_string())
-        .filter(|value| !value.is_empty());
-    codex_plus_core::update::UpdateDownloadOptions { download_mirror }
-}
-
-#[tauri::command]
-pub async fn check_update() -> CommandResult<Value> {
-    let channel = configured_update_channel();
-    match codex_plus_core::update::check_for_update_with_channel(
-        codex_plus_core::version::VERSION,
-        channel,
-    )
-    .await
-    {
-        Ok(update) => {
-            let status = if update.update_available {
-                "ok"
-            } else {
-                "not_checked"
-            };
-            CommandResult {
-                status: status.to_string(),
-                message: if update.update_available {
-                    if update.prerelease {
-                        "发现可用预发布更新（Beta）。".to_string()
-                    } else {
-                        "发现可用更新。".to_string()
-                    }
-                } else {
-                    "当前已是最新版本。".to_string()
-                },
-                payload: json!({
-                    "currentVersion": update.current_version,
-                    "latestVersion": update.latest_version,
-                    "releaseSummary": update.release_summary,
-                    "assetName": update.asset_name,
-                    "assetUrl": update.asset_url,
-                    "assetSha256": update.asset_sha256,
-                    "checksumsUrl": update.checksums_url,
-                    "prerelease": update.prerelease,
-                    "channel": update.channel,
-                    "updateAvailable": update.update_available,
-                    // 安装包是否已经在后台下好：界面据此显示「安装」而不是「下载并安装」。
-                    "downloaded": update.update_available && update_already_downloaded(&update),
-                    "progress": 0
-                }),
-            }
-        }
-        Err(error) => failed(
-            &format!("检查更新失败：{error}"),
-            json!({
-                "currentVersion": codex_plus_core::version::VERSION,
-                "latestVersion": Value::Null,
-                "releaseSummary": "",
-                "assetName": Value::Null,
-                "assetUrl": Value::Null,
-                "assetSha256": Value::Null,
-                "checksumsUrl": Value::Null,
-                "prerelease": false,
-                "channel": channel.as_str(),
-                "updateAvailable": false,
-                "progress": 0
-            }),
-        ),
-    }
-}
-
-fn update_download_dir() -> std::path::PathBuf {
-    codex_plus_core::paths::default_app_state_dir().join("updates")
-}
-
-fn update_already_downloaded(update: &codex_plus_core::update::UpdateCheck) -> bool {
-    let release = codex_plus_core::update::Release {
-        version: update.latest_version.clone().unwrap_or_default(),
-        url: String::new(),
-        body: String::new(),
-        asset_name: update.asset_name.clone(),
-        asset_url: update.asset_url.clone(),
-        asset_sha256: update.asset_sha256.clone(),
-        checksums_url: update.checksums_url.clone(),
-        prerelease: update.prerelease,
-    };
-    codex_plus_core::update::downloaded_installer(&release, &update_download_dir()).is_some()
-}
-
-/// 只下载安装包、不安装（「有可用更新时自动下载」）。下载进度走 `update-download-progress` 事件，
-/// 和安装时的 `update-progress` 分开，后台下载不会弹出安装进度。已经下好的直接返回。
-#[tauri::command]
-pub async fn download_update(
-    app: tauri::AppHandle,
-    release: Option<codex_plus_core::update::Release>,
-) -> CommandResult<Value> {
-    let Some(release) = release else {
-        return failed(
-            "请先检查更新并选择可下载的 Release asset。",
-            json!({ "downloaded": false }),
-        );
-    };
-    let emitter = app.clone();
-    let options = configured_update_download_options();
-    match codex_plus_core::update::download_update_with_options(
-        &release,
-        &update_download_dir(),
-        &options,
-        move |progress| {
-            let _ = emitter.emit("update-download-progress", progress);
-        },
-    )
-    .await
-    {
-        Ok(path) => ok(
-            &format!("新版本 {} 已下载并完成校验，点「安装」即可更新。", release.version),
-            json!({
-                "downloaded": true,
-                "latestVersion": release.version,
-                "installerPath": path.to_string_lossy(),
-            }),
-        ),
-        Err(error) => failed(
-            &format!("后台下载更新失败：{error}"),
-            json!({ "downloaded": false, "latestVersion": release.version }),
-        ),
-    }
-}
-
-#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
-#[tauri::command]
-pub async fn perform_update(
-    app: tauri::AppHandle,
-    release: Option<codex_plus_core::update::Release>,
-) -> CommandResult<Value> {
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
-    let emitter = app.clone();
-    let launching = Arc::new(AtomicBool::new(false));
-    let restored = Arc::new(AtomicBool::new(false));
-    let restored_flag = restored.clone();
-    let result = perform_update_inner(release, move |progress| {
-        // 安装包已下载校验、马上启动安装器：先把接入网关的 Agent 恢复成直连（不看「退出时恢复直连」开关）。
-        // 新版本没起来或回滚到旧版时，Agent 不会因为网关不在而全部连不上。
-        if progress.stage == codex_plus_core::update::UpdateStage::Launching
-            && !launching.swap(true, Ordering::SeqCst)
-            && crate::gateway_commands::restore_for_update()
-        {
-            restored_flag.store(true, Ordering::SeqCst);
-        }
-        let _ = emitter.emit("update-progress", progress);
-    })
-    .await;
-    if result.status == "ok" {
-        // 返回下载结果后正常退出，安装器等待后台服务清理完成再替换程序。
-        std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(750));
-            app.exit(0);
-        });
-    } else if restored.load(Ordering::SeqCst) {
-        // 安装器没启动起来，Codex++ 继续运行：重新接回网关。
-        crate::gateway_commands::undo_restore_for_update();
-    }
-    result
-}
-
-#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
-#[tauri::command]
-pub async fn perform_update(
-    release: Option<codex_plus_core::update::Release>,
-) -> CommandResult<Value> {
-    perform_update_inner(release, |_| {}).await
-}
-
-// 无需 app runtime 的业务核心；其它平台测试不应引入 Wry 析构依赖。
-async fn perform_update_inner<F>(
-    release: Option<codex_plus_core::update::Release>,
-    mut on_progress: F,
-) -> CommandResult<Value>
-where
-    F: FnMut(codex_plus_core::update::UpdateProgress) + Send,
-{
-    let Some(release) = release else {
-        return failed(
-            "请先检查更新并选择可下载的 Release asset。",
-            json!({
-                "currentVersion": codex_plus_core::version::VERSION,
-                "progress": 0
-            }),
-        );
-    };
-    let download_dir = update_download_dir();
-    let options = configured_update_download_options();
-    match codex_plus_core::update::perform_update_with_options(
-        &release,
-        &download_dir,
-        &options,
-        &mut on_progress,
-    )
-    .await
-    {
-        Ok(result) => ok(
-            if cfg!(target_os = "macos") {
-                "安装包已验证，Codex++ 将关闭以安装更新，完成后自动重启；失败时保留旧版。"
-            } else {
-                "安装包已下载并启动，请按安装向导完成更新。"
-            },
-            json!({
-            "currentVersion": codex_plus_core::version::VERSION,
-            "latestVersion": result.release.version,
-            "releaseSummary": result.release.body,
-            "installedPath": result.installer_path.to_string_lossy(),
-            "launched": result.launched,
-            "progress": 100
-            }),
-        ),
-        Err(error) => failed(
-            &format!("安装更新失败：{error}"),
-            json!({
-                "currentVersion": codex_plus_core::version::VERSION,
-                "latestVersion": release.version,
-                "releaseSummary": release.body,
-                "progress": 0
-            }),
-        ),
-    }
-}
-
 #[tauri::command]
 pub fn load_watcher_state() -> CommandResult<WatcherPayload> {
     ok("开机启动状态已加载。", watcher_payload())
 }
 
-/// 界面上的「开机打开 Codex++」开关：开启 = 注册并启用，关闭 = 注销并禁用。
+/// 界面上的「开机打开 Acron++」开关：开启 = 注册并启用，关闭 = 注销并禁用。
 #[tauri::command]
 pub fn set_watcher_enabled(enabled: bool) -> CommandResult<WatcherPayload> {
     let launcher_path =
@@ -10571,10 +10257,10 @@ pub fn set_watcher_start_codex(start_codex: bool) -> CommandResult<WatcherPayloa
 #[tauri::command]
 pub fn set_watcher_start_codex_on_open(enabled: bool) -> CommandResult<WatcherPayload> {
     match codex_plus_core::watcher::set_watcher_start_codex_on_open(enabled) {
-        Ok(()) if enabled => ok("打开 Codex++ 时将自动启动 Codex。", watcher_payload()),
-        Ok(()) => ok("已取消打开 Codex++ 时自动启动 Codex。", watcher_payload()),
+        Ok(()) if enabled => ok("打开 Acron++ 时将自动启动 Codex。", watcher_payload()),
+        Ok(()) => ok("已取消打开 Acron++ 时自动启动 Codex。", watcher_payload()),
         Err(error) => failed(
-            &format!("设置打开 Codex++ 时自动启动失败：{error}"),
+            &format!("设置打开 Acron++ 时自动启动失败：{error}"),
             watcher_payload(),
         ),
     }
@@ -11303,7 +10989,7 @@ pub fn read_relay_files() -> CommandResult<RelayFilesPayload> {
 pub fn check_env_conflicts() -> CommandResult<EnvConflictsPayload> {
     let codex_home = codex_plus_core::relay_config::default_codex_home_dir();
     let conflicts = codex_plus_core::env_conflicts::detect_env_conflicts_for_home(&codex_home);
-    // Codex++ 不往 SSH 远端写配置；远端 Codex 若沿用本机 127.0.0.1 中转地址会连到服务器自己，
+    // Acron++ 不往 SSH 远端写配置；远端 Codex 若沿用本机 127.0.0.1 中转地址会连到服务器自己，
     // 这里只读检测并把 ssh -R 转发做法交给供应商页提示。
     let ssh_remote_loopback =
         codex_plus_core::ssh_remote_loopback::inspect_ssh_remote_loopback_for_home(&codex_home);
@@ -11450,7 +11136,7 @@ pub fn switch_relay_profile(
         &settings.active_relay_id,
     ) {
         return failed(
-            "Codex 正由 Codex++ 本地服务接管：先在「供应商配置」顶部或「Agent 接入」里点「断开并还原」，再切换供应商。",
+            "Codex 正由 Acron++ 本地服务接管：先在「供应商配置」顶部或「Agent 接入」里点「断开并还原」，再切换供应商。",
             relay_switch_payload(
                 store.load().unwrap_or_default(),
                 codex_plus_core::relay_config::relay_status_from_home(&home),
@@ -11485,14 +11171,14 @@ pub fn switch_relay_profile(
                     "liveBackupPath": outcome.live_backup_path.as_ref()
                 }),
             );
-            // 在 Codex 供应商页切到别的供应商等于断开网关，切回「Codex++ 本地服务」等于重新接入。
+            // 在 Codex 供应商页切到别的供应商等于断开网关，切回「Acron++ 本地服务」等于重新接入。
             let binding_update = codex_plus_core::gateway::apply::note_codex_switched(
                 &codex_plus_core::gateway::store::GatewayStore::default(),
                 &result.settings.active_relay_id,
                 &previous_active_relay_id,
             );
             // 新配置已经写进 config.toml：需要本地代理时立即让它常驻，
-            // 这样不经过 Codex++ 启动的客户端也能直接用。
+            // 这样不经过 Acron++ 启动的客户端也能直接用。
             let helper = sync_resident_helper();
             if result.settings.active_relay_id == codex_plus_core::gateway::apply::CODEX_GATEWAY_RELAY_ID {
                 if let Err(error) = binding_update {
@@ -13247,24 +12933,7 @@ fn read_optional_text_file(path: &std::path::Path) -> anyhow::Result<String> {
     }
 }
 
-fn ads_payload(payload: Value) -> AdsPayload {
-    AdsPayload {
-        version: payload.get("version").and_then(Value::as_u64).unwrap_or(1),
-        ads: payload
-            .get("ads")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default(),
-        top_ad: payload.get("topAd").cloned(),
-        top_ads: payload
-            .get("topAds")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default(),
-    }
-}
-
-fn open_url(url: &str) -> anyhow::Result<()> {
+pub(crate) fn open_url(url: &str) -> anyhow::Result<()> {
     #[cfg(windows)]
     {
         codex_plus_core::windows_open_url(url)
@@ -13890,7 +13559,7 @@ mod tests {
         let expected = codex_plus_core::user_dirs::BaseDirs::new()
             .map(|dirs| {
                 dirs.data_local_dir()
-                    .join("CodexPlusPlus")
+                    .join("AcronPlusPlus")
                     .join("multi")
                     .join("instance-a")
             })
@@ -14979,37 +14648,6 @@ base_url = "https://example.invalid/v1"
     }
 
     #[test]
-    fn startup_options_returns_structured_payload() {
-        let result = startup_options();
-
-        assert_eq!(result.status, "ok");
-    }
-
-    #[test]
-    fn startup_options_honors_show_update_environment() {
-        unsafe {
-            std::env::set_var("CODEX_PLUS_SHOW_UPDATE", "1");
-        }
-
-        let result = startup_options();
-
-        unsafe {
-            std::env::remove_var("CODEX_PLUS_SHOW_UPDATE");
-        }
-
-        assert_eq!(result.status, "ok");
-        assert!(result.payload.show_update);
-    }
-
-    #[test]
-    fn startup_options_honors_show_update_argument() {
-        assert!(should_show_update(
-            ["codex-plus-plus-manager.exe", "--show-update"],
-            None
-        ));
-    }
-
-    #[test]
     fn overview_contains_expected_operational_fields() {
         let result = tauri::async_runtime::block_on(load_overview());
 
@@ -15031,14 +14669,6 @@ base_url = "https://example.invalid/v1"
             result.payload.silent_shortcut.status.as_str(),
             "installed" | "missing"
         ));
-    }
-
-    #[test]
-    fn update_install_requires_release_payload() {
-        let result = tauri::async_runtime::block_on(perform_update_inner(None, |_| {}));
-
-        assert_eq!(result.status, "failed");
-        assert!(result.message.contains("请先检查更新"));
     }
 
     #[test]
@@ -16810,15 +16440,15 @@ enabled = true
     }
 
     #[test]
-    /// #1972：用户误把 Codex++ 自己的 exe 选成了「Codex 应用路径」——文件选择器
+    /// #1972：用户误把 Acron++ 自己的 exe 选成了「Codex 应用路径」——文件选择器
     /// 只按 exe 扩展名过滤，拦不住。以前无效路径会原样存进 settings.json，而
     /// launcher 拿到显式无效 --app-path 又不回退自动探测，于是启动永久失败，
     /// 只能手改配置文件才能恢复。
     fn normalize_settings_before_save_drops_an_invalid_codex_app_path() {
         let codex_plus_own_exe = if cfg!(windows) {
-            r"D:\Codex++\codex-plus-plus.exe"
+            r"D:\Acron++\acron-plus-plus.exe"
         } else {
-            "/Applications/Codex++/codex-plus-plus"
+            "/Applications/Acron++/acron-plus-plus"
         };
         let settings = BackendSettings {
             codex_app_path: codex_plus_own_exe.to_string(),
@@ -16830,7 +16460,7 @@ enabled = true
         // 清空而不是留着：留着就会被当成显式 --app-path 传下去，永久失败
         assert!(
             normalized.codex_app_path.is_empty(),
-            "指向 Codex++ 自身的路径不该落库，实际是 {}",
+            "指向 Acron++ 自身的路径不该落库，实际是 {}",
             normalized.codex_app_path
         );
     }
@@ -17208,26 +16838,6 @@ model_reasoning_effort = "high"
     }
 
     #[test]
-    fn ads_payload_keeps_version_and_ad_items() {
-        let payload = ads_payload(json!({
-            "version": 1,
-            "ads": [{"id": "ad-1", "type": "normal", "title": "Ad"}],
-            "topAd": {"id": "banner-1", "type": "sponsor", "title": "Banner 1"},
-            "topAds": [
-                {"id": "banner-1", "type": "sponsor", "title": "Banner 1"},
-                {"id": "banner-2", "type": "sponsor", "title": "Banner 2"}
-            ]
-        }));
-
-        assert_eq!(payload.version, 1);
-        assert_eq!(payload.ads.len(), 1);
-        assert_eq!(payload.ads[0]["id"], json!("ad-1"));
-        assert_eq!(payload.top_ad.as_ref().unwrap()["id"], json!("banner-1"));
-        assert_eq!(payload.top_ads.len(), 2);
-        assert_eq!(payload.top_ads[1]["id"], json!("banner-2"));
-    }
-
-    #[test]
     fn open_external_url_rejects_non_http_urls() {
         let result = open_external_url("file:///C:/Windows/win.ini".to_string());
 
@@ -17559,7 +17169,7 @@ model_reasoning_effort = "high"
         std::fs::write(&options, "{}").unwrap();
         let mut child = std::process::Command::new("/bin/sleep")
             .arg0(format!(
-                "CodexPlusPlus --codex-plus-multi-worker {}",
+                "AcronPlusPlus --codex-plus-multi-worker {}",
                 options.display()
             ))
             .arg("30")

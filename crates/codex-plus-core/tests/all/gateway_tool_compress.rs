@@ -363,7 +363,7 @@ fn head_tail_truncates_large_output_and_never_inflates() {
     assert!(out.contains("step_001"));
     assert!(out.contains("step_010"));
     assert!(!out.contains("step_050"));
-    assert!(out.contains("Codex++ 已压缩中间 100 行"));
+    assert!(out.contains("Acron++ 已压缩中间 100 行"));
     assert!(out.contains("step_111"));
     assert!(out.contains("step_120"));
 

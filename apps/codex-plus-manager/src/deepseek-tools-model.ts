@@ -1,4 +1,4 @@
-/** 「MCP 与 Skills」里 Codex++ 自带的 DeepSeek 工具（联网搜索 / 网页读取，issue #3118）。
+/** 「MCP 与 Skills」里 Acron++ 自带的 DeepSeek 工具（联网搜索 / 网页读取，issue #3118）。
  *  条目内容由后端 deepseek_tools 生成（只有启动命令和状态目录，没有 Key）；按 Agent 启停复用 MCP 页的通用写入。 */
 import type { McpAgentId, McpRow } from "./agent-mcp-model.ts";
 
@@ -10,7 +10,7 @@ export type DeepseekToolsStatus = {
   serverId: string;
   /** 要写进各 Agent 的 `[mcp_servers.deepseek_tools]` 表体。 */
   tomlBody: string;
-  /** 已有条目但不再指向当前 Codex++ 程序的 Agent（应用挪了位置等）。 */
+  /** 已有条目但不再指向当前 Acron++ 程序的 Agent（应用挪了位置等）。 */
   staleAgents: McpAgentId[];
   verified?: { results: number } | null;
 };

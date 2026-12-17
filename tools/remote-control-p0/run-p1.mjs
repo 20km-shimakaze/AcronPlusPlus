@@ -72,7 +72,7 @@ try {
   // 安全检查
   const page = await fetch(`${BASE}/`);
   const html = await page.text();
-  record("网页可访问且带 CSP", page.status === 200 && html.includes("Codex++ 远程控制") && (page.headers.get("content-security-policy") || "").includes("frame-ancestors 'none'"));
+  record("网页可访问且带 CSP", page.status === 200 && html.includes("Acron++ 远程控制") && (page.headers.get("content-security-policy") || "").includes("frame-ancestors 'none'"));
   record("没有令牌被拒", (await api("GET", "/status", null, { token: "" })).status === 401);
   record("错误令牌被拒", (await api("GET", "/status", null, { token: "x".repeat(64) })).status === 401);
   record("跨站 Origin 被拒", (await api("GET", "/status", null, { headers: { Origin: "https://evil.example" } })).status === 403);

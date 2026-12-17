@@ -154,7 +154,7 @@ it("requires a new version for an existing tag, sends one checked draft and refr
   assert.match(body.innerHTML, /Push.*&lt;ok&gt;/);
   node("open").onclick();
   await node("install").onclick();
-  assert.deepEqual(events.slice(-2), ["https://github.com/dev/demo", "codexplusplus://v1/extension/install?repo=dev%2Fdemo&source=publish"]);
+  assert.deepEqual(events.slice(-2), ["https://github.com/dev/demo", "acronplusplus://v1/extension/install?repo=dev%2Fdemo&source=publish"]);
 });
 
 it("preserves an existing repository and LICENSE, locks retries on an uncertain result", async () => {

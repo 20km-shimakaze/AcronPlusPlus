@@ -151,7 +151,7 @@ fn claude_mom_book() -> PathBuf {
     dir.join("upstreams.json")
 }
 
-/// 能导入的上游：从 Codex++ 本地服务导过去的（指回我们自己）不算。
+/// 能导入的上游：从 Acron++ 本地服务导过去的（指回我们自己）不算。
 fn claude_mom_profiles(path: &Path) -> Vec<UpstreamProfile> {
     std::fs::read(path)
         .ok()
@@ -271,7 +271,7 @@ mod tests {
                 { "id": "a", "name": "DeepSeek", "baseUrl": "https://api.deepseek.com/anthropic", "apiKey": "sk-a",
                   "model": "deepseek-chat", "smallModel": "deepseek-lite", "models": ["deepseek-chat", "deepseek-reasoner"],
                   "contextWindow": 128000, "source": "manual" },
-                { "id": "gw", "name": "Codex++", "baseUrl": "http://127.0.0.1:1/gw/claude-desktop", "apiKey": "t", "source": "codexpp" },
+                { "id": "gw", "name": "Acron++", "baseUrl": "http://127.0.0.1:1/gw/claude-desktop", "apiKey": "t", "source": "codexpp" },
                 { "id": "", "name": "没 id", "baseUrl": "https://x" }
             ]
         })).unwrap()).unwrap();

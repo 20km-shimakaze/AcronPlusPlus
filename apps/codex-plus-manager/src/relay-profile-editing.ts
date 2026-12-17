@@ -232,7 +232,7 @@ export function applyRelayProfilePatchToFiles(
   }
 
   if ("model" in patch) {
-    // 模型后缀（如 [1M]）仅供 CodexPlusPlus 内部使用，写入 config.toml 前需剥离，
+    // 模型后缀（如 [1M]）仅供 AcronPlusPlus 内部使用，写入 config.toml 前需剥离，
     // 否则 codex 会按带后缀的字符串去匹配 catalog slug，导致窗口回退到默认值。
     const { slug } = parseModelSuffix(patch.model || "");
     next.configContents = setRootTomlStringKey(next.configContents, "model", slug);

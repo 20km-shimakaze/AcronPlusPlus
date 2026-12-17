@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#111316">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Codex++">
+<meta name="apple-mobile-web-app-title" content="Acron++">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="icon" href="/icon-192.png">
-<title>Codex++ 远程控制</title>
+<title>Acron++ 远程控制</title>
 <style>
   :root {
     --bg: light-dark(#f6f7f9, #111316);
@@ -915,7 +915,7 @@
         <textarea id="input" rows="1" placeholder="和 Codex 一起工作"></textarea>
         <div class="cx-bar" id="controls"></div>
       </div>
-      <div class="readonly" id="readonly" hidden>这台设备只能查看。需要发消息可在 Codex++ 的设备列表里调高权限。</div>
+      <div class="readonly" id="readonly" hidden>这台设备只能查看。需要发消息可在 Acron++ 的设备列表里调高权限。</div>
     </footer>
   </main>
 </div>
@@ -969,7 +969,7 @@
       </div>
       <div class="m-chips" id="mChips"></div>
     </footer>
-    <div class="m-readonly" id="mReadonly" hidden>这台设备只能查看。需要发消息可在 Codex++ 的设备列表里调高权限。</div>
+    <div class="m-readonly" id="mReadonly" hidden>这台设备只能查看。需要发消息可在 Acron++ 的设备列表里调高权限。</div>
   </section>
   <!-- 加加：聊天机器人，替用户照看会话（远程控制服务里的 jiajia 模块） -->
   <section class="m-screen m-chat" id="mBot" hidden>
@@ -985,7 +985,7 @@
         <button class="go send" id="mBotGo" aria-label="发送" hidden></button>
       </div>
     </footer>
-    <div class="m-readonly" id="mBotReadonly" hidden>这台设备只能查看，不能和加加说话。可在 Codex++ 的设备列表里调高权限。</div>
+    <div class="m-readonly" id="mBotReadonly" hidden>这台设备只能查看，不能和加加说话。可在 Acron++ 的设备列表里调高权限。</div>
   </section>
 </div>
 <!-- 桌面镜像：Codex 桌面窗口的实时画面 -->
@@ -1097,10 +1097,10 @@
   function unauthorized(message) {
     if (sessionStorage.getItem(MASTER_KEY)) {
       sessionStorage.removeItem(MASTER_KEY);
-      showGate("令牌已失效", "请从 Codex++「远程控制」页面重新打开本页。");
+      showGate("令牌已失效", "请从 Acron++「远程控制」页面重新打开本页。");
     } else {
       localStorage.removeItem(DEVICE_KEY);
-      showGate("需要重新配对", `${message || "这台设备已被移除"}。在 Codex++「远程控制」里点「添加设备」，扫码或输入配对码。`, { pairing: true });
+      showGate("需要重新配对", `${message || "这台设备已被移除"}。在 Acron++「远程控制」里点「添加设备」，扫码或输入配对码。`, { pairing: true });
     }
   }
 
@@ -1129,13 +1129,13 @@
   /** 页面不在前台时提醒：标题、振动、系统通知（用户允许过才发）。 */
   function alertUser(text) {
     if (!document.hidden) return;
-    document.title = `● ${text} · Codex++`;
+    document.title = `● ${text} · Acron++`;
     navigator.vibrate?.(200);
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification("Codex++ 远程控制", { body: text, tag: "codex-plus-remote" }); } catch {}
+      try { new Notification("Acron++ 远程控制", { body: text, tag: "codex-plus-remote" }); } catch {}
     }
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "Codex++ 远程控制"; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "Acron++ 远程控制"; });
 
   function watchForAttention(view) {
     for (const request of view.requests || []) {
@@ -3286,7 +3286,7 @@
       card.append(el("strong", "", "需要在桌面处理的请求"));
       card.append(el("code", "", request.method));
     }
-    if (!can("full")) actions.replaceChildren(el("span", "readonly", "审批与回答需要「完全控制」权限，可在 Codex++ 的设备列表里调整。"));
+    if (!can("full")) actions.replaceChildren(el("span", "readonly", "审批与回答需要「完全控制」权限，可在 Acron++ 的设备列表里调整。"));
     card.append(actions);
     return card;
   }
@@ -6278,10 +6278,10 @@
   }
 
   if (pairCode && !token) {
-    showGate("配对这台设备", "确认设备名称后点「配对」。配对后这台设备可以长期访问，可随时在 Codex++ 里移除。", { pairing: true, code: pairCode });
+    showGate("配对这台设备", "确认设备名称后点「配对」。配对后这台设备可以长期访问，可随时在 Acron++ 里移除。", { pairing: true, code: pairCode });
   } else if (!token) {
-    if (location.protocol === "https:") showGate("配对这台设备", "在 Codex++「远程控制」里点「添加设备」，扫码或输入配对码。", { pairing: true });
-    else showGate("缺少令牌", "请从 Codex++「远程控制」页面打开本页。");
+    if (location.protocol === "https:") showGate("配对这台设备", "在 Acron++「远程控制」里点「添加设备」，扫码或输入配对码。", { pairing: true });
+    else showGate("缺少令牌", "请从 Acron++「远程控制」页面打开本页。");
   } else {
     boot();
   }

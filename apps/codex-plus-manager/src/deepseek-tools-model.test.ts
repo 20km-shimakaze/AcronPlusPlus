@@ -5,7 +5,7 @@ import { DEEPSEEK_SERVER_ID, deepseekBodies, deepseekCapabilities, isDeepseekRow
 import { readFileSync } from "node:fs";
 
 test("按条目 id 认出 DeepSeek 工具行，收集各 Agent 已有的表体", () => {
-  const body = 'command = "/app/CodexPlusPlus"\nargs = ["--codex-plus-deepseek-mcp"]\n';
+  const body = 'command = "/app/AcronPlusPlus"\nargs = ["--codex-plus-deepseek-mcp"]\n';
   const rows = mergeMcpRows([{ id: DEEPSEEK_SERVER_ID, tomlBody: `enabled = false\n${body}`, enabled: false }, { id: "fetch", tomlBody: "command = \"uvx\"\n", enabled: true }], {
     claude: [{ id: DEEPSEEK_SERVER_ID, tomlBody: body, enabled: true }],
   });
@@ -22,7 +22,7 @@ test("开放的能力按搜索、读取的顺序列出", () => {
   assert.deepEqual(deepseekCapabilities({ search: false, fetch: false }), []);
 });
 
-test("后端命令已注册，MCP 页把 DeepSeek 行单独放在「Codex++ 提供」一节", () => {
+test("后端命令已注册，MCP 页把 DeepSeek 行单独放在「Acron++ 提供」一节", () => {
   const lib = readFileSync(new URL("../src-tauri/src/lib.rs", import.meta.url), "utf8");
   assert.ok(lib.includes("deepseek_tools_commands::deepseek_tools_request"));
   const page = readFileSync(new URL("./ManagementPages.tsx", import.meta.url), "utf8");

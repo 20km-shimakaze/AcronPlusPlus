@@ -156,7 +156,7 @@ it("keeps the native sidebar in a no-rail titlebar shell", () => {
     h.position(h.overlay);
     assert.equal(h.overlay.style.left, `${320 / zoom}px`, "no rail: the native feature sidebar stays visible");
     assert.equal(h.overlay.style.values.get("--codex-plus-page-radius"), `${12 / zoom}px`);
-    assert.equal(h.overlay.dataset.codexPlusSidebar, "detached", "no rail: Codex++ uses an in-page column instead of replacing the sidebar");
+    assert.equal(h.overlay.dataset.codexPlusSidebar, "detached", "no rail: Acron++ uses an in-page column instead of replacing the sidebar");
     assert.equal(h.overlay.style.values.get("--codex-plus-native-sidebar-width"), undefined);
 
     h.nodes["[data-app-shell-surface-backing]"].rect.left = 0;
@@ -424,15 +424,15 @@ it("cleans up the previous extension before opening another extension page", () 
   assert.equal(h.listeners.size, 0);
 });
 
-it("lights the Codex++ rail entry for its own page and the pages folded into it, the other entries for their own page", () => {
+it("lights the Acron++ rail entry for its own page and the pages folded into it, the other entries for their own page", () => {
   const buttons = Array.from({ length: 4 }, () => ({
     dataset: {} as Record<string, string>,
     attributes: new Map<string, string>(),
     setAttribute(name: string, value: string) { this.attributes.set(name, value); },
     removeAttribute(name: string) { this.attributes.delete(name); },
   }));
-  const ids = ["home", "extensions", "sponsor", "provider", "remote", "weixin", "tasks"];
-  const entries = ["home", "tasks", "extensions", "sponsor"];
+  const ids = ["home", "extensions", "provider", "remote", "weixin", "tasks"];
+  const entries = ["home", "tasks", "extensions"];
   let wide = false;
   const document = {
     querySelectorAll: () => [],
@@ -446,7 +446,6 @@ it("lights the Codex++ rail entry for its own page and the pages folded into it,
     const codexPlusSidebarNavId = "sidebar";
     const codexPlusRailNavId = "home";
     const codexPlusRailExtensionsId = "extensions";
-    const codexPlusRailSponsorId = "sponsor";
     const codexPlusRailProviderId = "provider";
     const codexPlusRailRemoteId = "remote";
     const codexPlusRailWeixinId = "weixin";

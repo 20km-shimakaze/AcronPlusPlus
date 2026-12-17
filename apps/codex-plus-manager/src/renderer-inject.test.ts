@@ -985,7 +985,7 @@ describe("renderer injection header compatibility", () => {
         "detachCodexPlusSidebarNavigation", "removeCodexPlusRailNavigation", "createCodexPlusRailButton",
         "codexPlusPageIcons", "codexPlusNavEntrySpecs", "createCodexPlusSidebarButton", "codexPlusDefaultExtensionIconPath", "codexPlusFoldedPages",
         "setCodexPlusSidebarNavActive", "codexPlusRailSelector", "codexPlusMenuId", "codexPlusPageClass", "selectors", "codexPlusSidebarNavId",
-        "codexPlusRailPluginMarketId", "codexPlusSidebarPluginMarketId", "codexPlusRailNavId", "codexPlusRailTasksId", "codexPlusRailSponsorId",
+        "codexPlusRailPluginMarketId", "codexPlusSidebarPluginMarketId", "codexPlusRailNavId", "codexPlusRailTasksId",
         "codexPlusRailExtensionsId", "codexPlusRailProviderId", "codexPlusRailRemoteId", "codexPlusRailWeixinId", "codexPlusRailPeekSpec",
         "codexPlusExtensionsTab", "codexPlusPageTitle", "escapeHtml")}
       const codexPlusBackendGeneration = 1, codexPlusBackendStatus = {}, codexPlusSettingsCatalog = {}, codexPlusUserScriptsLoaded = true, codexPlusVersion = "test";
@@ -993,7 +993,7 @@ describe("renderer injection header compatibility", () => {
       const syncCodexPlusRailNativeSelection = () => {}, refreshCodexPlusPagePosition = () => {}, attachCodexPlusRailTooltip = () => {};
       const installCodexPlusNavPeek = () => events.push("peek"), refreshCodexPlusRailNavigation = () => events.push("extensions");
       const openCodexPlusPage = () => events.push("home"), openCodexPlusTaskBoardPage = () => events.push("tasks"),
-        openCodexPlusSponsor = () => events.push("sponsor"), openCodexPlusExtensions = () => events.push("extensions");
+        openCodexPlusExtensions = () => events.push("extensions");
       const codexPlusSettingsPeekNavItems = () => "groups", renderCodexPlusExtensionsNav = () => "scripts",
         selectCodexPlusSettingsGroup = id => events.push(id), openCodexPlusFoldedPage = id => events.push(id);
       return { install: installCodexPlusNavigationEntries, active: setCodexPlusSidebarNavActive,
@@ -1001,22 +1001,22 @@ describe("renderer injection header compatibility", () => {
     `)(document, NavNode, events, plugin);
     for (const id of ["provider", "remote", "weixin"]) rail.appendChild(Object.assign(new NavNode(), { id: `codex-plus-rail-${id}` }));
     api.install();
-    const ids = ["nav", "tasks", "extensions", "sponsor"].map((id) => `codex-plus-rail-${id}`);
+    const ids = ["nav", "tasks", "extensions"].map((id) => `codex-plus-rail-${id}`);
     assert.deepEqual([...entries.keys()], ids);
     assert.deepEqual(events, ["peek", "extensions"]);
     const click = (node: NavNode) => node.child!.click!({ preventDefault() {}, stopPropagation() {} });
     for (const [index, id] of ids.entries()) {
       const entry = entries.get(id)!;
-      assert.equal(entry.child!.getAttribute("aria-label"), ["Codex++", "任务面板", "拓展", "推荐内容"][index]);
+      assert.equal(entry.child!.getAttribute("aria-label"), ["Acron++", "任务面板", "拓展"][index]);
       for (const key of plugin.attrs.keys()) if (key !== "aria-label") assert.equal(entry.child!.hasAttribute(key), false, key);
       assert.ok(entry.child!.innerHTML.includes('class="codex-plus-rail-icon"'));
       assert.doesNotMatch(entry.child!.innerHTML, /class="truncate"/);
       click(entry);
     }
     assert.ok(entries.get(ids[2])!.child!.innerHTML.includes(api.icon));
-    assert.deepEqual(events.slice(2), ["home", "tasks", "extensions", "sponsor"]);
+    assert.deepEqual(events.slice(2), ["home", "tasks", "extensions"]);
     // panel-layout.test.ts 用替身验证选中态矩阵，这里让真实折叠页定义和实际装上的按钮对上。
-    for (const [entry, index] of Object.entries({ provider: 0, remote: 0, weixin: 0, sponsor: 3 })) {
+    for (const [entry, index] of Object.entries({ provider: 0, remote: 0, weixin: 0 })) {
       api.active(true, entry);
       assert.deepEqual(ids.filter((id) => entries.get(id)!.child!.getAttribute("aria-current") === "page"), [ids[index]]);
     }
@@ -1024,7 +1024,7 @@ describe("renderer injection header compatibility", () => {
     api.peek(ids[0]).pick({ getAttribute: () => "provider" });
     assert.deepEqual(events.slice(-3), ["home", "tools", "provider"]);
     assert.equal(api.peek(ids[2]).items, "scripts");
-    for (const id of ["remote", "weixin", "sponsor"]) assert.equal(api.peek(`codex-plus-rail-${id}`), null);
+    for (const id of ["remote", "weixin"]) assert.equal(api.peek(`codex-plus-rail-${id}`), null);
     hasRail = false;
     for (const label of ["Plugins", "插件", "unlabelled"]) {
       plugin.setAttribute("aria-label", label);
@@ -1050,7 +1050,7 @@ describe("renderer injection header compatibility", () => {
     const section = ({ title, groups }: { title: string; groups: { id: string }[] }) => [title, ...groups.map((group) => group.id)];
     assert.deepEqual(section(remote), ["远程控制", "remote", "devices", "notify", "help"]);
     assert.deepEqual(section(weixin), ["微信连接", "connection", "session", "jiajia", "permission"]);
-    // 两页的分组挂在 Codex++ 左栏那一项下面（installCodexPlusEmbeddedNav 的第二个参数）。
+    // 两页的分组挂在 Acron++ 左栏那一项下面（installCodexPlusEmbeddedNav 的第二个参数）。
     assert.match(renderer, /installCodexPlusEmbeddedNav\(overlay, codexPlusRemoteSectionNav\);/);
     assert.match(renderer, /installCodexPlusEmbeddedNav\(overlay, codexPlusWeixinSectionNav\);/);
     // 两页的面板用设置页的分页样式；重画后由 MutationObserver 补回当前组，左栏不占 refreshCodexPlusPageNav 认的挂载点。
@@ -1430,7 +1430,7 @@ return (loaded) => { codexPlusBackendSettingsLoaded = loaded; renderCodexPlusMen
   });
 });
 
-describe("native-style extension and sponsor discovery", () => {
+describe("native-style extension discovery", () => {
   function segment(source: string, from: string, to: string) {
     const start = source.indexOf(from);
     const end = source.indexOf(to, start);
@@ -1467,7 +1467,7 @@ let codexPlusExtensionsQuery = "", codexPlusExtensionsFilter = "market", codexPl
 let codexPlusPackageInstalling = "";
 const codexPlusUiIsEnglish = () => false, codexPlusResolveText = (value) => value?.zh || value || "";
 ${segment(renderer, "  function userScriptStatusLabel(", "  async function uninstallUserScript(")}
-${segment(renderer, "  function codexPlusExtensionsEntries()", "  const codexPlusAdsUrl =")}
+${segment(renderer, "  function codexPlusExtensionsEntries()", "  function selectCodexPlusTab(")}
 ${segment(renderer, "  let codexPlusExtensionsDetailTab =", "  // 拓展页的「社区 / 我发布的 / dsh 插件」")}
 ${sources}
 return {
@@ -1589,9 +1589,9 @@ ${segment(renderer, "  function codexPlusModalTab(", "  // ── 设置项清�
 ${segment(renderer, "  function refreshCodexPlusPageNav(", "  /**\n   * 脚本清单变化后同步左面板")}
 refreshCodexPlusPageNav();
 return { title: title.textContent, body: body.innerHTML };`)(activeTab) as { title: string; body: string };
-    // 拓展注册 / 撤销后统一刷新不带 tab：拓展页仍是拓展列表，不能换成 Codex++ 主页导航。
+    // 拓展注册 / 撤销后统一刷新不带 tab：拓展页仍是拓展列表，不能换成 Acron++ 主页导航。
     assert.deepEqual(pageNav("extensions"), { title: "拓展", body: "items:extensions" });
-    assert.deepEqual(pageNav("home"), { title: "Codex++", body: "items:home" });
+    assert.deepEqual(pageNav("home"), { title: "Acron++", body: "items:home" });
     // 统一刷新确实是无参调用，这条默认值才有意义。
     assert.match(renderer, /for \(const refresh of \[\s*refreshCodexPlusPageNav,/);
   });
@@ -1757,7 +1757,7 @@ return codexPlusNavEntryReusable(node);`)({ __codexPlusBackendGeneration: latest
     assert.doesNotMatch(html, /codex-plus-extensions-sort-menu/, "the sort menu stays closed until the trigger is clicked");
     sortRuntime.click(fakeTarget({ "data-codex-copy-install-link": "BigPizzaV3/codexpp-request-toasts" }));
     await settle();
-    assert.deepEqual(sortRuntime.calls.at(-1), ["copy", "codexplusplus://v1/extension/install?repo=BigPizzaV3%2Fcodexpp-request-toasts&id=request-toasts&channel=official&source=codex"]);
+    assert.deepEqual(sortRuntime.calls.at(-1), ["copy", "acronplusplus://v1/extension/install?repo=BigPizzaV3%2Fcodexpp-request-toasts&id=request-toasts&channel=official&source=codex"]);
     assert.equal(sortRuntime.click(fakeTarget({ "data-codex-extensions-sort-toggle": "market" })), true);
     html = sortRuntime.overview();
     assert.match(html, /aria-expanded="true"/);
@@ -1824,14 +1824,14 @@ return codexPlusNavEntryReusable(node);`)({ __codexPlusBackendGeneration: latest
       { key: "user:done", name: "done", source: "user", kind: "package", package: { repo: "carol/done", id: "done", channel: "community", version: "1.0.0" } },
     ], [], { filter: "community" });
     const html = runtime.overview();
-    assert.match(html, /社区拓展未经 Codex\+\+ 审核/);
+    assert.match(html, /社区拓展未经 Acron\+\+ 审核/);
     assert.match(html, /列表更新于 2 分钟前/);
     const names = Array.from(html.matchAll(/codex-plus-extension-card-title">([^<]+)</g)).map((match) => match[1]);
-    // 已安装在前；可安装按星数，需要更新 Codex++ 的排最后。
+    // 已安装在前；可安装按星数，需要更新 Acron++ 的排最后。
     assert.deepEqual(names, ["mine", "done", "high", "sus", "low", "old"]);
     assert.ok(html.includes("bob/high &lt;desc&gt;"));
     assert.match(html, /data-tone="danger" title="名字仿冒官方">可疑/);
-    assert.match(html, />需要更新 Codex\+\+</);
+    assert.match(html, />需要更新 Acron\+\+</);
     assert.match(html, /后台进程/);
     assert.match(html, /本机源码/);
     assert.match(html, /class="ext-cover-version">· v0\.3\.1/);
@@ -1855,7 +1855,7 @@ return codexPlusNavEntryReusable(node);`)({ __codexPlusBackendGeneration: latest
     const actions = runtime.calls.map((call) => (call[1] as { action?: string } | undefined)?.action ?? call[0]);
     assert.deepEqual(actions.slice(-4), ["prepare", "install", "reload", "list"]);
     assert.deepEqual(runtime.calls.find((call) => (call[1] as { action?: string })?.action === "install")?.[1], { action: "install", payload: { token: "t-1", enable: true, replace: false } });
-    assert.match(runtime.sources.community.notice, /拓展已安装并启用。Codex 配置里新增了「Codex\+\+ 拓展钩子」/);
+    assert.match(runtime.sources.community.notice, /拓展已安装并启用。Codex 配置里新增了「Acron\+\+ 拓展钩子」/);
     assert.equal(listCalls, 2);
 
     runtime.answer(null);
@@ -2114,7 +2114,7 @@ return {
     runtime.responses["/extension-market/dsh:reinspect"] = { status: "failed", message: "Unknown bridge path" };
     runtime.click(fakeTarget({ "data-codex-dsh-action": "reinspect", "data-codex-dsh-id": "word" }));
     await settle(); await settle();
-    assert.match(runtime.sources.dsh.notice.text, /需要新版 Codex\+\+ 管理工具/);
+    assert.match(runtime.sources.dsh.notice.text, /需要新版 Acron\+\+ 管理工具/);
   });
 
   it("installs curated packages through prepare → confirm → install and discards on cancel", async () => {
@@ -2209,54 +2209,6 @@ return { refresh: refreshCodexPlusExtensionsView, selection: () => codexPlusExte
     assert.deepEqual(requested, ["[data-codex-plus-page-nav-body]", "[data-codex-plus-extensions-detail]"]);
   });
 
-  it("preserves sponsor logos, destinations and highlights in the native recommendation list", async () => {
-    const logo = await readFile(new URL("../../../docs/images/sponsor-runapi.png", import.meta.url));
-    const image = `data:image/png;base64,${logo.toString("base64")}`;
-    const runtime = new Function(`${escapeSource(renderer)}\n${segment(renderer, "  const codexPlusAdsUrl =", "  function cacheBustCodexPlusAdUrl(")}
-return {
-  render: renderCodexPlusAds,
-  set(payload, loaded = true) { codexPlusAds = normalizeCodexPlusAds(payload); codexPlusAdsLoaded = loaded; return codexPlusAds; }
-};`)() as { render: () => string; set: (payload: unknown, loaded?: boolean) => Array<Record<string, unknown>> };
-    const ad = { id: "runapi", type: "sponsor", title: "RunAPI｜套餐", description: "原始 <描述>", url: "https://example.test/partner?plan=pro&source=codex", image, highlights: ['原始 "优惠" & 说明', "保留第二条亮点"] };
-    const normalized = runtime.set({ ads: [ad, { ...ad, id: "normal", type: "normal" }, { ...ad, id: "expired", expires_at: "2000-01-01" }] });
-    assert.equal(normalized.length, 1);
-    assert.equal(normalized[0].image, image);
-    assert.equal(normalized[0].url, ad.url);
-    assert.deepEqual(normalized[0].highlights, ad.highlights);
-    const html = runtime.render();
-    assert.ok(html.includes(`src="${image}"`));
-    assert.ok(html.includes('data-codex-plus-ad-url="https://example.test/partner?plan=pro&amp;source=codex"'));
-    assert.ok(html.includes('href="https://example.test/partner?plan=pro&amp;source=codex"'));
-    assert.ok(html.includes("原始 &lt;描述&gt;"));
-    assert.ok(html.includes("原始 &quot;优惠&quot; &amp; 说明"));
-    assert.doesNotMatch(html, /codex-plus-ad-icon-fallback|<描述>/);
-    runtime.set({ ads: [ad] }, false);
-    assert.match(runtime.render(), /推荐内容加载中…/);
-    runtime.set({ ads: [] });
-    assert.match(runtime.render(), /暂无推荐内容。/);
-  });
-
-  it("drops sponsor destinations that are not http(s)", async () => {
-    const runtime = new Function(`${escapeSource(renderer)}\n${segment(renderer, "  const codexPlusAdsUrl =", "  function cacheBustCodexPlusAdUrl(")}
-return {
-  render: renderCodexPlusAds,
-  set(payload, loaded = true) { codexPlusAds = normalizeCodexPlusAds(payload); codexPlusAdsLoaded = loaded; return codexPlusAds; }
-};`)() as { render: () => string; set: (payload: unknown, loaded?: boolean) => Array<Record<string, unknown>> };
-    const base = { type: "sponsor", title: "赞助商", description: "推荐内容" };
-    const normalized = runtime.set({
-      ads: [
-        { ...base, id: "ok", url: "https://example.test/partner" },
-        { ...base, id: "javascript", url: " javascript:alert(document.domain)" },
-        { ...base, id: "data", url: "data:text/html,<script>alert(1)</script>" },
-        { ...base, id: "file", url: "file:///etc/passwd" },
-        { ...base, id: "scheme-relative", url: "//example.test/partner" },
-      ],
-    });
-    assert.deepEqual(normalized.map((ad) => ad.id), ["ok"]);
-    const html = runtime.render();
-    assert.ok(html.includes('data-codex-plus-ad-url="https://example.test/partner"'));
-    assert.doesNotMatch(html, /javascript:|data:text\/html|file:\/\/|scheme-relative/);
-  });
 });
 
 describe("renderer injection scan scheduling", () => {
@@ -2288,7 +2240,7 @@ describe("renderer injection scan scheduling", () => {
     const inject = new Function(...Object.keys(env), `
       ${rendererSource("scan", "selectors", "codexPlusPageClass", "codexPlusSidebarNavId", "codexPlusRailNavId",
         "codexPlusRailProviderId", "codexPlusRailRemoteId", "codexPlusRailWeixinId", "codexPlusRailTasksId", "codexPlusRailExtensionsId",
-        "codexPlusRailSponsorId", "codexServiceTierBadgeClass", "sessionShareButtonClass", "capacityAutoRetryChipId")}
+        "codexServiceTierBadgeClass", "sessionShareButtonClass", "capacityAutoRetryChipId")}
       const noop = () => {}, runScanStep = fn => fn(), installDictationSupportPatch = noop, pruneSessionMoreMenus = noop;
       const syncOfficialUsagePolicy = noop, loadBackendSettingsForStartup = noop, pruneRemovedSessionActions = noop,
         pruneRemovedCodexPlusUiSlots = noop, codexPluginMarketplacePatchEnabled = noop, isCodexPlusExtensionNode = noop,
@@ -2765,7 +2717,7 @@ describe("relay pureApi provider resolution", () => {
   }
 });
 
-it("opens Stepwise service settings in the Codex++ settings page, not the manager", async () => {
+it("opens Stepwise service settings in the Acron++ settings page, not the manager", async () => {
   const source = await readFile(new URL("../../../assets/inject/floating-panel/core/views.js", import.meta.url), "utf8");
   const begin = source.indexOf("  async function openManager()");
   assert.ok(begin >= 0);
@@ -2784,7 +2736,7 @@ it("opens Stepwise service settings in the Codex++ settings page, not the manage
   );
   // 主注入脚本没加载：提示不可用，不打开任何东西。
   await openManager();
-  assert.equal(state.settingsStatus, "Codex++ 设置页不可用");
+  assert.equal(state.settingsStatus, "Acron++ 设置页不可用");
   fakeWindow.__codexPlusOpenServiceSettings = (section) => opened.push(section);
   await openManager();
   assert.deepEqual(opened, ["stepwise"]);
@@ -3379,8 +3331,8 @@ describe("拓展菜单与设置页挂载", () => {
       setAttribute(name: string, value: string) { this.attrs[name] = value; }
     }
     const open = new Function("window", "document", "Element", "events", "sections", `
-      ${rendererSource("openCodexPlusModal", "openCodexPlusExtensions", "openCodexPlusSponsor", "codexPlusModalTab", "_codexPlusSettingsL",
-        "codexPlusExtensionsTab", "codexPlusSponsorTab", "codexPlusPageClass", "codexPlusPageTitle", "installCodexPlusPageLayout",
+      ${rendererSource("openCodexPlusModal", "openCodexPlusExtensions", "codexPlusModalTab", "_codexPlusSettingsL",
+        "codexPlusExtensionsTab", "codexPlusPageClass", "codexPlusPageTitle", "installCodexPlusPageLayout",
         "renderCodexPlusPageNavItems", "renderCodexPlusExtensionMenuRows", "handleCodexPlusExtensionMenuClick", "codexPlusExtensionItems",
         "codexPlusExtensionMenuToggle",
         "runCodexPlusExtensionCallback", "codexPlusMarkExtensionFailure", "escapeHtml")}
@@ -3406,7 +3358,6 @@ describe("拓展菜单与设置页挂载", () => {
       ]) };
       return (tab, page) => {
         if (page && tab === "extensions") return openCodexPlusExtensions();
-        if (page && tab === "sponsor") return openCodexPlusSponsor();
         openCodexPlusModal({ page, tab });
       };
     `)(window, document, Target, events, sections);
@@ -3450,16 +3401,16 @@ describe("拓展菜单与设置页挂载", () => {
     assert.match(css, /\.codex-plus-settings\[data-codex-plus-settings-paged="true"\] > \.codex-plus-settings-group:not\(\[data-active="true"\]\) \{ display: none; \}/);
   });
 
-  it("先搬入原有正文再选中初始页，设置和拓展各有左栏，推荐内容没有左栏", () => {
-    for (const tab of ["home", "extensions", "userScripts", "sponsor"]) {
+  it("先搬入原有正文再选中初始页，设置和拓展各有左栏", () => {
+    for (const tab of ["home", "extensions", "userScripts"]) {
       const h = modal(tab);
       const active = tab === "userScripts" ? "extensions" : tab;
       const layout = h.nodes.find((node) => node.className === "codex-plus-page-layout")!;
       const main = h.nodes.find((node) => node.className === "codex-plus-page-main")!;
       const nav = h.nodes.find((node) => node.className === "codex-plus-page-nav");
-      assert.deepEqual(layout.children, active === "sponsor" ? [main] : [nav, main]);
+      assert.deepEqual(layout.children, [nav, main]);
       assert.equal(main.children[0], h.body);
-      if (active !== "sponsor") {
+      {
         assert.ok(nav, `${active} 缺少左栏`);
         assert.ok(nav.innerHTML.includes('data-codex-plus-page-nav-body="true"'));
         assert.ok(nav.innerHTML.includes(active === "home" ? "groups" : "scripts"));
@@ -3905,7 +3856,7 @@ describe("renderer model reasoning efforts patch", () => {
   });
 });
 
-describe("Codex++ 设置页按设置项清单生成", () => {
+describe("Acron++ 设置页按设置项清单生成", () => {
   type CatalogItem = {
     key: string; group: string; control: string; title: string; description: string; descriptionWhenEnhancementsOn?: string;
     surfaces: string[]; platforms?: string[]; codexInputs?: Array<{ id: string; label: string; hint?: string }>;
@@ -5429,7 +5380,7 @@ describe("extension rpc frame interception", () => {
     return { api, window, sent, toasts, failures, on, intercept, port, settle };
   }
 
-  const settings = { model: "jojocodemax/gpt-6.1-sol", reasoning_effort: "high", developer_instructions: null };
+  const settings = { model: "relaydemo/gpt-6.1-sol", reasoning_effort: "high", developer_instructions: null };
   const userText = { type: "text", text: "REQTEST hi\n", text_elements: [[{ start: 0, end: 7 }]] };
   // 宿主发起轮次前回调页面要参数：start.request 即 turn/start 参数，steer 是会话忙时的候选。
   function turnResolve(exportId: number, messageId = "m-1"): Frame {
@@ -5514,7 +5465,7 @@ describe("extension rpc frame interception", () => {
     const env = await runtime();
     env.on("agent/request", async (_params: unknown, next: () => Promise<any>) => {
       const config = await next();
-      assert.deepEqual(config, { provider: "jojocodemax", model: "jojocodemax/gpt-6.1-sol", reasoningEffort: "high" });
+      assert.deepEqual(config, { provider: "relaydemo", model: "relaydemo/gpt-6.1-sol", reasoningEffort: "high" });
       return { ...config, model: "other/gpt-5", reasoningEffort: "low" };
     });
     env.port.postMessage(turnResolve(9));
@@ -5540,7 +5491,7 @@ describe("extension rpc frame interception", () => {
     env.port.postMessage(steerOnly);
     env.port.postMessage(turnResolve(13, "m-3"));
     await env.settle();
-    assert.deepEqual(configs, [{ provider: "jojocodemax", model: "jojocodemax/gpt-6.1-sol", reasoningEffort: "high" }]);
+    assert.deepEqual(configs, [{ provider: "relaydemo", model: "relaydemo/gpt-6.1-sol", reasoningEffort: "high" }]);
     assert.equal((env.sent[0] as any)[2].resume.collaborationMode.settings.reasoning_effort, "low");
     assert.equal((env.sent[1] as any)[2].start.request.collaborationMode.settings.reasoning_effort, "low");
   });

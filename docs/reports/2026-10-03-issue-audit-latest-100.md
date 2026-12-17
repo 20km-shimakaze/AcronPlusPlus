@@ -1,7 +1,7 @@
-# CodexPlusPlus 最新 100 条 issue 审计
+# AcronPlusPlus 最新 100 条 issue 审计
 
 - 日期：2026-10-03
-- 仓库：`/Users/mac/Desktop/CodexPlusPlus`
+- 仓库：`/Users/mac/Desktop/AcronPlusPlus`
 - 基线：`main` @ `2329b653`（审计开始于 `89615978`，期间 `c509c06d` #2313、`2329b653` 两笔已落 main）
 - 范围：`gh issue list --limit 100 --state all`，即 **#2217 ~ #2379**，共 100 条
 - 与上一轮的关系：上一轮报告 `docs/reports/2026-10-02-issue-audit-and-fix-plan.md` 覆盖 116 条，其中包括本批 100 条里的 70 条。**本报告只审这 70 条的增量状态变化 + 尚未覆盖的 30 条**，不重复上一轮已确认的结论。
@@ -76,8 +76,8 @@ const patchStatsigClient = (client) => {
 ```js
 const load = () => {
     window.__codexSessionDeleteBridge("/user-scripts/load", {}).then((result) => {
-      if (result?.status === "failed") console.warn("[Codex++] user scripts:", result.message);
-    }).catch((error) => console.warn("[Codex++] user scripts:", error));
+      if (result?.status === "failed") console.warn("[Acron++] user scripts:", result.message);
+    }).catch((error) => console.warn("[Acron++] user scripts:", error));
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
   else load();
@@ -108,7 +108,7 @@ if !is_windows || can_bind(requested) || is_existing_cdp(requested) {
 
 - 这个值随后只被**传参**使用：`:628` `launch_codex(...)`、`:636` `ensure_injection(...)`、`:646` `start_bridge_watchdog(...)`，全程没有任何地方重新读进程命令行里的 `--remote-debugging-port`。
 
-全仓 grep `remote-debugging-port` 只在两处出现：`launcher.rs:2672`（**拼启动参数**用）与 `watcher.rs:776`（仅 macOS 存活判定用，不回流）。所以「Windows 上 Codex 自重启换了端口，Codex++ 仍只认启动时那个」在代码上进得去 —— 62801 正是 `find_available()` 在 9229 被占时另选的端口。
+全仓 grep `remote-debugging-port` 只在两处出现：`launcher.rs:2672`（**拼启动参数**用）与 `watcher.rs:776`（仅 macOS 存活判定用，不回流）。所以「Windows 上 Codex 自重启换了端口，Acron++ 仍只认启动时那个」在代码上进得去 —— 62801 正是 `find_available()` 在 9229 被占时另选的端口。
 
 **需要更正的一处**：issue 说「12 次重试全部 10061」。main 上是 `launcher.rs:278-294`：
 
@@ -159,11 +159,11 @@ if compare_semver(&manifest.min_client_version, "1.5.12").is_gt() {
 
 ### 2.3 `#2376` —— 每次安装/更新都无条件往桌面堆图标（P2，Feature）
 
-`scripts/installer/windows/CodexPlusPlus.nsi:82-83`：
+`scripts/installer/windows/AcronPlusPlus.nsi:82-83`：
 
 ```nsis
-CreateShortcut "$DESKTOP\Codex++.lnk" "$INSTDIR\codex-plus-plus.exe" "" "$INSTDIR\codex-plus-plus.exe"
-CreateShortcut "$DESKTOP\Codex++ 管理工具.lnk" "$INSTDIR\codex-plus-plus-manager.exe" "" "$INSTDIR\codex-plus-plus-manager.exe"
+CreateShortcut "$DESKTOP\Acron++.lnk" "$INSTDIR\acron-plus-plus.exe" "" "$INSTDIR\acron-plus-plus.exe"
+CreateShortcut "$DESKTOP\Acron++ 管理工具.lnk" "$INSTDIR\acron-plus-plus-manager.exe" "" "$INSTDIR\acron-plus-plus-manager.exe"
 ```
 
 同一条路径在 `crates/codex-plus-core/src/install/windows.rs:69-88` 也有一份（`install_shortcuts` → 两次 `create_entrypoint_shortcut`），**两边都是无条件创建**：没有开关，没有「桌面原本没有就不加」的检测。
@@ -203,7 +203,7 @@ CreateShortcut "$DESKTOP\Codex++ 管理工具.lnk" "$INSTDIR\codex-plus-plus-man
 | #2295 | COMPLETED | 官方 5 小时额度耗尽，发帖人自行确认并接受 | B | 非本仓缺陷 |
 | #2298 | COMPLETED | 发帖人自答「等待十几分钟后正常启动」后自关 | B | 「等十几分钟才起来」本身像冷启动缺陷（对照 #2244），但无代码证据 |
 | #2306 | COMPLETED | AUMID 硬编码失效，v1.4.0 双防线修复（`2b4d8d68` + `6c11bf7f`），已发布 | A | 维护者自查自关；留下一条**未验证的差异**（显式 `--app-path` 可启、Manager 不可启），已请用户复测未见回报 |
-| #2321 | COMPLETED | 用户指出「别用 codex++ 主题皮肤」，发帖人确认可用 | B | 皮肤/主题交互，有绕过办法 |
+| #2321 | COMPLETED | 用户指出「别用 acron++ 主题皮肤」，发帖人确认可用 | B | 皮肤/主题交互，有绕过办法 |
 | #2322 | COMPLETED | v1.4.0 仍卡，彻底卸载重装后正常，判为升级遗留状态 | **C** | **见 §4.2** |
 | #2323 | COMPLETED | 同 #2332 根因，`8baffa91`，已随 v1.5.0 发布 | A | 重复报告 |
 | #2324 | COMPLETED | 同上（英文版） | A | 重复报告 |
@@ -237,9 +237,9 @@ CreateShortcut "$DESKTOP\Codex++ 管理工具.lnk" "$INSTDIR\codex-plus-plus-man
 
 三条依据：
 
-1. **修复确实存在且根因分析扎实。** 提交 `8610d2f3`（2026-10-02 16:43:09 +0800），改 `scripts/installer/windows/CodexPlusPlus.nsi`，新增 `WaitForProcessExit` 宏：taskkill 后 500ms×20 轮轮询、过进程再补 500ms 锁释放缓冲，然后才 `File`/`Delete`；卸载段 `Delete` 静默失败改为弹窗提示。与上一轮报告 §4.4 的根因（`nsExec::ExecToLog 'taskkill /F'` 后零等待即覆盖写，镜像文件锁释放是异步的）完全吻合。
+1. **修复确实存在且根因分析扎实。** 提交 `8610d2f3`（2026-10-02 16:43:09 +0800），改 `scripts/installer/windows/AcronPlusPlus.nsi`，新增 `WaitForProcessExit` 宏：taskkill 后 500ms×20 轮轮询、过进程再补 500ms 锁释放缓冲，然后才 `File`/`Delete`；卸载段 `Delete` 静默失败改为弹窗提示。与上一轮报告 §4.4 的根因（`nsExec::ExecToLog 'taskkill /F'` 后零等待即覆盖写，镜像文件锁释放是异步的）完全吻合。
 
-2. **修复不在任何已发布的版本里。** `git merge-base --is-ancestor 8610d2f3 v1.5.0` → 否。v1.5.0 发布于 2026-10-01T15:00:58Z，早于该提交约 25 小时。**当前所有正式版（含最新的 v1.5.0）仍然带这个安装器竞态** —— 用户从任何已发布版本升级/重装 Windows 包，理论上仍会撞到同一个「无法写入 codex-plus-plus-manager.exe」。
+2. **修复不在任何已发布的版本里。** `git merge-base --is-ancestor 8610d2f3 v1.5.0` → 否。v1.5.0 发布于 2026-10-01T15:00:58Z，早于该提交约 25 小时。**当前所有正式版（含最新的 v1.5.0）仍然带这个安装器竞态** —— 用户从任何已发布版本升级/重装 Windows 包，理论上仍会撞到同一个「无法写入 acron-plus-plus-manager.exe」。
 
 3. **关单时 issue 上没有任何验证证据。** `#2362` 的 comments 数组长度为 0：没有维护者说明、没有请报障人复测。它是被 PR #2368 的合并消息自动关掉的（合并时刻 2026-10-02T08:43:10Z 与 `closedAt` 08:43:11Z 只差 1 秒）。报障人 `zwyk6` 从头到尾没有回过一句「好了」。
 
@@ -289,7 +289,7 @@ CreateShortcut "$DESKTOP\Codex++ 管理工具.lnk" "$INSTDIR\codex-plus-plus-man
 
 | issue | 要问什么 |
 |---|---|
-| **#2246** | `failed to launch Codex executable C:\Program Files\WindowsApps\OpenAI.Codex_26.915.4065.0_x64__...\app\Codex.exe`（Codex++ 1.2.12）。要 `codex-plus.log` 全文 + 当前 Codex++ 版本 —— 1.2.12 早于 AUMID 激活改造（`2a41afb` / `2b4d8d68`），**很可能只是版本太老**，先让用户升级到最新再复测，不必先动代码 |
+| **#2246** | `failed to launch Codex executable C:\Program Files\WindowsApps\OpenAI.Codex_26.915.4065.0_x64__...\app\Codex.exe`（Acron++ 1.2.12）。要 `codex-plus.log` 全文 + 当前 Acron++ 版本 —— 1.2.12 早于 AUMID 激活改造（`2a41afb` / `2b4d8d68`），**很可能只是版本太老**，先让用户升级到最新再复测，不必先动代码 |
 | **#2254** | 0x80270254，与 #2306 同根因（AUMID 硬编码失效），但用户是 1.3.0、且 `settings_path` 落在 `C:\Users\ASUS\.codex-session-delete\settings.json`（异常路径，疑似用旧版/绿色版）。要「显式 `--app-path` 能否启动」的对照结果（同 #2306 的未验证差异） |
 | **#2377** | 启动问题，正文 33KB 主要是 bridge 心跳日志（每 5 秒 `backend/status` + `settings/get`，全部 `resolve_ok`，**看不出异常**）。关键线索是用户自述「开了 VPN 时启动失败，关掉代理后成功」—— 需确认 `launcher.rs` 的 AUMID 激活或 `watcher` 探测是否在 `HTTPS_PROXY` 环境下走网络路径。**建议先要 `latest-status.json` 与图 2 的错误串**；另注意 `c509c06d`（#2313，2026-10-03 落 main）重写了启动/重启生命周期，很可能已覆盖，应先让用户升级复测 |
 | **#2253** | 见 §6.3 |
@@ -342,7 +342,7 @@ for (key, value) in user_override {
 
 **但圆圈是 Codex 客户端按它自己读到的窗口渲染的**，本仓只能通过 `config.toml` + `model_catalog_json` 间接影响。「显示不正确」的三个候选成因（按可复现性排序）：
 
-1. **命中外部 catalog 降级路径**：外部 `model_catalog_json` 指针存在且未被认作 Codex++ 托管时走 `apply_external_catalog_fallback`（`relay_config.rs:2339-2362`），退化成**全模型共用一个顶层 `model_context_window`** —— 这正是「圆圈显示不对」的稳定表现形态，也是三个候选里唯一能可靠复现的；
+1. **命中外部 catalog 降级路径**：外部 `model_catalog_json` 指针存在且未被认作 Acron++ 托管时走 `apply_external_catalog_fallback`（`relay_config.rs:2339-2362`），退化成**全模型共用一个顶层 `model_context_window`** —— 这正是「圆圈显示不对」的稳定表现形态，也是三个候选里唯一能可靠复现的；
 2. 该模型未进 `model_list`（只在窗口 map 里有 key）→ 不生成 catalog 条目；
 3. 圆圈口径含输出上限，与配置值不是同一量。
 

@@ -1762,7 +1762,7 @@ fn save_model(settings: &BackendSettings, path: &Path, input: &Value) -> anyhow:
         .is_some_and(|v| !v.is_null() && v != "")
     {
         return Err(error(
-            "请在 Codex++ 的供应商配置中保存密钥，此处只选择已有配置 ID",
+            "请在 Acron++ 的供应商配置中保存密钥，此处只选择已有配置 ID",
         ));
     }
     let model = input.get("model").unwrap_or(input);
@@ -1794,7 +1794,7 @@ fn save_model(settings: &BackendSettings, path: &Path, input: &Value) -> anyhow:
     }
     if provider != CODEX {
         let profile = profile_for(settings, &saved)
-            .ok_or_else(|| error("请选择已有 Codex++ 供应商配置 ID"))?;
+            .ok_or_else(|| error("请选择已有 Acron++ 供应商配置 ID"))?;
         saved["keyRef"] = json!(profile.id);
         // 仅保存动作可以批准模板的固定端点。当前供应商自动探测不会批准新域。
         let mut approved = Vec::new();
@@ -2217,7 +2217,7 @@ fn records(settings: &BackendSettings, path: &Path, history: &Value) -> anyhow::
     }
     let events=history["records"].as_array().cloned().unwrap_or_default().into_iter().map(|r|json!({"ts":r["updatedAt"],"day":r["date"],"model":r["model"],"cost":r["estimatedCost"]["amount"],"currency":r["estimatedCost"]["currency"],"tokens":r["usage"]["totalTokens"],"turn":r["turnId"]})).collect::<Vec<_>>();
     Ok(
-        json!({"ok":true,"version":"codex++","today":today_row,"days7":seven,"total7":totals.get(string(&today_row,"currency")),"total7Currency":today_row["currency"],"total7ByCurrency":totals,"all":{"days":all,"events":events},"settings":read_usage(path)?,"complete":history["complete"],"scan":history["scan"]}),
+        json!({"ok":true,"version":"acron++","today":today_row,"days7":seven,"total7":totals.get(string(&today_row,"currency")),"total7Currency":today_row["currency"],"total7ByCurrency":totals,"all":{"days":all,"events":events},"settings":read_usage(path)?,"complete":history["complete"],"scan":history["scan"]}),
     )
 }
 
@@ -2277,7 +2277,7 @@ async fn dispatch(
                     }
                     "set-key" | "delete-key" => {
                         return Err(error(
-                            "请在 Codex++ 的供应商配置中管理密钥，挂件只复用已有配置",
+                            "请在 Acron++ 的供应商配置中管理密钥，挂件只复用已有配置",
                         ));
                     }
                     "model-settings" => model_usage_patch(settings, path, body, history)?,

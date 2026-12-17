@@ -1238,7 +1238,7 @@ function RelayProfileEditor({
   const queryBuiltinCommand = async <T,>(command: string, args?: Record<string, unknown>): Promise<T | null> => {
     try { return await invoke<T>(command, args); } catch (error) {
       // 索引只影响行级标记与便利回填（失败是假阴性、不产错误数据），可诊断即可。
-      console.warn(`[Codex++] ${command} 查询失败`, error);
+      console.warn(`[Acron++] ${command} 查询失败`, error);
       return null;
     }
   };
@@ -2416,7 +2416,7 @@ function RelayProfileEditor({
                                   }
                                 }
                               }}
-                              placeholder={t("需要补充供应商模型信息时填写；不填则使用 Codex++ 默认配置（自动压缩 90%、图片原样发送）。从供应商的 models.json 或 model.json 复制，支持多个模型。")}
+                              placeholder={t("需要补充供应商模型信息时填写；不填则使用 Acron++ 默认配置（自动压缩 90%、图片原样发送）。从供应商的 models.json 或 model.json 复制，支持多个模型。")}
                               rows={7}
                             />
                             {metadataImportError ? <div className="relay-model-metadata-import-error" role="alert">{metadataImportError}</div> : null}
@@ -2427,7 +2427,7 @@ function RelayProfileEditor({
                             ) : null}
                             {metadataImportPreview?.ignoredFields.length ? (
                               <div className="relay-model-metadata-import-warning" role="status">
-                                {tf("以下字段由 Codex++ 计算或维护，导入不会覆盖：{0}", [metadataImportPreview.ignoredFields.join(", ")])}
+                                {tf("以下字段由 Acron++ 计算或维护，导入不会覆盖：{0}", [metadataImportPreview.ignoredFields.join(", ")])}
                               </div>
                             ) : null}
                             <div className="relay-model-metadata-import-actions">
@@ -2593,7 +2593,7 @@ function RelayProfileEditor({
                   </div>
                 ) : (
                   <p className="pf-hint">
-                    {t("仅在当前供应商启用时生效；精确匹配模型名并使用目标供应商的 URL 与 Key。目标必须是 Responses API，且需要从 Codex++ 启动。")}
+                    {t("仅在当前供应商启用时生效；精确匹配模型名并使用目标供应商的 URL 与 Key。目标必须是 Responses API，且需要从 Acron++ 启动。")}
                   </p>
                 )}
               </section>
@@ -2855,7 +2855,7 @@ function RelayProfileEditor({
                 {profile.relayMode === "pureApi" ? (
                   <label className="switch-row compact relay-switch-row relay-field-pure-api-image-generation">
                     <input type="checkbox" checked={profile.pureApiImageGeneration === true} onChange={(event) => updateDraft({ pureApiImageGeneration: event.currentTarget.checked })} />
-                    <span><strong>{t("纯 API 启用 Codex 原生生图（实验）")}</strong><small>{t("Codex 默认只在登录 ChatGPT 时注册 image_gen 工具。开启后 Codex++ 在 config.toml 里写入占位请求头让 Codex 注册该工具，生图请求经本地代理发给本供应商的 /images/generations、/images/edits，占位头不会发往上游。上游需支持 OpenAI 图片接口；依赖 Codex 内部判据，Codex 更新后可能失效。默认关闭。")}</small></span><ToggleVisual />
+                    <span><strong>{t("纯 API 启用 Codex 原生生图（实验）")}</strong><small>{t("Codex 默认只在登录 ChatGPT 时注册 image_gen 工具。开启后 Acron++ 在 config.toml 里写入占位请求头让 Codex 注册该工具，生图请求经本地代理发给本供应商的 /images/generations、/images/edits，占位头不会发往上游。上游需支持 OpenAI 图片接口；依赖 Codex 内部判据，Codex 更新后可能失效。默认关闭。")}</small></span><ToggleVisual />
                   </label>
                 ) : null}
               </div>
@@ -2863,10 +2863,10 @@ function RelayProfileEditor({
             {profile.protocol !== "responses" ? (
               <p className="pf-hint">
                 {profile.protocol === "anthropicMessages"
-                  ? t("此上游说 Anthropic Messages（/v1/messages）：本地 127.0.0.1:57321 会把请求转成 Anthropic 协议发出，再转回 Responses，需要从 Codex++ 启动 Codex。")
+                  ? t("此上游说 Anthropic Messages（/v1/messages）：本地 127.0.0.1:57321 会把请求转成 Anthropic 协议发出，再转回 Responses，需要从 Acron++ 启动 Codex。")
                   : profile.protocol === "gemini"
-                    ? t("此上游说 Google Gemini（/v1beta/models/...:streamGenerateContent）：本地 127.0.0.1:57321 会把请求转成 Gemini 原生协议发出，再转回 Responses，需要从 Codex++ 启动 Codex。")
-                    : t("此上游会通过本地 127.0.0.1:57321 转成 Responses API，需要从 Codex++ 启动 Codex。")}
+                    ? t("此上游说 Google Gemini（/v1beta/models/...:streamGenerateContent）：本地 127.0.0.1:57321 会把请求转成 Gemini 原生协议发出，再转回 Responses，需要从 Acron++ 启动 Codex。")
+                    : t("此上游会通过本地 127.0.0.1:57321 转成 Responses API，需要从 Acron++ 启动 Codex。")}
               </p>
             ) : null}
           </section>
@@ -3510,7 +3510,7 @@ function AggregateRelayProfileEditor({
                 </div>
               ) : null}
               <p className="field-hint">
-                {t("指定后，Codex++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。")}
+                {t("指定后，Acron++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。")}
               </p>
             </Field>
           </div>
@@ -4196,7 +4196,7 @@ export function DirectProxyField({ proxy }: { proxy: { value: string; error: str
       ) : null}
       <p className="pf-hint">
         {mode === "direct"
-          ? t("不走系统代理和代理环境变量，直接连这个供应商；请求经本地服务转发，需要从 Codex++ 启动 Codex。随「保存供应商」一起保存。")
+          ? t("不走系统代理和代理环境变量，直接连这个供应商；请求经本地服务转发，需要从 Acron++ 启动 Codex。随「保存供应商」一起保存。")
           : mode === "custom"
             ? t("只影响当前供应商的模型拉取、测试和请求；请求经本地服务转发。随「保存供应商」一起保存。")
             : t("跟随系统代理（以及代理环境变量）；没有设置系统代理时就是直连。")}

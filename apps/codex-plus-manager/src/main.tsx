@@ -60,7 +60,7 @@ class StartupErrorBoundary extends Component<{ children: ReactNode }, { error: E
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
-    console.error("[Codex++] 界面渲染失败", error, info.componentStack);
+    console.error("[Acron++] 界面渲染失败", error, info.componentStack);
   }
 
   render() {
@@ -106,7 +106,7 @@ class StartupErrorBoundary extends Component<{ children: ReactNode }, { error: E
             .startup-error-fallback button { border-color: #d4d4d8; background: #f4f4f5; color: #18181b; }
           }
         `}</style>
-        <h1>Codex++ 界面加载失败 / Codex++ failed to load</h1>
+        <h1>Acron++ 界面加载失败 / Acron++ failed to load</h1>
         <p>
           可以先重新加载；如果仍然失败，请将系统（如 macOS）更新到最新版本，并把下面的错误信息附到 GitHub issue 里。
           <br />

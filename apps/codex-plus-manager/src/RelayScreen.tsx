@@ -140,7 +140,7 @@ export function ProxySettingsScreen({
       <SettingsAutoSave dirty={dirty} form={form} actions={actions} />
       {takenOverByGateway ? (
         <CxRow
-          detail={t("Codex 正由 Codex++ 本地服务接管，旧版代理设置不起作用，已隐藏。断开并还原后恢复。")}
+          detail={t("Codex 正由 Acron++ 本地服务接管，旧版代理设置不起作用，已隐藏。断开并还原后恢复。")}
           muted
           title={t("目录外模型映射（旧版）")}
         />
@@ -271,7 +271,7 @@ function codexGatewayKeepsLogin(profile: RelayProfile | undefined): boolean {
 }
 
 /**
- * 「Codex 连接」页顶部的「连接方式」：Codex 要么经 Codex++ 本地服务（共享供应商），要么直连下面某个供应商，二选一。
+ * 「Codex 连接」页顶部的「连接方式」：Codex 要么经 Acron++ 本地服务（共享供应商），要么直连下面某个供应商，二选一。
  * - Codex 还指向托管供应商、网关里却没有它的接入记录（降级后又升级、gateway.json 换过或坏了）：
  *   给「切回直连」，否则页面一直显示「被网关接管」却断不开；
  * - Codex 正经网关接入：网关一行「使用中」，可去管理或断开并还原；
@@ -308,7 +308,7 @@ export function LegacyRelayGatewayHint({
   const status = orphan
     ? t("Codex 还指向本地服务托管的供应商")
     : viaGateway
-      ? t("Codex 当前经 Codex++ 本地服务")
+      ? t("Codex 当前经 Acron++ 本地服务")
       : managed
         ? t("Codex 已从本地服务切回直连")
         : t("可改用共享供应商");
@@ -322,7 +322,7 @@ export function LegacyRelayGatewayHint({
         disabled={connecting || viaGateway || !form.relayProfilesEnabled}
         onClick={connect}
         role="radio"
-        title={form.relayProfilesEnabled ? t("Codex 改走 Codex++ 本地服务，用共享供应商里的模型；新开的会话生效") : t("先在页面底部「更多设置」里打开供应商配置切换")}
+        title={form.relayProfilesEnabled ? t("Codex 改走 Acron++ 本地服务，用共享供应商里的模型；新开的会话生效") : t("先在页面底部「更多设置」里打开供应商配置切换")}
         type="button"
       >
         {connecting ? <Loader2 className="animate-spin" /> : <Waypoints />}
@@ -347,7 +347,7 @@ export function LegacyRelayGatewayHint({
   const title = orphan
     ? t("Codex 还指向本地服务托管的供应商")
     : viaGateway
-      ? t("经 Codex++ 本地服务")
+      ? t("经 Acron++ 本地服务")
       : direct
         ? tf("直连 · {0}", [direct.name || t("未命名供应商")])
         : t("直连");
@@ -503,7 +503,7 @@ export function RelayScreen({
   const [showOtherAgents, setShowOtherAgents] = useShowOtherAgents("codex");
   const [detailProfileId, setDetailProfileId] = useState<string | null>(null);
   const [newProfileDraft, setNewProfileDraft] = useState<RelayProfile | null>(null);
-  // 新版「添加供应商」目录与表单弹窗（和 Claude 页共用 ProviderAdder，支持订阅登录、预设与自定义）。
+  // 与 Claude 页共用自定义表单。
   const [poolAdding, setPoolAdding] = useState(false);
   useEffect(() => {
     if (!addDirectProviderRequested) return;
@@ -574,7 +574,7 @@ export function RelayScreen({
     setNewProfileDraft(draft);
     setNewAggregateMode(mode);
   };
-  // 直连模式的列表：全部直连供应商一份（不再分「无需转换 / 需协议转换 / 聚合」分页）；托管的「Codex++ 本地服务」条目不单列。
+  // 直连模式的列表：全部直连供应商一份（不再分「无需转换 / 需协议转换 / 聚合」分页）；托管的「Acron++ 本地服务」条目不单列。
   const visibleProfiles = normalized.relayProfiles.filter((profile) => profile.id !== CODEX_GATEWAY_RELAY_ID);
   // 卡片的删除、复制和排序必须基于完整配置，避免隐藏的托管条目被 syncLegacyRelayFields 当成不存在。
   const switchRelayProfileFromList = (profileId: string) => {
@@ -616,7 +616,43 @@ export function RelayScreen({
       void actions.refreshRelayFiles();
     }
   }, [detailProfileId, newProfileDraft, normalized.activeRelayId]);
-  const openCatalog = () => { setNewProfileDraft(null); setDetailProfileId(null); setPoolAdding(true); };
+  const openCustom = () => { setNewProfileDraft(null); setDetailProfileId(null); setPoolAdding(true); };
+  // Oak 绑定会在后端完成浏览器授权、Key 与模型读取，回到页面后直接创建直连配置。
+  const [oakBinding, setOakBinding] = useState(false);
+  const bindOak = async () => {
+    if (oakBinding) return;
+    setOakBinding(true);
+    try {
+      const oak = await invoke<{ name: string; baseUrl: string; apiKey: string; model: string; modelList: string; revokePending: boolean }>("oak_bind_codex");
+      if (oak.revokePending) await actions.showMessage(t("Oak 绑定"), t("未确认临时授权已撤销，请在 Oak 网站撤销本次 Acron++ 桌面授权。"), "warning");
+      const latest = await actions.refreshSettings(true);
+      if (!latest) throw new Error(t("无法读取最新设置"));
+      const existing = latest.relayProfiles.find((p) => p.relayMode === "pureApi" && p.baseUrl === oak.baseUrl && p.apiKey === oak.apiKey);
+      const profile = applyRelayProfilePatchToFiles(existing ?? createRelayProfile(latest), {
+        name: existing?.name || oak.name,
+        baseUrl: oak.baseUrl,
+        apiKey: oak.apiKey,
+        protocol: "responses",
+        relayMode: "pureApi",
+        model: existing?.model && oak.modelList.split("\n").includes(existing.model) ? existing.model : oak.model,
+        modelList: oak.modelList,
+      }, { allowGenerateFiles: true });
+      const relayProfiles = existing
+        ? latest.relayProfiles.map((p) => p.id === existing.id ? profile : p)
+        : [...latest.relayProfiles, profile];
+      const saved = await saveRelaySettings(syncLegacyRelayFields({ ...latest, relayProfiles }));
+      if (!saved) return;
+      void refreshGateway().catch(() => undefined);
+      if (viewMode === "direct" && saved.relayProfilesEnabled && saved.activeRelayId !== CODEX_GATEWAY_RELAY_ID) {
+        const switched = await actions.switchRelayProfile(syncLegacyRelayFields({ ...saved, activeRelayId: profile.id }), saved.activeRelayId);
+        if (!switched) return;
+      }
+      setDetailProfileId(null);
+      actions.showMessage(t("Oak 绑定"), t("已从 Oak 获取令牌并绑定供应商。"), "ok");
+    } catch (error) {
+      actions.showMessage(t("Oak 绑定"), String(error), "failed");
+    } finally { setOakBinding(false); }
+  };
   const mode: CodexConnectionMode = viewMode;
   /** Codex 原生支持的协议（Responses / Chat）在直连模式下写进直连列表（后端会以引用同步给聚合模式，直连和聚合两边都立即可用）；
    *  聚合模式下则回退到共享池创建（#3409）：落点由当前「聚合 / 直连」模式决定，聚合模式里添加不再悄悄变成直连供应商。
@@ -711,10 +747,14 @@ export function RelayScreen({
               <Download />
               {t("从第三方导入")}
             </button>
-              <button className="cx-primary" onClick={openCatalog} type="button">
-                <Plus />
-                {t("添加供应商")}
-              </button>
+            <button className="cx-secondary" disabled={oakBinding} onClick={() => void bindOak()} type="button">
+              <KeyRound />
+              {oakBinding ? t("等待 Oak 授权…") : t("从 Oak 绑定")}
+            </button>
+            <button className="cx-primary" onClick={openCustom} type="button">
+              <Plus />
+              {t("自定义配置")}
+            </button>
           </>
         )}
       />
@@ -758,7 +798,7 @@ export function RelayScreen({
             payload={gatewayPayload}
             run={runGateway}
             scope="codex"
-            startWith="catalog"
+            startWith="custom"
           />
         </Suspense>
       ) : null}
@@ -768,8 +808,8 @@ export function RelayScreen({
       {!normalized.relayProfilesEnabled ? (
         <CxBanner
           detail={takenOverByGateway
-            ? t("Codex++ 无法重新接入 Codex。重新开启只恢复配置写入能力，不会切换直连供应商或断开当前本地服务。")
-            : t("Codex++ 不会写入 Codex 的 config.toml / auth.json，直连供应商列表已隐藏。")}
+            ? t("Acron++ 无法重新接入 Codex。重新开启只恢复配置写入能力，不会切换直连供应商或断开当前本地服务。")
+            : t("Acron++ 不会写入 Codex 的 config.toml / auth.json，直连供应商列表已隐藏。")}
           icon={<PowerOff />}
           title={t("供应商配置切换已关闭")}
           tone="warn"
@@ -839,7 +879,7 @@ export function RelayScreen({
             form={normalized}
             mode={mode}
             notify={actions.showMessage}
-            onAdd={openCatalog}
+            onAdd={openCustom}
             onEditLinked={editLinkedProfile}
             onFormChange={saveRelaySettings}
             onShowOtherAgents={() => setShowOtherAgents(true)}
@@ -889,7 +929,7 @@ export function RelayScreen({
                 className="cx-preserve-row"
                 detail={t("切换供应商或重启 Codex 时，保留你在 config.toml 里改过的 MCP、项目信任和通知设置。")}
                 // 完整规则放悬停：哪些按实时文件保留、哪些始终按目标重写。
-                tooltip={`${t("打开后，切换供应商、接入或重写本地服务、重启 Codex 时：实时 config.toml 里改过的 MCP 服务器（命令、参数、env、超时）以实时文件为准，缺失的项目信任设置和通知命令从实时文件补回。直连和本地服务都适用。")}\n\n${t("始终按目标重写的供应商设置：model_provider、model、供应商地址与凭据、模型目录。不论开关都保留：Codex++ 没有托管的 MCP / 插件条目、[[skills.config]] 技能启停；用共享供应商时 developer_instructions 等根级个人设置也会跟着走。")}`}
+                tooltip={`${t("打开后，切换供应商、接入或重写本地服务、重启 Codex 时：实时 config.toml 里改过的 MCP 服务器（命令、参数、env、超时）以实时文件为准，缺失的项目信任设置和通知命令从实时文件补回。直连和本地服务都适用。")}\n\n${t("始终按目标重写的供应商设置：model_provider、model、供应商地址与凭据、模型目录。不论开关都保留：Acron++ 没有托管的 MCP / 插件条目、[[skills.config]] 技能启停；用共享供应商时 developer_instructions 等根级个人设置也会跟着走。")}`}
                 title={t("切换时保留实时配置里的改动")}
               >
                 <Switch
@@ -905,9 +945,9 @@ export function RelayScreen({
             {takenOverByGateway && normalized.relayProfilesEnabled ? null : (
               <>
                 <CxRow
-                  detail={t("关闭后 Codex++ 不再写入 Codex 的 config.toml / auth.json；启动 Codex 时始终不会自动改这些文件。")}
+                  detail={t("关闭后 Acron++ 不再写入 Codex 的 config.toml / auth.json；启动 Codex 时始终不会自动改这些文件。")}
                   title={t("供应商配置切换")}
-                  tooltip={takenOverByGateway ? t("重新开启配置切换只恢复 Codex++ 写入 Codex 配置的能力，不会切换直连供应商或断开当前本地服务。") : undefined}
+                  tooltip={takenOverByGateway ? t("重新开启配置切换只恢复 Acron++ 写入 Codex 配置的能力，不会切换直连供应商或断开当前本地服务。") : undefined}
                 >
                   <Switch
                     label={t("启用供应商配置切换")}
@@ -973,7 +1013,7 @@ function EnvConflictNotice({
 
 const SSH_REMOTE_LOOPBACK_DISMISS_KEY = "codex-plus-ssh-remote-loopback-dismissed";
 
-// Codex++ 不往 SSH 远端写配置；远端 Codex 若沿用本机 127.0.0.1 中转地址会连到服务器自己（issue #1195）。
+// Acron++ 不往 SSH 远端写配置；远端 Codex 若沿用本机 127.0.0.1 中转地址会连到服务器自己（issue #1195）。
 // 这里只提示 ssh -R 反向转发的做法。「知道了」按端口 + 远端记住，组合变了再提示。
 function SshRemoteLoopbackNotice({ notice }: { notice: SshRemoteLoopbackNoticeData | null }) {
   const signature = notice
@@ -994,7 +1034,7 @@ function SshRemoteLoopbackNotice({ notice }: { notice: SshRemoteLoopbackNoticeDa
       </div>
       <div className="env-conflict-body">
         <strong>{t("SSH 远端连不上本机中转地址")}</strong>
-        <p>{t("当前中转地址是本机回环地址，在 SSH 服务器上它指向服务器自己。Codex++ 不会往远端写配置；如果远端 Codex 用的也是这个地址，连接时需要把端口反向转发回本机（本机 Codex++ 要保持运行），或在远端单独配置可访问的上游地址。")}</p>
+        <p>{t("当前中转地址是本机回环地址，在 SSH 服务器上它指向服务器自己。Acron++ 不会往远端写配置；如果远端 Codex 用的也是这个地址，连接时需要把端口反向转发回本机（本机 Acron++ 要保持运行），或在远端单独配置可访问的上游地址。")}</p>
         <div className="env-conflict-tags">
           {notice.loopbackEndpoints.map((endpoint) => (
             <span key={endpoint.key}>
@@ -1172,9 +1212,9 @@ function SortableRelayProfileCard({
             {!gatewayManaged && !isAggregateRelayProfile(profile) && profile.protocol !== "responses" ? (
               <CxBadge>{relayProtocolShortLabel(profile.protocol)}</CxBadge>
             ) : null}
-            {/* 直连时只有「无需转换」的能脱离 Codex++：协议转换、模型路由、直连聚合都靠 Codex++ 的本地代理。 */}
+            {/* 直连时只有「无需转换」的能脱离 Acron++：协议转换、模型路由、直连聚合都靠 Acron++ 的本地代理。 */}
             {!gatewayManaged && relayProviderView(profile) !== "direct" ? (
-              <CxBadge title={t("这家要经 Codex++ 的本地代理（协议转换、模型路由或聚合），关掉 Codex++ 就连不上")}>{t("需 Codex++")}</CxBadge>
+              <CxBadge title={t("这家要经 Acron++ 的本地代理（协议转换、模型路由或聚合），关掉 Acron++ 就连不上")}>{t("需 Acron++")}</CxBadge>
             ) : null}
             {!billing.probe && billing.settled ? (
               <RelayBillingRetry failure={billing.failure} loading={billing.loading} onRefresh={billing.refresh} />
@@ -1183,8 +1223,8 @@ function SortableRelayProfileCard({
           <span className="cx-row-detail">
             {gatewayManaged
               ? codexGatewayModelCount(profile)
-                ? tf("经 Codex++ 本地服务，用共享供应商里的 {0} 个模型；在「Agent 接入」里管理", [codexGatewayModelCount(profile)])
-                : t("经 Codex++ 本地服务，用共享供应商里的模型；在「Agent 接入」里管理")
+                ? tf("经 Acron++ 本地服务，用共享供应商里的 {0} 个模型；在「Agent 接入」里管理", [codexGatewayModelCount(profile)])
+                : t("经 Acron++ 本地服务，用共享供应商里的模型；在「Agent 接入」里管理")
               : profile.relayMode === "official"
               ? profile.officialMixApiKey
                 ? profile.baseUrl || t("未填写 URL")
@@ -1215,7 +1255,7 @@ function SortableRelayProfileCard({
                 : !form.relayProfilesEnabled
                   ? t("供应商配置总开关已关闭，点击后按提示开启")
                   : gatewayManaged
-                    ? t("重新接入 Codex++ 本地服务")
+                    ? t("重新接入 Acron++ 本地服务")
                     : t("设为当前")
             }
             type="button"

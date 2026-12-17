@@ -210,7 +210,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist/windows/app | Out-Null
-          Copy-Item target/release/codex-plus-plus.exe dist/windows/app/
+          Copy-Item target/release/acron-plus-plus.exe dist/windows/app/
           if ((Get-ChildItem dist/windows/app -Filter *.exe).Count -ne 1) { throw "Windows 安装包必须只有一个应用程序。" }
 
       - name: Build Windows installer
@@ -239,7 +239,7 @@ jobs:
           try {
             # 版本资源只收 X.X.X.X：去掉预发布后缀；手动在分支上跑（版本是分支名）时用 0.0.0.0。
             $viVersion = if ($version -match '^(\d+)\.(\d+)\.(\d+)') { "$($Matches[1]).$($Matches[2]).$($Matches[3]).0" } else { "0.0.0.0" }
-            & $makensis "/INPUTCHARSET" "UTF8" "/DVERSION=$version" "/DVI_VERSION=$viVersion" "/DARCH=${{ matrix.windows_arch }}" CodexPlusPlus.nsi
+            & $makensis "/INPUTCHARSET" "UTF8" "/DVERSION=$version" "/DVI_VERSION=$viVersion" "/DARCH=${{ matrix.windows_arch }}" AcronPlusPlus.nsi
             if ($LASTEXITCODE -ne 0) { throw "NSIS 打包失败，退出码 $LASTEXITCODE" }
           } finally {
             Pop-Location
@@ -249,7 +249,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: codex-plus-plus-windows-binaries${{ matrix.artifact_suffix }}
+          name: acron-plus-plus-windows-binaries${{ matrix.artifact_suffix }}
           path: dist/windows/app/*
           if-no-files-found: error
 
@@ -257,7 +257,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: codex-plus-plus-windows-installer${{ matrix.artifact_suffix }}
+          name: acron-plus-plus-windows-installer${{ matrix.artifact_suffix }}
           path: dist/windows/*.exe
           if-no-files-found: error
 
@@ -349,17 +349,17 @@ jobs:
           apps=(dist/macos/stage/*.app)
           test "${#apps[@]}" = "2"
           test -f "dist/macos/stage/.hidden"
-          grep -qx "Codex++ 管理工具.app" "dist/macos/stage/.hidden"
-          for app in "dist/macos/stage/Codex++.app" "dist/macos/stage/Codex++ 管理工具.app"; do
+          grep -qx "Acron++ 管理工具.app" "dist/macos/stage/.hidden"
+          for app in "dist/macos/stage/Acron++.app" "dist/macos/stage/Acron++ 管理工具.app"; do
             test -f "$app/Contents/Info.plist"
             test -f "$app/Contents/PkgInfo"
             test -x "$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
             if [[ "$app" == *"管理工具.app" ]]; then
-              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "com.bigpizzav3.codexplusplus.manager"
-              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")" = "CodexPlusPlusManager"
+              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "com.shimakaze20km.acronplusplus.manager"
+              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")" = "AcronPlusPlusManager"
             else
-              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "com.bigpizzav3.codexplusplus"
-              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")" = "CodexPlusPlus"
+              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "com.shimakaze20km.acronplusplus"
+              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")" = "AcronPlusPlus"
             fi
             test "$(/usr/libexec/PlistBuddy -c 'Print :CodexPlusUnifiedApp' "$app/Contents/Info.plist")" = "true"
             plutil -lint "$app/Contents/Info.plist" >/dev/null
@@ -371,7 +371,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: codex-plus-plus-macos-universal-dmg
+          name: acron-plus-plus-macos-universal-dmg
           path: dist/macos/*.dmg
           if-no-files-found: error
 
@@ -498,20 +498,20 @@ jobs:
           set -euo pipefail
           deb_file="$(find dist/linux -maxdepth 1 -name "*.deb" -print -quit)"
           test -n "$deb_file"
-          test "$(dpkg-deb -f "$deb_file" Package)" = "codex-plus-plus"
+          test "$(dpkg-deb -f "$deb_file" Package)" = "acron-plus-plus"
           test "$(dpkg-deb -f "$deb_file" Version)" = "$(node -p 'require("./apps/codex-plus-manager/package.json").version')"
-          dpkg-deb -c "$deb_file" | grep -F "./usr/bin/codex-plus-plus"
-          if dpkg-deb -c "$deb_file" | grep -Fq "./usr/bin/codex-plus-plus-manager"; then exit 1; fi
+          dpkg-deb -c "$deb_file" | grep -F "./usr/bin/acron-plus-plus"
+          if dpkg-deb -c "$deb_file" | grep -Fq "./usr/bin/acron-plus-plus-manager"; then exit 1; fi
           sudo apt-get install -y "./$deb_file"
-          test -x /usr/bin/codex-plus-plus
-          dpkg -V codex-plus-plus
-          ldd /usr/bin/codex-plus-plus | tee /tmp/codex-plus-plus-ldd.log
-          ! grep -q "not found" /tmp/codex-plus-plus-ldd.log
+          test -x /usr/bin/acron-plus-plus
+          dpkg -V acron-plus-plus
+          ldd /usr/bin/acron-plus-plus | tee /tmp/acron-plus-plus-ldd.log
+          ! grep -q "not found" /tmp/acron-plus-plus-ldd.log
       - name: Upload DEB
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: codex-plus-plus-linux-amd64-deb
+          name: acron-plus-plus-linux-amd64-deb
           path: dist/linux/*.deb
           if-no-files-found: error
 
@@ -564,22 +564,22 @@ jobs:
           pkg_file="$(find dist/linux -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$pkg_file"
           pacman -Qip "$pkg_file"
-          test "$(pacman -Qip "$pkg_file" | awk -F': ' '/^Name/ {print $2}')" = "codex-plus-plus"
+          test "$(pacman -Qip "$pkg_file" | awk -F': ' '/^Name/ {print $2}')" = "acron-plus-plus"
           test "$(pacman -Qip "$pkg_file" | awk -F': ' '/^Architecture/ {print $2}')" = "x86_64"
           # 真装一次：依赖名写错（例如 Arch 仓库里没有某个包）会在这里直接失败。
           pacman -U --noconfirm "$pkg_file"
-          test -x /usr/bin/codex-plus-plus
-          ldd /usr/bin/codex-plus-plus | tee /tmp/codex-plus-plus-ldd.log
-          ! grep -q "not found" /tmp/codex-plus-plus-ldd.log
+          test -x /usr/bin/acron-plus-plus
+          ldd /usr/bin/acron-plus-plus | tee /tmp/acron-plus-plus-ldd.log
+          ! grep -q "not found" /tmp/acron-plus-plus-ldd.log
           # epoch=1 时 makepkg 产物文件名含冒号（1:x.y.z-1），upload-artifact@v4 禁止路径中出现 ':'；
           # 与 release-assets.yml 保持一致，复制到不含冒号的统一文件名后再上传。
           version="$(node -p 'require("./apps/codex-plus-manager/package.json").version')"
           mkdir -p dist/release
-          cp "$pkg_file" "dist/release/CodexPlusPlus-${version}-linux-x86_64.pkg.tar.zst"
+          cp "$pkg_file" "dist/release/AcronPlusPlus-${version}-linux-x86_64.pkg.tar.zst"
 
       - name: Upload pacman package
         uses: actions/upload-artifact@v4
         with:
-          name: codex-plus-plus-linux-x86_64-pacman
+          name: acron-plus-plus-linux-x86_64-pacman
           path: dist/release/*.pkg.tar.zst
           if-no-files-found: error

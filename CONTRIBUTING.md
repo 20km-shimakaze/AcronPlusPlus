@@ -1,13 +1,13 @@
-# Contributing to CodexPlusPlus
+# Contributing to AcronPlusPlus
 
-Thank you for your interest in contributing to CodexPlusPlus!
+Thank you for your interest in contributing to AcronPlusPlus!
 
 ## Development Setup
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/BigPizzaV3/CodexPlusPlus.git
-   cd CodexPlusPlus
+   git clone https://github.com/20km-shimakaze/AcronPlusPlus.git
+   cd AcronPlusPlus
    ```
 
 2. **Install Rust toolchain**
@@ -33,13 +33,13 @@ Thank you for your interest in contributing to CodexPlusPlus!
 ## Project Structure
 
 ```
-CodexPlusPlus/
+AcronPlusPlus/
 ├── apps/
 │   ├── codex-plus-launcher/  # Silent launcher
 │   └── codex-plus-manager/   # Tauri manager
 ├── crates/
 │   ├── codex-plus-data/    # Data handling and provider sync
-│   └── codex-plus-core/    # Core Codex++ logic
+│   └── codex-plus-core/    # Core Acron++ logic
 └── README.md               # Project documentation
 ```
 
@@ -75,7 +75,7 @@ CodexPlusPlus/
 
 ## UI Injected into Codex
 
-UI that Codex++ injects into the Codex app (the `assets/inject/renderer-inject/` fragments: extensions page,
+UI that Acron++ injects into the Codex app (the `assets/inject/renderer-inject/` fragments: extensions page,
 providers page, task board, …) should look and behave like Codex's own components, so it doesn't feel bolted on.
 
 - **Measure the native component first.** Start an isolated Codex instance (separate `--user-data-dir` plus a

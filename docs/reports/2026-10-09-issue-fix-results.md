@@ -26,17 +26,17 @@ renderer 公开类名/constants 与拓展路由白名单保持兼容，新增节
 
 | Issue | 当前处置 | 本轮回复 |
 | --- | --- | --- |
-| #2422 | CLOSED / completed，按作者已确认的配置方案 | [说明](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2422#issuecomment-6065389994) |
-| #2421 | OPEN，询问上游协议、失败事件、新旧会话与直连对照 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2421#issuecomment-6065534048) |
-| #2424 | OPEN，询问真实 agent 请求结构/构造代码；说明 PR #2425 尚缺协议依据 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2424#issuecomment-6065534655) |
-| #2423 | OPEN，请完整重装正式 v1.7.0 后核对版本、签名与启动结果 | [复测](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2423#issuecomment-6065535196) |
-| #2429 | OPEN，询问主题/官方版本/遮挡节点及覆盖层开关矩阵 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2429#issuecomment-6065535657) |
-| #2417 | OPEN，询问最后启动阶段与耗时，区分扫描和 ready 后退出 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2417#issuecomment-6065536214) |
-| #2420 | OPEN，询问当前版本复现、实际 model ID、供应商模式与权限 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2420#issuecomment-6065536710) |
-| #2427 | OPEN，独立原生热键功能，询问平台与按住/切换交互要求 | [需求确认](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2427#issuecomment-6065537145) |
+| #2422 | CLOSED / completed，按作者已确认的配置方案 | [说明](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2422#issuecomment-6065389994) |
+| #2421 | OPEN，询问上游协议、失败事件、新旧会话与直连对照 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2421#issuecomment-6065534048) |
+| #2424 | OPEN，询问真实 agent 请求结构/构造代码；说明 PR #2425 尚缺协议依据 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2424#issuecomment-6065534655) |
+| #2423 | OPEN，请完整重装正式 v1.7.0 后核对版本、签名与启动结果 | [复测](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2423#issuecomment-6065535196) |
+| #2429 | OPEN，询问主题/官方版本/遮挡节点及覆盖层开关矩阵 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2429#issuecomment-6065535657) |
+| #2417 | OPEN，询问最后启动阶段与耗时，区分扫描和 ready 后退出 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2417#issuecomment-6065536214) |
+| #2420 | OPEN，询问当前版本复现、实际 model ID、供应商模式与权限 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2420#issuecomment-6065536710) |
+| #2427 | OPEN，独立原生热键功能，询问平台与按住/切换交互要求 | [需求确认](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2427#issuecomment-6065537145) |
 | #2412 / #2413 | OPEN，上次针对性的取证问题仍未补齐 | 沿用已有跟踪，避免重复索要相同材料 |
-| #2433 | OPEN，说明捕获版本差异，询问单项开关与暂停日志对照 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2433#issuecomment-6074006374) |
-| #2432 | OPEN，分别说明 host 守卫、页面 reload 和重复入口，询问官方版本与会话类型 | [取证](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2432#issuecomment-6074006617) |
+| #2433 | OPEN，说明捕获版本差异，询问单项开关与暂停日志对照 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2433#issuecomment-6074006374) |
+| #2432 | OPEN，分别说明 host 守卫、页面 reload 和重复入口，询问官方版本与会话类型 | [取证](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2432#issuecomment-6074006617) |
 
 ## 验证与隔离
 

@@ -7,7 +7,7 @@ export type ProviderPage = "codex" | "claude";
 
 /** 每页一个记忆键：Codex 页和 Claude 页各记各的。 */
 export function showOtherAgentsKey(page: ProviderPage): string {
-  return `codex-plus-plus.show-other-agent-providers.${page}`;
+  return `acron-plus-plus.show-other-agent-providers.${page}`;
 }
 
 /** 读记下的选择：没记过（或存不了）时是勾上。 */

@@ -854,7 +854,7 @@ args = ["--config", "/opt/tools/old/config.json"]
     );
 }
 
-/// #3016 例外：Codex++ 自己生成并按实例补全的 MCP 条目仍以目标（模板）为准，
+/// #3016 例外：Acron++ 自己生成并按实例补全的 MCP 条目仍以目标（模板）为准，
 /// 不能被 live 里的旧端口 / 旧路径盖回。
 #[test]
 fn preserved_apply_keeps_snapshot_for_owned_mcp_entries() {
@@ -1233,7 +1233,7 @@ fn pure_api_provider_name_falls_back_when_display_name_is_empty_or_openai() {
     }
 }
 
-/// 回填 live config 不能把 Codex++ 写进去的显示名固化进快照，否则改名后不再同步（issue #192）。
+/// 回填 live config 不能把 Acron++ 写进去的显示名固化进快照，否则改名后不再同步（issue #192）。
 #[test]
 fn backfill_does_not_freeze_synced_display_name_so_rename_still_syncs() {
     let temp = tempfile::tempdir().unwrap();
@@ -3750,7 +3750,7 @@ fn apply_relay_config_file_switches_config_without_touching_auth_json() {
     let home = temp.path();
     std::fs::write(
         home.join("config.toml"),
-        "model_provider = \"CodexPlusPlus\"\nbase_url = \"old\"\n",
+        "model_provider = \"AcronPlusPlus\"\nbase_url = \"old\"\n",
     )
     .unwrap();
     std::fs::write(home.join("auth.json"), "{\"auth_mode\":\"chatgpt\"}\n").unwrap();
@@ -5025,7 +5025,7 @@ disable_response_storage = true
 
 [model_providers.max_ai]
 name = "max_ai"
-base_url = "https://max2.jojocode.com/v1"
+base_url = "https://max2.relay.example.test/v1"
 wire_api = "responses"
 requires_openai_auth = true
 "#
@@ -5042,7 +5042,7 @@ requires_openai_auth = true
     assert!(config.contains(r#"model_provider = "max_ai""#));
     assert!(config.contains("[model_providers.max_ai]"));
     assert!(config.contains(r#"name = "默认中转""#));
-    assert!(config.contains(r#"base_url = "https://max2.jojocode.com/v1""#));
+    assert!(config.contains(r#"base_url = "https://max2.relay.example.test/v1""#));
     assert!(config.contains("requires_openai_auth = true"));
     assert!(config.contains(r#"experimental_bearer_token = "sk-new""#));
     assert!(!config.contains("[model_providers.custom]"));
@@ -5811,7 +5811,7 @@ experimental_bearer_token = "sk-old"
     let mut relay = RelayProfile {
         id: "relay-a".to_string(),
         model: "gpt-5.4".to_string(),
-        base_url: "https://max2.jojocode.com/v1".to_string(),
+        base_url: "https://max2.relay.example.test/v1".to_string(),
         api_key: "sk-new".to_string(),
         relay_mode: RelayMode::PureApi,
         config_contents: r#"[model_providers.custom]
@@ -5829,7 +5829,7 @@ experimental_bearer_token = "sk-new"
     assert!(config.contains(r#"model_provider = "custom""#));
     assert!(config.contains("[model_providers.custom]"));
     assert!(config.contains(r#"name = "默认中转""#));
-    assert!(config.contains(r#"base_url = "https://max2.jojocode.com/v1""#));
+    assert!(config.contains(r#"base_url = "https://max2.relay.example.test/v1""#));
     assert!(config.contains(r#"wire_api = "responses""#));
     assert!(!config.contains("requires_openai_auth"));
     assert!(config.contains(r#"experimental_bearer_token = "sk-new""#));
@@ -6323,7 +6323,7 @@ base_url = "https://relay.example/v1"
 #[test]
 fn provider_multi_agent_v1_gates_external_catalog_pointer() {
     let temp = tempfile::tempdir().unwrap();
-    // 外部目录必须放在 model-catalogs/ 之外：该目录下的指针一律视为 Codex++
+    // 外部目录必须放在 model-catalogs/ 之外：该目录下的指针一律视为 Acron++
     // 托管并接管，走不到「外部指针原样保留」分支。
     std::fs::write(
         temp.path().join("vendor-external.json"),
@@ -8418,7 +8418,7 @@ base_url = "https://responses.example.test/v1"
 
 #[test]
 fn official_mix_profile_keeps_user_feature_flags_in_live_config() {
-    // #1010：混入模式下 Codex 直连中转 base_url，Codex++ 不经手请求、剥不掉生图工具
+    // #1010：混入模式下 Codex 直连中转 base_url，Acron++ 不经手请求、剥不掉生图工具
     // （#228 起可打开「移除托管生图工具」改走本地代理）；用户在供应商配置里写的
     // `[features] image_generation = false` 切换供应商时仍必须原样落到 live config.toml。
     let temp = tempfile::tempdir().unwrap();

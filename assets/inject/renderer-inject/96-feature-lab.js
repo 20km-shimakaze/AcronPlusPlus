@@ -1047,13 +1047,13 @@
     });
   }
 
-  // 配色、圆角、开关全部复用 Codex++ 设置页（10-style.js :root）的变量，
+  // 配色、圆角、开关全部复用 Acron++ 设置页（10-style.js :root）的变量，
   // 而它们又落到 Codex 原生 token 上——这样分区和左栏其它分组看起来是同一套。
   function codexPlusFeatureLabStyles() {
     return `
       .codex-plus-feature-lab {
         display: flex; flex-direction: column; gap: 12px;
-        /* 标题与外边距由 Codex++ 设置页的分组外壳给（registerSettingsSection）。 */
+        /* 标题与外边距由 Acron++ 设置页的分组外壳给（registerSettingsSection）。 */
         box-sizing: border-box; width: 100%;
         padding: 0;
         color: var(--codex-plus-text);
@@ -1205,7 +1205,7 @@
       </div>
       <div class="cpl-status" role="status"></div>
       <div class="cpl-list"></div>
-      <div class="cpl-note">开发中 / 已弃用的 feature 可能让会话异常或丢失数据；已移除的写入后不一定生效，面板会回读并如实提示。中文说明由 Codex++ 补充，服务端带了说明时以服务端为准。服务端校验的能力（云端任务、真实配额）不受这里影响。</div>
+      <div class="cpl-note">开发中 / 已弃用的 feature 可能让会话异常或丢失数据；已移除的写入后不一定生效，面板会回读并如实提示。中文说明由 Acron++ 补充，服务端带了说明时以服务端为准。服务端校验的能力（云端任务、真实配额）不受这里影响。</div>
     `;
     container.replaceChildren(root);
 
@@ -1456,7 +1456,7 @@
   }
 
   async function codexPlusStatsigLabSave(key, value) {
-    if (typeof setBackendSetting !== "function") throw new Error("Codex++ 设置还没就绪");
+    if (typeof setBackendSetting !== "function") throw new Error("Acron++ 设置还没就绪");
     await setBackendSetting(key, value);
   }
 
@@ -1467,7 +1467,7 @@
     root.className = "cpl-panel";
     root.setAttribute("data-codex-plus-ext", "feature-lab");
     root.innerHTML = `
-      <p class="cpl-sub">Codex 界面与内置插件的可用性大多由 Statsig 远程开关决定。这里可逐项覆盖，只改本机界面与本地插件能力，服务端能力（云端任务、真实配额）不变。选择保存在 Codex++ 设置里，<b>重新加载 Codex 页面后生效</b>。</p>
+      <p class="cpl-sub">Codex 界面与内置插件的可用性大多由 Statsig 远程开关决定。这里可逐项覆盖，只改本机界面与本地插件能力，服务端能力（云端任务、真实配额）不变。选择保存在 Acron++ 设置里，<b>重新加载 Codex 页面后生效</b>。</p>
       <div class="cpl-row cpl-master">
         <div class="cpl-main">
           <div class="cpl-title"><span>总开关：Statsig 界面增强</span></div>
@@ -1615,7 +1615,7 @@
       const entries = codexPlusStatsigLabFilterCatalog(allEntries, filterState.query, filterState.risk);
       knownCount.textContent = allEntries.length ? `${entries.length} / ${allEntries.length} 项` : "";
       if (!allEntries.length) {
-        knownList.innerHTML = '<div class="cpl-empty">没有拿到开关清单（Codex++ 注入配置缺失）。</div>';
+        knownList.innerHTML = '<div class="cpl-empty">没有拿到开关清单（Acron++ 注入配置缺失）。</div>';
         return;
       }
       if (!entries.length) {

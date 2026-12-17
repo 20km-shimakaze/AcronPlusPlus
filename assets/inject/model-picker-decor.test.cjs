@@ -94,7 +94,7 @@ test("厂商图标：已知家族给彩色字形，认不出的回退字母", ()
   assert.ok(glyph({ name: "deepseek-v4" }).svg, "deepseek → svg");
   assert.ok(glyph({ name: "qwen3-max" }).svg, "qwen → svg");
   assert.ok(glyph({ name: "Grok 4.7" }).svg, "grok → svg");
-  assert.equal(ctx.codexPlusModelPickerProviderGlyph({ name: "jojocodemax" }), null, "中转账号不认品牌");
+  assert.equal(ctx.codexPlusModelPickerProviderGlyph({ name: "relaydemo" }), null, "中转账号不认品牌");
   assert.equal(ctx.codexPlusModelPickerProviderGlyph({ name: "a 哥" }), null);
   assert.ok(ctx.codexPlusModelPickerProviderGlyph({ name: "ChatGPT Pro · 26****" }), "ChatGPT Pro → OpenAI");
   const unknown = glyph({ name: "mystery-1", provider: "自家中转", groupId: "self" });

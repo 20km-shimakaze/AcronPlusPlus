@@ -591,14 +591,14 @@ fn standalone_cli_in_dir(dir: &Path) -> Option<PathBuf> {
 /// `normalize_codex_app_path` 拒绝一个已存在路径时，说明具体卡在哪一条判据。
 ///
 /// issue #2204：失败时四个平台四种原因共用一句「Codex App directory not found」，
-/// 用户与维护者都无法判断是「路径不存在」「误选了 Codex++」还是「目录里没有可执行
+/// 用户与维护者都无法判断是「路径不存在」「误选了 Acron++」还是「目录里没有可执行
 /// 文件」。这里只做归因，不改变接受/拒绝结果。
 pub fn describe_codex_app_dir_rejection(path: &Path) -> String {
     if path.as_os_str().is_empty() {
         return "路径为空".to_string();
     }
     if is_codex_plus_plus_path(path) {
-        return "该路径是 Codex++ 自己的安装目录，不是 Codex 桌面应用".to_string();
+        return "该路径是 Acron++ 自己的安装目录，不是 Codex 桌面应用".to_string();
     }
     if !path.exists() {
         return "路径不存在".to_string();
@@ -774,7 +774,7 @@ fn normalize_codex_app_path_inner(path: &Path, allow_canonicalize: bool) -> Opti
         return None;
     }
 
-    // 拒绝把 Codex++ 管理工具安装目录误当成 Codex 桌面应用
+    // 拒绝把 Acron++ 管理工具安装目录误当成 Codex 桌面应用
     if is_codex_plus_plus_path(path) {
         return None;
     }
@@ -969,10 +969,10 @@ fn wrapper_referenced_electron_dir(executable: &Path) -> Option<PathBuf> {
     None
 }
 
-/// Codex++ 管理控制台/安装根，绝不能当作 OpenAI Codex 桌面应用。
+/// Acron++ 管理控制台/安装根，绝不能当作 OpenAI Codex 桌面应用。
 ///
 /// 目录名只是线索，不能单独作为判据：用户完全可能把真正的 Codex 放在
-/// `C:\codex++` 这类目录下（issue #1036），此时按名字一刀切会连真 Codex 一起拒掉，
+/// `C:\acron++` 这类目录下（issue #1036），此时按名字一刀切会连真 Codex 一起拒掉，
 /// 表现为「能找到 codex_app 但版本为 null、启动报 failed to launch」。
 /// 因此只有目录里确实带着本产品自身的文件（管理工具可执行文件 / 卸载器）时才排除。
 fn is_codex_plus_plus_path(path: &Path) -> bool {
@@ -982,7 +982,7 @@ fn is_codex_plus_plus_path(path: &Path) -> bool {
     has_codex_plus_plus_marker(path)
 }
 
-/// 路径中是否存在「像 Codex++ 安装目录」的目录名。
+/// 路径中是否存在「像 Acron++ 安装目录」的目录名。
 fn codex_plus_plus_name_path(path: &Path) -> bool {
     for component in path.components() {
         let std::path::Component::Normal(name) = component else {
@@ -991,16 +991,16 @@ fn codex_plus_plus_name_path(path: &Path) -> bool {
         let Some(name) = name.to_str() else {
             continue;
         };
-        // macOS 下安装根是 `Codex++.app`，去掉 bundle 扩展名再比对，
-        // 否则 `codex++` 这一档永远命不中。
+        // macOS 下安装根是 `Acron++.app`，去掉 bundle 扩展名再比对，
+        // 否则 `acron++` 这一档永远命不中。
         let lower = name
             .strip_suffix(".app")
             .unwrap_or(name)
             .to_ascii_lowercase();
-        if lower == "codex++"
-            || lower == "codexplusplus"
-            || lower == "codex-plus-plus"
-            || lower == "codex++ manager"
+        if lower == "acron++"
+            || lower == "acronplusplus"
+            || lower == "acron-plus-plus"
+            || lower == "acron++ manager"
             || lower.contains("codex-plus-manager")
         {
             return true;
@@ -1010,13 +1010,13 @@ fn codex_plus_plus_name_path(path: &Path) -> bool {
         .to_string_lossy()
         .replace('/', "\\")
         .to_ascii_lowercase();
-    normalized.contains("\\programs\\codex++")
-        || normalized.contains("\\codex++\\")
-        || normalized.ends_with("\\codex++")
+    normalized.contains("\\programs\\acron++")
+        || normalized.contains("\\acron++\\")
+        || normalized.ends_with("\\acron++")
 }
 
-/// 目录里是否存在本产品自己铺设的文件。用于确认「这个名字像 Codex++ 的目录」
-/// 确实是 Codex++ 的安装位置，而不是用户恰好这样命名的普通 Codex 目录。
+/// 目录里是否存在本产品自己铺设的文件。用于确认「这个名字像 Acron++ 的目录」
+/// 确实是 Acron++ 的安装位置，而不是用户恰好这样命名的普通 Codex 目录。
 fn has_codex_plus_plus_marker(path: &Path) -> bool {
     // 沿祖先链向上看：调用方可能传入安装根，也可能传入根里的可执行文件，还可能
     // 传入 .app 包内的 Contents/MacOS/<exe>。安装器把 MANAGER_BINARY /
@@ -1028,16 +1028,16 @@ fn has_codex_plus_plus_marker(path: &Path) -> bool {
         cursor = current.parent();
     }
     // macOS 的 .app 包把可执行文件放在 Contents/MacOS 下，名字取自 bundle 的
-    // CFBundleExecutable（CodexPlusPlus / CodexPlusPlusManager），与安装根里的
+    // CFBundleExecutable（AcronPlusPlus / AcronPlusPlusManager），与安装根里的
     // 二进制名不同，因此两条都列。
     const MARKERS: &[&str] = &[
-        "codex-plus-plus.exe",
-        "codex-plus-plus-manager.exe",
+        "acron-plus-plus.exe",
+        "acron-plus-plus-manager.exe",
         "uninstall.exe",
-        "codex-plus-plus-manager",
-        "codex-plus-plus",
-        "CodexPlusPlusManager",
-        "CodexPlusPlus",
+        "acron-plus-plus-manager",
+        "acron-plus-plus",
+        "AcronPlusPlusManager",
+        "AcronPlusPlus",
     ];
     for root in roots {
         for marker in MARKERS {
@@ -2214,25 +2214,25 @@ mod macos_discovery_tests {
         std::fs::create_dir_all(&empty_dir).unwrap();
         assert!(describe_codex_app_dir_rejection(&empty_dir).contains("可执行文件"));
 
-        let manager = temp.path().join("Programs").join("Codex++");
+        let manager = temp.path().join("Programs").join("Acron++");
         std::fs::create_dir_all(&manager).unwrap();
-        std::fs::write(manager.join("codex-plus-plus-manager.exe"), "").unwrap();
-        assert!(describe_codex_app_dir_rejection(&manager).contains("Codex++"));
+        std::fs::write(manager.join("acron-plus-plus-manager.exe"), "").unwrap();
+        assert!(describe_codex_app_dir_rejection(&manager).contains("Acron++"));
     }
 
     #[test]
     fn unified_app_is_rejected_as_official_codex_even_with_a_codex_binary() {
         let temp = tempfile::tempdir().unwrap();
-        let windows_app = temp.path().join("Codex++");
+        let windows_app = temp.path().join("Acron++");
         std::fs::create_dir(&windows_app).unwrap();
-        std::fs::write(windows_app.join("codex-plus-plus.exe"), "app").unwrap();
+        std::fs::write(windows_app.join("acron-plus-plus.exe"), "app").unwrap();
         std::fs::write(windows_app.join("Codex.exe"), "official-looking").unwrap();
         assert!(super::normalize_codex_app_path(&windows_app).is_none());
 
-        let macos_app = temp.path().join("Codex++.app");
+        let macos_app = temp.path().join("Acron++.app");
         let macos = macos_app.join("Contents/MacOS");
         std::fs::create_dir_all(&macos).unwrap();
-        std::fs::write(macos.join("CodexPlusPlus"), "app").unwrap();
+        std::fs::write(macos.join("AcronPlusPlus"), "app").unwrap();
         assert!(super::normalize_codex_app_path(&macos_app).is_none());
     }
 

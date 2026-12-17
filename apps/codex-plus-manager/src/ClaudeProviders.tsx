@@ -59,7 +59,7 @@ function groupModeLabel(mode: GroupMode): string {
 }
 
 /**
- * Claude Code 能不能不经 Codex++ 直连这一家：Anthropic 协议、用 Key 的普通供应商（订阅账号要代登录），
+ * Claude Code 能不能不经 Acron++ 直连这一家：Anthropic 协议、用 Key 的普通供应商（订阅账号要代登录），
  * 地址末尾不带 `#`（Claude Code 自己补 /v1，表达不了「不补」）。后端 `claude_direct::rejection` 同一套规则。
  */
 const directCapable = (entry: GatewayPoolEntry) =>
@@ -89,7 +89,7 @@ export function ClaudeProviders({
   const payload = useGatewayPayload(10_000);
   const [busy, setBusy] = useState<string | null>(null);
   const run: Run = makeRun(setBusy, publishGatewayPayload, notify);
-  const [adding, setAdding] = useState<"catalog" | "import" | null>(null);
+  const [adding, setAdding] = useState<"custom" | "import" | null>(null);
   // 「账号与分配」：打开的是哪一家；打开过就一直挂着，关掉后登录提示照样在。
   const [credentialsId, setCredentialsId] = useState<string | null>(null);
   const [credentialsUsed, setCredentialsUsed] = useState(false);
@@ -327,7 +327,7 @@ export function ClaudeProviders({
               className="cx-secondary"
               disabled={busy !== null || !enabled}
               onClick={() => void goDirect(entry)}
-              title={!enabled ? t("该供应商已停用，请先在菜单里启用") : t("Claude Code 不经 Codex++ 直接连这一家（地址和 Key 写进它自己的 settings.json），关掉 Codex++ 也能用")}
+              title={!enabled ? t("该供应商已停用，请先在菜单里启用") : t("Claude Code 不经 Acron++ 直接连这一家（地址和 Key 写进它自己的 settings.json），关掉 Acron++ 也能用")}
               type="button"
             >
               {t("使用")}
@@ -410,8 +410,8 @@ export function ClaudeProviders({
         <button className="cx-secondary" disabled={!payload || busy !== null} onClick={() => setAdding("import")} title={t("从 CC Switch、ClaudeMom、Magpie 或直连模式导入")} type="button">
           <Download />{pendingCount ? tf("导入 · {0}", [pendingCount]) : t("导入")}
         </button>
-        <button className="cx-primary" disabled={!payload || busy !== null} onClick={() => setAdding("catalog")} type="button">
-          <Plus />{t("添加供应商")}
+        <button className="cx-primary" disabled={!payload || busy !== null} onClick={() => setAdding("custom")} type="button">
+          <Plus />{t("自定义配置")}
         </button>
       </TopbarActions>
       {claudeCodeNotice ? <CxBanner detail={claudeCodeNotice.detail} title={claudeCodeNotice.title} tone={claudeCodeNotice.tone} /> : null}
@@ -421,11 +421,11 @@ export function ClaudeProviders({
             {claudeCode ? (
               <ConnectionModeSwitch
                 actualMode={codeMode}
-                aggregateTitle={t("Claude Code 改走 Codex++ 本地服务，用下面打开的全部供应商；新开的会话生效")}
+                aggregateTitle={t("Claude Code 改走 Acron++ 本地服务，用下面打开的全部供应商；新开的会话生效")}
                 connecting={busy === "code:aggregate" || busy === "disable:claude"}
                 directTitle={mode === "aggregate"
                   ? t("查看直连供应商列表，点任一家「使用」即可直接切换过去")
-                  : t("直连：Claude Code 不经 Codex++ 直接连一家 Anthropic 协议供应商，关掉 Codex++ 也能用")}
+                  : t("直连：Claude Code 不经 Acron++ 直接连一家 Anthropic 协议供应商，关掉 Acron++ 也能用")}
                 label={t("Claude Code 的连接方式")}
                 mode={mode}
                 onAggregate={() => {
@@ -464,20 +464,20 @@ export function ClaudeProviders({
               <CxLoading label={t("正在读取供应商…")} />
             ) : !allPool.length ? (
               <CxEmpty detail={t("DeepSeek、Kimi、智谱这些 OpenAI 协议的也能用，本地服务会自动转换。")} title={t("还没有供应商")}>
-                <button className="cx-secondary" onClick={() => setAdding("catalog")} type="button"><Plus />{t("添加供应商")}</button>
+                <button className="cx-secondary" onClick={() => setAdding("custom")} type="button"><Plus />{t("自定义配置")}</button>
                 <button className="cx-secondary" onClick={() => setAdding("import")} type="button"><Download />{t("从 CC Switch / ClaudeMom / Magpie 导入")}</button>
               </CxEmpty>
             ) : !pool.length ? (
               <CxEmpty detail={t("其他 Agent 的供应商已隐藏；可以一键显示，或直接添加新的供应商。")} title={t("这里没有 Claude 自己的供应商")}>
                 <button className="cx-secondary" onClick={() => setShowOtherAgents(true)} type="button">{t("显示其他 Agent 的供应商")}</button>
-                <button className="cx-primary" onClick={() => setAdding("catalog")} type="button"><Plus />{t("添加供应商")}</button>
+                <button className="cx-primary" onClick={() => setAdding("custom")} type="button"><Plus />{t("自定义配置")}</button>
               </CxEmpty>
             ) : !primaryPool.length ? (
               <CxEmpty
                 detail={t("仅支持聚合模式的供应商需经本地服务转发或转换协议，切到「聚合」后即可启用。")}
                 title={t("当前没有可直接直连的供应商")}
               >
-                <button className="cx-secondary" onClick={() => setAdding("catalog")} type="button"><Plus />{t("添加供应商")}</button>
+                <button className="cx-secondary" onClick={() => setAdding("custom")} type="button"><Plus />{t("自定义配置")}</button>
               </CxEmpty>
             ) : mode === "aggregate" ? (
               <SortableRows

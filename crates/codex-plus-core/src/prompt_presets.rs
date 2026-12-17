@@ -1,6 +1,6 @@
 //! 全局系统提示词预设管理（Feature 5）。
 //!
-//! 将用户维护的系统提示词预设集中存放在 Codex++ 状态目录的 `prompt-presets.json` 中，
+//! 将用户维护的系统提示词预设集中存放在 Acron++ 状态目录的 `prompt-presets.json` 中，
 //! 并支持按需应用到多个 AI 编程工具的全局指令文件（Codex / Claude Code / Gemini CLI /
 //! OpenCode / Grok）。
 //!
@@ -21,9 +21,9 @@ use anyhow::{Context, bail};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-/// Codex++ 系统提示词托管段落起始标记（与 `codexpp-extensions` 互相独立）。
+/// Acron++ 系统提示词托管段落起始标记（与 `codexpp-extensions` 互相独立）。
 pub const PROMPT_BLOCK_START: &str = "<!-- codexpp-prompt:start -->";
-/// Codex++ 系统提示词托管段落结束标记。
+/// Acron++ 系统提示词托管段落结束标记。
 pub const PROMPT_BLOCK_END: &str = "<!-- codexpp-prompt:end -->";
 
 const PROMPT_PRESETS_FILE: &str = "prompt-presets.json";

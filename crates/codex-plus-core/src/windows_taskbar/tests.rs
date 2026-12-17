@@ -112,12 +112,12 @@ fn both_taskbar_apis_preserve_native_icons_and_unrelated_properties() {
             }
             unsafe { store.Commit().unwrap() };
             assert!(if legacy {
-                crate::windows_apply_codexplusplus_icon_to_process_window(
+                crate::windows_apply_acronplusplus_icon_to_process_window(
                     std::process::id(),
                     std::path::PathBuf::from("ignored-icon.exe"),
                 )
             } else {
-                crate::windows_apply_codexplusplus_taskbar_to_process_window(std::process::id())
+                crate::windows_apply_acronplusplus_taskbar_to_process_window(std::process::id())
             });
             assert_eq!(
                 read(&store, &PKEY_AppUserModel_RelaunchIconResource),
@@ -127,11 +127,11 @@ fn both_taskbar_apis_preserve_native_icons_and_unrelated_properties() {
             for (key, expected) in [
                 (
                     PKEY_AppUserModel_ID,
-                    "com.bigpizzav3.codexplusplus.codex".to_string(),
+                    "com.shimakaze20km.acronplusplus.codex".to_string(),
                 ),
                 (
                     PKEY_AppUserModel_RelaunchDisplayNameResource,
-                    "Codex++".to_string(),
+                    "Acron++".to_string(),
                 ),
                 (
                     PKEY_AppUserModel_RelaunchCommand,
@@ -156,8 +156,8 @@ fn both_taskbar_apis_preserve_native_icons_and_unrelated_properties() {
 
 #[test]
 fn both_taskbar_apis_report_missing_process_window() {
-    assert!(!crate::windows_apply_codexplusplus_taskbar_to_process_window(0));
-    assert!(!crate::windows_apply_codexplusplus_icon_to_process_window(
+    assert!(!crate::windows_apply_acronplusplus_taskbar_to_process_window(0));
+    assert!(!crate::windows_apply_acronplusplus_icon_to_process_window(
         0,
         std::path::PathBuf::from("ignored-icon.exe"),
     ));

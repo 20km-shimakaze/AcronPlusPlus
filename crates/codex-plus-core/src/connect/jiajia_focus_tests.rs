@@ -131,7 +131,7 @@ fn agent(text: &str) -> Value {
 impl Fixture {
     /// 一个叫「重构登录」的空闲会话（项目目录在临时目录里），上一轮回过「登录页改好了」。
     fn add_login_thread(&self) -> String {
-        let cwd = self.dir.path().join("CodexPlusPlus");
+        let cwd = self.dir.path().join("AcronPlusPlus");
         std::fs::create_dir_all(&cwd).unwrap();
         let cwd = cwd.display().to_string();
         let turns = json!([turn("t-old", "completed", json!([{ "type": "userMessage", "text": "重构登录" }, agent("登录页改好了")]))]);
@@ -157,7 +157,7 @@ fn focus_commands_parse_with_args_aliases_and_fullwidth_slash() {
     assert_eq!(parse_command("/进入"), Some(Command::Focus(String::new())));
     assert_eq!(parse_command("/切换 2"), Some(Command::Switch("2".into())));
     assert_eq!(parse_command("/switch 2"), Some(Command::Switch("2".into())));
-    assert_eq!(parse_command("/新会话 CodexPlusPlus 修登录"), Some(Command::NewSession("CodexPlusPlus 修登录".into())));
+    assert_eq!(parse_command("/新会话 AcronPlusPlus 修登录"), Some(Command::NewSession("AcronPlusPlus 修登录".into())));
     assert_eq!(parse_command("/new Fix Login"), Some(Command::NewSession("Fix Login".into())), "参数保留大小写");
     assert_eq!(parse_command("/退出"), Some(Command::Exit));
     assert_eq!(parse_command("/Exit"), Some(Command::Exit));
@@ -168,8 +168,8 @@ fn focus_commands_parse_with_args_aliases_and_fullwidth_slash() {
 
 #[test]
 fn session_lines_turn_reports_and_project_picking() {
-    let thread = ThreadSummary { id: T1.into(), title: "重构登录".into(), cwd: "/work/CodexPlusPlus".into(), state: "运行中".into(), updated_at: 1000 };
-    assert_eq!(session_line(1, &thread, 1000 + 180, false), "1. 重构登录 · CodexPlusPlus · 运行中 · 3 分钟前");
+    let thread = ThreadSummary { id: T1.into(), title: "重构登录".into(), cwd: "/work/AcronPlusPlus".into(), state: "运行中".into(), updated_at: 1000 };
+    assert_eq!(session_line(1, &thread, 1000 + 180, false), "1. 重构登录 · AcronPlusPlus · 运行中 · 3 分钟前");
     assert!(session_line(2, &thread, 1000, true).ends_with("（当前专注）"));
 
     let done = turn(
@@ -192,10 +192,10 @@ fn session_lines_turn_reports_and_project_picking() {
     assert_eq!(turn_report(&turn("e", "completed", json!([]))), None);
 
     let dir = tempfile::tempdir().unwrap();
-    let threads = vec![ThreadSummary { cwd: "/work/CodexPlusPlus".into(), ..thread.clone() }];
-    assert_eq!(pick_project(&threads, "codexplusplus 修一下登录页"), Some(("/work/CodexPlusPlus".into(), "修一下登录页".into())));
-    assert_eq!(pick_project(&threads, "修一下 CodexPlusPlus 登录页"), None, "第一个词对不上项目：整句都是任务");
-    assert_eq!(pick_project(&threads, "CodexPlusPlus"), Some(("/work/CodexPlusPlus".into(), String::new())));
+    let threads = vec![ThreadSummary { cwd: "/work/AcronPlusPlus".into(), ..thread.clone() }];
+    assert_eq!(pick_project(&threads, "acronplusplus 修一下登录页"), Some(("/work/AcronPlusPlus".into(), "修一下登录页".into())));
+    assert_eq!(pick_project(&threads, "修一下 AcronPlusPlus 登录页"), None, "第一个词对不上项目：整句都是任务");
+    assert_eq!(pick_project(&threads, "AcronPlusPlus"), Some(("/work/AcronPlusPlus".into(), String::new())));
     let absolute = format!("{} 跑测试", dir.path().display());
     assert_eq!(pick_project(&[], &absolute), Some((dir.path().display().to_string(), "跑测试".into())));
 }
@@ -219,7 +219,7 @@ async fn sessions_are_listed_with_numbers_that_expire() {
     let text = fixture.last_text();
     let lines: Vec<&str> = text.lines().filter(|line| line.chars().next().is_some_and(|c| c.is_ascii_digit())).collect();
     assert_eq!(lines.len(), 10, "最多 10 条：{text}");
-    assert_eq!(lines[0], "1. 重构登录 · CodexPlusPlus · 运行中 · 3 分钟前");
+    assert_eq!(lines[0], "1. 重构登录 · AcronPlusPlus · 运行中 · 3 分钟前");
     assert!(text.ends_with("回复 /进入 编号"), "{text}");
     assert!(fixture.jiajia.sent().is_empty(), "命令不发给加加");
     assert_eq!(fixture.bridge().state().session_lists["me"].threads[1].title, "活 11", "编号对应的列表落盘");
@@ -268,7 +268,7 @@ async fn enter_switch_and_exit_move_messages_between_focus_and_the_old_mode() {
 
     say(&restarted, "me", "/会话").await;
     assert!(fixture.last_text().contains("1. 写文档"), "新加的会话排最前");
-    assert!(fixture.last_text().contains("重构登录 · CodexPlusPlus · 空闲 · 3 分钟前（当前专注）"));
+    assert!(fixture.last_text().contains("重构登录 · AcronPlusPlus · 空闲 · 3 分钟前（当前专注）"));
     say(&restarted, "me", "/切换 1").await;
     assert!(fixture.last_text().starts_with("已切换到「写文档」"), "{}", fixture.last_text());
     say(&restarted, "me", "改一下 README").await;
@@ -321,9 +321,9 @@ async fn new_session_picks_explicit_directory_without_assigning_a_project() {
     let cwd = fixture.add_login_thread();
     let bridge = fixture.bridge();
 
-    say(&bridge, "me", "/新会话 codexplusplus 修一下登录页").await;
+    say(&bridge, "me", "/新会话 acronplusplus 修一下登录页").await;
     let text = fixture.last_text();
-    assert!(text.starts_with("已在 CodexPlusPlus 新开「修一下登录页」并发出任务，之后的消息直接发给它"), "{text}");
+    assert!(text.starts_with("已在 AcronPlusPlus 新开「修一下登录页」并发出任务，之后的消息直接发给它"), "{text}");
     let created = fixture.sessions.lock().created.clone();
     assert_eq!(created, [(cwd.clone(), "修一下登录页".to_string())]);
     let new_id = bridge.state().focus["me"].thread_id.clone();
@@ -572,11 +572,11 @@ async fn non_owners_and_remote_control_off_get_an_explanation() {
     fixture.sessions.lock().off = true;
     for command in ["/会话", "/进入 11111111", "/切换 1", "/新会话 修 bug"] {
         say(&bridge, "me", command).await;
-        assert!(fixture.last_text().contains("请先在 Codex++ 打开远程控制"), "{command}");
+        assert!(fixture.last_text().contains("请先在 Acron++ 打开远程控制"), "{command}");
     }
     // 专注中远程控制关了：说明没发出去，不悄悄交给别人。
     assert_eq!(say(&bridge, "me", "继续").await, Inbound::Handled);
-    assert!(fixture.last_text().contains("这条没发给「重构登录」") && fixture.last_text().contains("请先在 Codex++ 打开远程控制"));
+    assert!(fixture.last_text().contains("这条没发给「重构登录」") && fixture.last_text().contains("请先在 Acron++ 打开远程控制"));
     assert!(fixture.sessions.sent().is_empty() && fixture.jiajia.sent().is_empty());
     assert_eq!(say(&bridge, "me", &approval).await, Inbound::Handled);
     assert_eq!(fixture.last_text(), WEIXIN_FOCUS_DISABLED);
@@ -963,7 +963,7 @@ async fn focus_forwards_weixin_images_and_reports_failed_downloads() {
     assert_eq!(attachments.len(), 1);
     assert_eq!(attachments[0].kind, AttachmentKind::Image);
     assert_eq!(std::fs::read(&attachments[0].path).unwrap(), b"\x89PNG\r\n\x1a\nfixture", "图片下载到会话目录交给会话");
-    assert!(attachments[0].path.starts_with(fixture.dir.path().join("CodexPlusPlus").canonicalize().unwrap()));
+    assert!(attachments[0].path.starts_with(fixture.dir.path().join("AcronPlusPlus").canonicalize().unwrap()));
 
     // 下载失败：不悄悄丢掉，说一声。
     let broken = image("http://127.0.0.1:1/x".into(), None);

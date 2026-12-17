@@ -1,6 +1,6 @@
 //! 已接入网关的 Agent，配置是否还指向网关。
 //!
-//! 别的工具（例如 CC Switch）接管了 Agent 的配置后，Agent 的请求就不再经过 Codex++，
+//! 别的工具（例如 CC Switch）接管了 Agent 的配置后，Agent 的请求就不再经过 Acron++，
 //! 网关这边却还以为「已接入」。这里读 Agent 的配置文件做判断，界面据此提示并给「重新接入」。
 
 use std::path::Path;
@@ -139,7 +139,7 @@ mod tests {
         // 自定义供应商：直接指向网关。
         std::fs::write(
             home.join("config.toml"),
-            "model_provider = \"CodexPlusPlus\"\n[model_providers.CodexPlusPlus]\nbase_url = \"http://127.0.0.1:57321/gw/codex/v1\"\n",
+            "model_provider = \"AcronPlusPlus\"\n[model_providers.AcronPlusPlus]\nbase_url = \"http://127.0.0.1:57321/gw/codex/v1\"\n",
         )
         .unwrap();
         assert_eq!(codex(home, 57321), None);

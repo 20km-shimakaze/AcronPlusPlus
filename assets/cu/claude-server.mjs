@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Codex++ Claude Desktop Computer Use MCP 服务器（官方全屏 + 后台 app_* + 模式切换完整对齐）
+// Acron++ Claude Desktop Computer Use MCP 服务器（官方全屏 + 后台 app_* + 模式切换完整对齐）
 //
 // 使用 Claude.app 内置原生模块：
 //   - @ant/claude-swift/build/Release/computer_use.node (ScreenCaptureKit / AX / appScoped / Display / Apps / TCC)

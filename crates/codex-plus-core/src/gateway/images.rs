@@ -44,7 +44,7 @@ pub struct ImageGenerationConfig {
     /// 用户自定义扩展参数，启用的条目转发时注入 JSON 请求体。
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub extra_params: Vec<ImageExtraParam>,
-    /// MCP 生图默认保存目录；留空回落 `~/Pictures/Codex++`。
+    /// MCP 生图默认保存目录；留空回落 `~/Pictures/Acron++`。
     #[serde(skip_serializing_if = "String::is_empty")]
     pub output_dir: String,
 }
@@ -188,7 +188,7 @@ pub fn targets(
     let wanted = gateway.image_model_for(agent).trim();
     if wanted.eq_ignore_ascii_case(IMAGE_OFF) {
         return Err(
-            "Codex++ 本地服务里这个 Agent 的生图已关闭：在「工具与提示词 → MCP → 生图工具」中启用".to_string(),
+            "Acron++ 本地服务里这个 Agent 的生图已关闭：在「工具与提示词 → MCP → 生图工具」中启用".to_string(),
         );
     }
     let target = |option: &ImageOption| {
@@ -223,7 +223,7 @@ pub fn targets(
         }
         if targets.is_empty() {
             return Err(
-                "Codex++ 本地服务的共享供应商里没有能生图的模型：登录一个 ChatGPT 账号，或给供应商加上生图模型（如 gpt-image-1）"
+                "Acron++ 本地服务的共享供应商里没有能生图的模型：登录一个 ChatGPT 账号，或给供应商加上生图模型（如 gpt-image-1）"
                     .to_string(),
             );
         }

@@ -465,11 +465,9 @@
   const codexPlusSidebarNavId = "codex-plus-sidebar-nav";
   const codexPlusPageClass = "codex-plus-page-overlay";
   // 新版 Codex 在最左侧多出一条导航图标栏（navigation rail）。
-  // 三个入口分别挂进去：Codex++ 主页、「拓展」（原用户脚本）和「推荐内容」。
   // 三者各自是一个独立页面，不再作为弹窗里的二级 tab。
   const codexPlusRailNavId = "codex-plus-rail-nav";
   const codexPlusRailExtensionsId = "codex-plus-rail-extensions";
-  const codexPlusRailSponsorId = "codex-plus-rail-sponsor";
   // 「供应商」：在 Codex 里直接增删改切 Codex 的供应商（43-provider-page.js）。
   const codexPlusRailProviderId = "codex-plus-rail-provider";
   // 「远程控制」：在 Codex 里开关远程控制、给手机配对、管理设备（45-remote-control-page.js）。
@@ -483,7 +481,6 @@
   const codexPlusRailSelector = "nav[data-app-navigation-rail]";
   const codexPlusRailDestinationSelector = "[data-sidebar-destination]";
   const codexPlusExtensionsTab = "extensions";
-  const codexPlusSponsorTab = "sponsor";
   const codexPlusProviderTab = "provider";
   const codexPlusRemoteControlTab = "remote-control";
   const codexPlusWeixinConnectTab = "weixin-connect";
@@ -559,7 +556,7 @@
     conversationViewFooter: "[data-thread-scroll-footer]",
   };
 
-  // #3036 / #3078：经 Codex++ 启动后新建对话报「Maximum call stack size exceeded」。页面里的异常不进日志，
+  // #3036 / #3078：经 Acron++ 启动后新建对话报「Maximum call stack size exceeded」。页面里的异常不进日志，
   // 定位不到是哪一段在递归。这里只做记录：发往 app-server 的几处包装捕获到栈溢出时，把栈的前几十行写进
   // codex-plus.log（renderer stack_overflow），然后原样抛出；返回值、this 和原函数上的标记属性都不变。
   const codexPlusStackOverflowSeen = window.__codexPlusStackOverflowSeen || (window.__codexPlusStackOverflowSeen = new Set());
@@ -860,7 +857,7 @@
     codexPlusObservedTranslateContainers.set(root, observer);
   }
 
-  /** 刷新页面上所有 Codex++ 注入容器的语言（中↔英即时切换，无需重启）。 */
+  /** 刷新页面上所有 Acron++ 注入容器的语言（中↔英即时切换，无需重启）。 */
   function codexPlusRefreshInjectedLocale() {
     if (typeof document === "undefined") return;
     const selector = [
@@ -876,7 +873,6 @@
       typeof codexPlusSidebarNavId === "string" ? `#${codexPlusSidebarNavId}` : null,
       typeof codexPlusRailNavId === "string" ? `#${codexPlusRailNavId}` : null,
       typeof codexPlusRailExtensionsId === "string" ? `#${codexPlusRailExtensionsId}` : null,
-      typeof codexPlusRailSponsorId === "string" ? `#${codexPlusRailSponsorId}` : null,
       typeof codexPlusRailProviderId === "string" ? `#${codexPlusRailProviderId}` : null,
       typeof codexPlusRailRemoteId === "string" ? `#${codexPlusRailRemoteId}` : null,
       typeof codexPlusRailWeixinId === "string" ? `#${codexPlusRailWeixinId}` : null,

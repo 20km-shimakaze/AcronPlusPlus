@@ -52,13 +52,13 @@ test("按状态分列，每列最近改过状态的在前；搜索命中编号�
   assert.deepEqual(groups.in_review.map((item) => item.id), [3]);
   assert.deepEqual(groups.cancelled, []);
 
-  const item = task(12, { title: "修登录报错", body: "Token 过期", project: "D:\\work\\Codex++" });
+  const item = task(12, { title: "修登录报错", body: "Token 过期", project: "D:\\work\\Acron++" });
   assert.ok(shard.codexPlusTaskMatches(item, ""));
   assert.ok(shard.codexPlusTaskMatches(item, "t-12"));
   assert.ok(shard.codexPlusTaskMatches(item, "登录 token"));
   assert.ok(!shard.codexPlusTaskMatches(item, "登录 支付"));
   assert.equal(shard.codexPlusTaskKey(12), "T-12");
-  assert.equal(shard.codexPlusTaskProjectName("D:\\work\\Codex++\\"), "Codex++");
+  assert.equal(shard.codexPlusTaskProjectName("D:\\work\\Acron++\\"), "Acron++");
   assert.equal(shard.codexPlusTaskProjectName("/Users/me/repo"), "repo");
   assert.equal(shard.codexPlusTaskProjectName(null), "");
 });

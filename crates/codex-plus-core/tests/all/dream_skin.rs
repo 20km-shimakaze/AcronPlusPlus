@@ -23,7 +23,6 @@ fn backend_settings_defaults_to_upstream_platform_theme_config() {
         assert_eq!(theme.name, "Dream Skin");
         assert_eq!(theme.tagline, "把喜欢的画面变成可交互的 Codex 工作台。");
         assert_eq!(theme.colors.as_ref().unwrap().accent, "#E25563");
-        assert_eq!(theme.extra_fields["promoSub"], "passion8.cc");
     }
     assert!(!settings.codex_app_dream_skin_paused);
 }
@@ -49,9 +48,6 @@ fn target_theme_fields_survive_deserialize_and_serialize() {
             "taskMode": "ambient"
         },
         "palette": { "accent": "#123456", "custom": "keep" },
-        "promoTitle": "Sponsor",
-        "promoSub": "sponsor.example",
-        "promoUrl": "https://sponsor.example",
         "customTargetField": { "nested": true }
     });
 
@@ -63,9 +59,6 @@ fn target_theme_fields_survive_deserialize_and_serialize() {
         "appearance",
         "art",
         "palette",
-        "promoTitle",
-        "promoSub",
-        "promoUrl",
         "customTargetField",
     ] {
         assert_eq!(saved[key], source[key], "target field changed: {key}");
@@ -664,7 +657,7 @@ fn dream_skin_api_bootstrap_marks_parts_without_rescanning_on_streaming() {
     );
 }
 
-// #3233：「壁纸透出」存在 Codex++ 设置里，默认不设（跟随主题），手改坏了也不能让设置读不出来。
+// #3233：「壁纸透出」存在 Acron++ 设置里，默认不设（跟随主题），手改坏了也不能让设置读不出来。
 #[test]
 fn dream_skin_user_transparency_defaults_unset_and_normalizes() {
     let settings = BackendSettings::default();

@@ -10,10 +10,10 @@ function payload(): GatewayPayload {
     helperRunning: true,
     pool: [
       { id: "chatgpt", name: "ChatGPT Pro · 1000000001@example.com", baseUrl: "", protocol: "responses", official: true, models: ["gpt-6.1-sol", "gpt-6.1-terra"], keyCount: 1, enabled: true },
-      { id: "jojo", name: "jojocodemax", baseUrl: "https://jojo.test/v1", protocol: "responses", official: false, models: ["gpt-6.1-sol", "gpt-image-2"], keyCount: 1, enabled: true },
+      { id: "relaydemo", name: "relaydemo", baseUrl: "https://relay.example.test/v1", protocol: "responses", official: false, models: ["gpt-6.1-sol", "gpt-image-2"], keyCount: 1, enabled: true },
     ],
     groups: [],
-    autoGroups: [{ id: "auto:gpt-6.1-sol", name: "gpt-6.1-sol", mode: "inOrder", members: [{ model: "chatgpt/gpt-6.1-sol", weight: 1 }, { model: "jojo/gpt-6.1-sol", weight: 1 }], hidden: false, customized: false }],
+    autoGroups: [{ id: "auto:gpt-6.1-sol", name: "gpt-6.1-sol", mode: "inOrder", members: [{ model: "chatgpt/gpt-6.1-sol", weight: 1 }, { model: "relaydemo/gpt-6.1-sol", weight: 1 }], hidden: false, customized: false }],
     agents: [],
     health: { keys: [], providers: [] },
     codexProviders: [],
@@ -26,20 +26,20 @@ test("模型选择器：多家都有的模型在每家名下固定发给那一�
   const sections = pickerSections(payload(), "", () => "");
   const byKey = Object.fromEntries(sections.map((section) => [section.key, section.items.map((item) => item.model)]));
   assert.deepEqual(byKey["provider:chatgpt"], ["chatgpt/gpt-6.1-sol", "gpt-6.1-terra"]);
-  assert.deepEqual(byKey["provider:jojo"], ["jojo/gpt-6.1-sol", "gpt-image-2"]);
+  assert.deepEqual(byKey["provider:relaydemo"], ["relaydemo/gpt-6.1-sol", "gpt-image-2"]);
   assert.deepEqual(byKey.auto, ["gpt-6.1-sol"]);
   const auto = sections.find((section) => section.key === "auto")!;
-  assert.equal(auto.items[0].sub, "ChatGPT Pro · 10****01@example.com → jojocodemax", "列出按顺序尝试的几家，账号打码");
-  for (const model of ["chatgpt/gpt-6.1-sol", "jojo/gpt-6.1-sol", "gpt-6.1-sol"]) assert.equal(modelRoutable(payload(), model), true, model);
+  assert.equal(auto.items[0].sub, "ChatGPT Pro · 10****01@example.com → relaydemo", "列出按顺序尝试的几家，账号打码");
+  for (const model of ["chatgpt/gpt-6.1-sol", "relaydemo/gpt-6.1-sol", "gpt-6.1-sol"]) assert.equal(modelRoutable(payload(), model), true, model);
 });
 
 test("自动组：关了自动建组、或这个自动组被隐藏时，不出现「自动组」那一段；隐藏成员时各家那份不单独列出", () => {
   const off = payload();
   off.gateway.autoModels = false;
-  assert.deepEqual(pickerSections(off, "", () => "").map((section) => section.key), ["provider:chatgpt", "provider:jojo"]);
+  assert.deepEqual(pickerSections(off, "", () => "").map((section) => section.key), ["provider:chatgpt", "provider:relaydemo"]);
   const hidden = payload();
   hidden.autoGroups![0].hidden = true;
-  assert.deepEqual(pickerSections(hidden, "", () => "").map((section) => section.key), ["provider:chatgpt", "provider:jojo"]);
+  assert.deepEqual(pickerSections(hidden, "", () => "").map((section) => section.key), ["provider:chatgpt", "provider:relaydemo"]);
   const hideMembers = payload();
   hideMembers.autoGroups![0].hideMembers = true;
   const sections = pickerSections(hideMembers, "", () => "");

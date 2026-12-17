@@ -24,12 +24,12 @@ const LOG = path.join(DIR, 'hook.log');
 const SHIM_FILE = path.join(DIR, 'page-shim.js');
 const DICTATION_FILE = path.join(DIR, 'page-dictation.js');
 /**
- * 要注入页面的内容（Codex++ 写，见 claude_localization.rs 的 write_page_injection）：一份注入计划。
+ * 要注入页面的内容（Acron++ 写，见 claude_localization.rs 的 write_page_injection）：一份注入计划。
  *
  * 计划由 claude-local 渲染（ClaudeMom 仓库 crates/claude-local/src/extensions/plan.rs），页面运行时、每个拓展包的
  * 包装、旧格式页面扩展的包装都已经在里面；这里只做「读文件、拼接、执行」，不认识清单也不认识包装：
  *   - legacy：旧格式（manifest.json）页面扩展，一个文件一段，在页面脚本之前执行；
- *   - runtime + packages：Codex++ 拓展包（codexpp.json）的页面运行时和每个包，页面解析完后执行；
+ *   - runtime + packages：Acron++ 拓展包（codexpp.json）的页面运行时和每个包，页面解析完后执行；
  *   - binding：页面调后台用的 binding 名和结果回投函数名。
  * 一段脚本由若干片拼成：{ text } 原样拼上，{ file } 读包里的文件拼上（json 为真时先 JSON.stringify）。
  */
@@ -86,7 +86,7 @@ function pageExtensionSources(plan) {
 }
 
 /**
- * Codex++ launcher 写的听写凭据：helper 端口 + 能力令牌。
+ * Acron++ launcher 写的听写凭据：helper 端口 + 能力令牌。
  * 文件名必须与 crates/codex-plus-core/src/launcher.rs 的 DICTATION_HELPER_RECEIPT 一致。
  *
  * launcher 把它写在状态目录（default_app_state_dir），而本脚本装在
@@ -103,7 +103,7 @@ const RECEIPTS = [
 const BINDING = '__claudeCnDictationCall';
 
 /**
- * 拓展后台的凭据：Codex++ 的常驻 helper 写的端口和令牌。
+ * 拓展后台的凭据：Acron++ 的常驻 helper 写的端口和令牌。
  * 文件名必须与 crates/codex-plus-core/src/claude_page_host.rs 的 RECEIPT_FILE 一致；位置同听写凭据。
  */
 const EXT_RECEIPT_NAME = 'claude-ext-host.json';
@@ -136,14 +136,14 @@ function readExtReceipt() {
 }
 
 /**
- * 把页面的一次调用转给 Codex++ 的 helper（POST /claude-ext/v1/<op>），回它的答复。
+ * 把页面的一次调用转给 Acron++ 的 helper（POST /claude-ext/v1/<op>），回它的答复。
  * 这里只是通道：拓展有没有启用、方法有没有声明，都由 helper 按清单校验。
  */
 function forwardExtensionCall(op, body) {
   return new Promise((resolve) => {
     const receipt = readExtReceipt();
     if (!receipt) {
-      resolve({ ok: false, error: '拓展后台由 Codex++ 托管，但它没有在运行：请先启动 Codex++', code: 'host_offline' });
+      resolve({ ok: false, error: '拓展后台由 Acron++ 托管，但它没有在运行：请先启动 Acron++', code: 'host_offline' });
       return;
     }
     let payload;
@@ -179,12 +179,12 @@ function forwardExtensionCall(op, body) {
             reply = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           } catch (e) {}
           if (reply && typeof reply === 'object' && typeof reply.ok === 'boolean') resolve(reply);
-          else resolve({ ok: false, error: 'Codex++ 返回 ' + response.statusCode });
+          else resolve({ ok: false, error: 'Acron++ 返回 ' + response.statusCode });
         });
       },
     );
     request.on('error', (error) =>
-      resolve({ ok: false, error: '连不上 Codex++ 的拓展后台：' + ((error && error.message) || error), code: 'host_offline' }),
+      resolve({ ok: false, error: '连不上 Acron++ 的拓展后台：' + ((error && error.message) || error), code: 'host_offline' }),
     );
     request.setTimeout(30000, () => request.destroy(new Error('超时')));
     request.end(payload);
@@ -230,7 +230,7 @@ function safeMime(type) {
 }
 
 /**
- * 把页面传来的音频交给 Codex++ 的 helper 转写（本地 SenseVoice 或用户配置的 ASR）。
+ * 把页面传来的音频交给 Acron++ 的 helper 转写（本地 SenseVoice 或用户配置的 ASR）。
  *
  * 走 node:http 而不是全局 fetch：主进程可能挂着系统代理，loopback 请求不该被代理接管。
  */
@@ -238,7 +238,7 @@ function transcribe(payload) {
   return new Promise((resolve, reject) => {
     const receipt = readReceipt();
     if (!receipt) {
-      reject(new Error('Codex++ 语音服务未运行，请先启动 Codex++'));
+      reject(new Error('Acron++ 语音服务未运行，请先启动 Acron++'));
       return;
     }
     let audio;
@@ -568,7 +568,7 @@ function install() {
     }
   };
 
-  /** 页面里的拓展调后台：{ id, op, body } → 转给 Codex++，把答复投回去。 */
+  /** 页面里的拓展调后台：{ id, op, body } → 转给 Acron++，把答复投回去。 */
   const handleExtensionCall = (wc, raw) => {
     let message = null;
     try {

@@ -346,7 +346,7 @@ where
         Ok(target) => target,
         Err(_) => {
             let _ = sink
-                .send(send(json!({ "type": "error", "error": "连不上 Codex 桌面：请从 Codex++ 启动 Codex（需要它的调试端口），并保持窗口打开" })))
+                .send(send(json!({ "type": "error", "error": "连不上 Codex 桌面：请从 Acron++ 启动 Codex（需要它的调试端口），并保持窗口打开" })))
                 .await;
             let _ = sink.close().await;
             return Ok(());

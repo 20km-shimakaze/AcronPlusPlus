@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Codex++ Fedora / RHEL / openSUSE .rpm 打包脚本
+# Acron++ Fedora / RHEL / openSUSE .rpm 打包脚本
 # Usage: bash scripts/installer/linux/build-rpm.sh [--package-only|--frontend-only|--rust-only|--deps-only] [VERSION]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,7 +10,7 @@ PROJECT_DIR="$REPO_DIR/apps/codex-plus-manager"
 BUILD_DIR="$REPO_DIR/.linux-build"
 RPM_TOPDIR="$BUILD_DIR/rpmbuild"
 OUT_DIR="$REPO_DIR/dist/linux"
-PACKAGE_NAME="codex-plus-plus"
+PACKAGE_NAME="acron-plus-plus"
 RELEASE_NUM="1"
 ACTION="all"
 VERSION=""
@@ -51,7 +51,7 @@ fi
 ARCH="$(uname -m)"
 NODE_BIN="${NODE_BIN:-$(command -v node || true)}"
 
-echo "=== Codex++ Linux .rpm 构建 ==="
+echo "=== Acron++ Linux .rpm 构建 ==="
 echo "版本: ${RPM_VERSION}-${RELEASE_NUM}"
 echo "架构: $ARCH"
 echo "仓库: $REPO_DIR"
@@ -114,7 +114,7 @@ package_rpm() {
         echo "error: rpmbuild not found; install rpm-build first" >&2
         return 1
     fi
-    local binary="$REPO_DIR/target/release/codex-plus-plus"
+    local binary="$REPO_DIR/target/release/acron-plus-plus"
     local frontend="$PROJECT_DIR/dist/index.html"
     local icon_src="$PROJECT_DIR/src-tauri/icons/icon.png"
     if [ ! -x "$binary" ]; then
@@ -132,15 +132,15 @@ package_rpm() {
 
     cat > "$RPM_TOPDIR/SOURCES/${PACKAGE_NAME}.desktop" <<'EOF'
 [Desktop Entry]
-Name=Codex++
+Name=Acron++
 Comment=Configure and launch the official Codex desktop app
-Exec=codex-plus-plus %u
-Icon=codex-plus-plus
+Exec=acron-plus-plus %u
+Icon=acron-plus-plus
 Type=Application
 Categories=Development;Utility;
 Terminal=false
 StartupNotify=true
-MimeType=x-scheme-handler/codexplusplus;x-scheme-handler/dreamskin;
+MimeType=x-scheme-handler/acronplusplus;x-scheme-handler/dreamskin;
 EOF
 
     cat > "$RPM_TOPDIR/SPECS/${PACKAGE_NAME}.spec" <<EOF
@@ -152,7 +152,7 @@ Version:        ${RPM_VERSION}
 Release:        ${RELEASE_NUM}%{?dist}
 Summary:        Configure and launch the official OpenAI Codex / ChatGPT desktop apps
 License:        AGPL-3.0-only
-URL:            https://github.com/BigPizzaV3/CodexPlusPlus
+URL:            https://github.com/20km-shimakaze/AcronPlusPlus
 Requires:       gtk3
 Requires:       webkit2gtk4.1
 Requires:       libsoup3
@@ -162,13 +162,13 @@ Requires:       dbus-libs
 Requires:       alsa-lib
 
 %description
-Codex++ configures and launches OpenAI Codex / ChatGPT desktop apps.
+Acron++ configures and launches OpenAI Codex / ChatGPT desktop apps.
 It provides provider switching, protocol conversion, session management,
 and UI enhancements via Chromium DevTools Protocol and a local helper service,
 without modifying the official app.asar or installation directory.
 
 %install
-install -Dm755 "${binary}" "%{buildroot}/usr/bin/codex-plus-plus"
+install -Dm755 "${binary}" "%{buildroot}/usr/bin/acron-plus-plus"
 install -d "%{buildroot}/usr/lib/${PACKAGE_NAME}"
 cp -r "${PROJECT_DIR}/dist" "%{buildroot}/usr/lib/${PACKAGE_NAME}/dist"
 if [ -f "${icon_src}" ]; then
@@ -196,7 +196,7 @@ if [ -d /usr/share/applications ]; then
 fi
 
 %files
-/usr/bin/codex-plus-plus
+/usr/bin/acron-plus-plus
 /usr/lib/${PACKAGE_NAME}/dist
 /usr/share/applications/${PACKAGE_NAME}.desktop
 /usr/share/icons/hicolor/512x512/apps/${PACKAGE_NAME}.png

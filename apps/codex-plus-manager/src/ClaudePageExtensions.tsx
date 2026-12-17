@@ -23,15 +23,15 @@ const marketMemo: { entries: PageMarketEntry[] | null } = { entries: null };
 
 /**
  * Claude 页面扩展：注入 Claude 页面的包，格式和扩展市场（BigPizzaV3/claude-mom-extensions）与 ClaudeMom 相同，
- * 装好的放在 Codex++ 自己的状态目录里。两种格式在同一个列表里：页面扩展（manifest.json，js / css）和
- * Codex++ 拓展包（codexpp.json，带页面接口、配置和后台）。完整功能模式由本地服务注入，刷新页面即生效；
+ * 装好的放在 Acron++ 自己的状态目录里。两种格式在同一个列表里：页面扩展（manifest.json，js / css）和
+ * Acron++ 拓展包（codexpp.json，带页面接口、配置和后台）。完整功能模式由本地服务注入，刷新页面即生效；
  * 补丁副本里拓展包也是刷新页面生效，页面扩展要重启补丁版。
  */
 export type ClaudeExtensionPane = "installed" | "market";
 
 /**
  * 胶囊和 Codex 那边一样一排：「已安装」「扩展市场」。「已安装」里除了这里的列表，拓展页还会在下面接着列出
- * Codex++ 拓展目录里适配 Claude 的拓展包（`packageCount` 是它们的数量，算进「已安装」的计数里）。
+ * Acron++ 拓展目录里适配 Claude 的拓展包（`packageCount` 是它们的数量，算进「已安装」的计数里）。
  */
 export function ClaudePageExtensions({ search, onSearchChange, delivery, pane, onPaneChange, packageCount, visiblePackageCount, onClearSearch, onPageStatus, onOpenUrl, notify, children }: {
   search: string;
@@ -41,7 +41,7 @@ export function ClaudePageExtensions({ search, onSearchChange, delivery, pane, o
   pane: ClaudeExtensionPane;
   onPaneChange: (pane: ClaudeExtensionPane) => void;
   packageCount: number;
-  /** 搜索过滤后当前可见的 Codex++ 拓展包数量；用于判断是否整页无搜索结果。 */
+  /** 搜索过滤后当前可见的 Acron++ 拓展包数量；用于判断是否整页无搜索结果。 */
   visiblePackageCount?: number;
   onClearSearch?: () => void;
   /** Claude 页面回报的各拓展加载结果（按脚本 key），拓展页拿去标自己那几行。 */
@@ -276,13 +276,13 @@ export function ClaudePageExtensions({ search, onSearchChange, delivery, pane, o
           <span
             aria-label={action.kind === "builtin" ? t("已内置") : t("已安装")}
             className="ext-market-row-action ext-market-row-installed ext-install-pill"
-            title={action.kind === "builtin" ? t("随 Codex++ 打包，在「已安装」里开关") : tf("已安装 {0}", [entry.version])}
+            title={action.kind === "builtin" ? t("随 Acron++ 打包，在「已安装」里开关") : tf("已安装 {0}", [entry.version])}
           >
             <Check aria-hidden="true" />
             <span>{action.kind === "builtin" ? t("已内置") : t("已安装")}</span>
           </span>
         )}
-        status={action.kind === "update" ? { text: t("可更新"), highlight: true, title: tf("当前 {0}", [action.from]) } : action.kind === "builtin" ? { text: t("已内置"), title: t("随 Codex++ 打包，在「已安装」里开关") } : null}
+        status={action.kind === "update" ? { text: t("可更新"), highlight: true, title: tf("当前 {0}", [action.from]) } : action.kind === "builtin" ? { text: t("已内置"), title: t("随 Acron++ 打包，在「已安装」里开关") } : null}
       />
     );
   };

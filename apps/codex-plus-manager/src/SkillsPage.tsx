@@ -26,7 +26,7 @@ import { SkillInPlaceUpdateDrawer, type SkillUpdatePreview } from "./SkillInPlac
 import { SkillVersionPicker, type VersionTask } from "./SkillVersionPicker";
 import { ok, sourceLabel, SkillBackupsDrawer, SkillDetailDrawer, SkillRepoDrawer, type DetailTab, type Notify, type Repo, type RepoInspection, type Result, type Skill, type SkillBackup, type SkillBundleImportResult, type SkillMatchContext, type SkillPayload, type SourceApplyResult } from "./SkillDrawers";
 
-const SKILL_GROUP_STORAGE_KEY = "codex-plus-plus.skill-groups.v1";
+const SKILL_GROUP_STORAGE_KEY = "acron-plus-plus.skill-groups.v1";
 const skillPageCache: {
   value: SkillPayload | null;
   localStartedAt: number;

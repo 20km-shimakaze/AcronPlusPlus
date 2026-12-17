@@ -6,7 +6,7 @@ use codex_plus_core::remote_control::jiajia::store::{ChatMessage, DoneReports, S
 use serde_json::{Value, json};
 
 fn view(runtime: &str, turns: Value, requests: Value) -> Value {
-    json!({ "threadId": "t", "title": "修插件", "cwd": "/Users/me/CodexPlusPlus", "runtime": runtime, "turns": turns, "requests": requests })
+    json!({ "threadId": "t", "title": "修插件", "cwd": "/Users/me/AcronPlusPlus", "runtime": runtime, "turns": turns, "requests": requests })
 }
 
 fn approval(id: u64, command: &str) -> Value {
@@ -359,12 +359,12 @@ fn focus_thread_tool_only_works_when_the_user_spoke_from_weixin() {
 fn thread_views_are_summarized_for_the_model() {
     use codex_plus_core::remote_control::jiajia::tools::{relative_time, summarize_view};
     let view = json!({
-        "title": "修插件", "cwd": "/Users/me/CodexPlusPlus", "runtime": "active", "controls": { "model": "deepseek-flash" },
+        "title": "修插件", "cwd": "/Users/me/AcronPlusPlus", "runtime": "active", "controls": { "model": "deepseek-flash" },
         "turns": [
             { "turnId": "a", "status": "completed", "items": [
                 { "type": "userMessage", "text": "修一下透明度" },
                 { "type": "commandExecution", "command": ["npm", "test"], "status": "failed" },
-                { "type": "fileChange", "changes": [{ "path": "/Users/me/CodexPlusPlus/src/a.ts" }, { "path": "/Users/me/CodexPlusPlus/src/b.ts" }] },
+                { "type": "fileChange", "changes": [{ "path": "/Users/me/AcronPlusPlus/src/a.ts" }, { "path": "/Users/me/AcronPlusPlus/src/b.ts" }] },
                 { "type": "agentMessage", "text": "改好了" }
             ] },
             { "turnId": "b", "status": "failed", "error": { "message": "上游 502" }, "items": [] }

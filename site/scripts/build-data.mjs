@@ -3,7 +3,6 @@
    官网构建期数据脚本
    从仓库 CHANGELOG.md 提取最近版本条目，写入 site/data/releases.json，
    作为「最新动态」板块的内容（版本权威来源是 GitHub Releases）。
-   赞助商不在这里：页面运行时直接读远端清单，没有构建期快照。
    用法：node site/scripts/build-data.mjs
    ============================================================ */
 

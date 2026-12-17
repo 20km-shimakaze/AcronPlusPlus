@@ -1,7 +1,7 @@
-//! 「工作位置：WSL」时把 Codex++ 写在 Windows 侧 CODEX_HOME 的配置同步一份到 WSL 侧（#3235）。
+//! 「工作位置：WSL」时把 Acron++ 写在 Windows 侧 CODEX_HOME 的配置同步一份到 WSL 侧（#3235）。
 //!
 //! Codex 桌面版选了 WSL 工作位置后，会在 WSL 里另起一个 app-server，它的 `CODEX_HOME` 是
-//! WSL 里的 `~/.codex`，和 Windows 侧那份是两个目录。Codex++ 写的模型目录（`model_catalog_json`）、
+//! WSL 里的 `~/.codex`，和 Windows 侧那份是两个目录。Acron++ 写的模型目录（`model_catalog_json`）、
 //! 供应商（`model_providers`）、插件启用列表（`[plugins]`）和 hooks 信任记录（`[hooks.state]`）
 //! 都只在 Windows 侧，于是 WSL 下模型、插件、hooks 一起消失。
 //!
@@ -978,7 +978,7 @@ fn sync_if_changed(windows_home: &Path) {
     record(&result, Some(fingerprint));
 }
 
-/// Codex++ 写完 Windows 侧配置后顺手同步（不阻塞调用方；非 Windows 或开关关着时什么都不做）。
+/// Acron++ 写完 Windows 侧配置后顺手同步（不阻塞调用方；非 Windows 或开关关着时什么都不做）。
 pub fn sync_after_codex_write(windows_home: &Path) {
     if !cfg!(windows) {
         return;
@@ -990,7 +990,7 @@ pub fn sync_after_codex_write(windows_home: &Path) {
 }
 
 /// 管理器运行期间（仅 Windows）每半分钟核对一次：hooks 信任、插件启用这类记录由 Codex 自己写，
-/// 不经 Codex++，只能靠定期比对指纹发现。开关关着时只读一次设置。
+/// 不经 Acron++，只能靠定期比对指纹发现。开关关着时只读一次设置。
 pub fn start_codex_wsl_sync_watch() {
     static STARTED: OnceLock<()> = OnceLock::new();
     if !cfg!(windows) || STARTED.set(()).is_err() {

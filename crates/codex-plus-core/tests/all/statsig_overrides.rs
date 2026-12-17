@@ -153,8 +153,8 @@ fn statsig_config_ships_catalog_for_feature_lab() {
     assert_eq!(provider_page["risk"], json!("high"));
     assert!(provider_page["defaultOverride"].is_null());
     assert!(
-        provider_page["note"].as_str().is_some_and(|note| note.contains("Codex++")),
-        "要提示和 Codex++ 供应商页的冲突"
+        provider_page["note"].as_str().is_some_and(|note| note.contains("Acron++")),
+        "要提示和 Acron++ 供应商页的冲突"
     );
 }
 

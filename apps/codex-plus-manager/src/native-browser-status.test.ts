@@ -4,7 +4,7 @@ import { test } from "node:test";
 import vm from "node:vm";
 import { readAppSource } from "./app-source.test-helper.ts";
 
-// 原生浏览器状态只在 Codex 的 Codex++ 设置页里显示（46-service-settings.js），文案也只有那一份。
+// 原生浏览器状态只在 Codex 的 Acron++ 设置页里显示（46-service-settings.js），文案也只有那一份。
 const codexSettingsSource = () => readFile(new URL("../../../assets/inject/renderer-inject/46-service-settings.js", import.meta.url), "utf8");
 const codexCatalogPage = () => readFile(new URL("../../../assets/inject/renderer-inject/40-backend-settings.js", import.meta.url), "utf8");
 

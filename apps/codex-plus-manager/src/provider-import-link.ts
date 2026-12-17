@@ -31,7 +31,7 @@ function publicFields(entry: GatewayPoolEntry) {
 // 只接受原生生成器按约定返回的字段，不把错误信息、意外附带的参数或重复的 Key 写入剪贴板。
 function matchesProviderLink(link: string, input: NonNullable<ReturnType<typeof publicFields>>) {
   const url = parseUrl(link);
-  if (!url || !link.startsWith("codexplusplus://v1/import/provider?") || url.hash) return false;
+  if (!url || !link.startsWith("acronplusplus://v1/import/provider?") || url.hash) return false;
   const expected = new Map(Object.entries({ name: input.name, baseUrl: input.baseUrl, apiKey: placeholder, wireApi: input.wireApi, target: "pool" }));
   if (input.model) expected.set("model", input.model);
   if (input.modelList) expected.set("models", input.modelList.replaceAll("\n", ","));

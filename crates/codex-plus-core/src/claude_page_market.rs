@@ -1,7 +1,7 @@
 //! Claude 页面扩展市场：和 ClaudeMom 读同一份市场目录——BigPizzaV3/claude-mom-extensions 的 dist 分支上的
 //! market.json（官方审核的和打了 topic 的社区扩展）。按条目里固定的提交逐个下载清单列出的文件，
 //! 再交给 claude-local 的 `extensions::import` 校验安装。GitHub 读不到时走 jsDelivr。
-//! 规则与 ClaudeMom 的 market.rs 一致；这边的区别只是请求走 Codex++ 的代理设置。
+//! 规则与 ClaudeMom 的 market.rs 一致；这边的区别只是请求走 Acron++ 的代理设置。
 
 use std::path::Path;
 use std::time::Duration;
@@ -89,7 +89,7 @@ async fn get(urls: &[String]) -> Result<Vec<u8>> {
     for url in urls {
         let attempt = async {
             let client = crate::http_client::proxied_client_for_url_with_timeouts(
-                "CodexPlusPlus/claude-page-market",
+                "AcronPlusPlus/claude-page-market",
                 url,
                 CONNECT_TIMEOUT,
                 TOTAL_TIMEOUT,

@@ -151,7 +151,7 @@ const SHOTS = {
   "usage-stats": async () => { await open("gatewayUsage", 2200); await save("usage-stats", { settle: 1400 }); },
   "usage-requests": async () => { await open("requestLog", 2200); await save("usage-requests", { settle: 1400 }); await guide("requestLog"); },
   "computer-use": async () => { await open("computerUse", 2000); await save("computer-use", { settle: 1400 }); await guide("computerUse", { maxBottom: 640 }); },
-  // 「万物皆拓展 → 本地」：本地拓展和内置拓展摘要（内置拓展的开关在 Codex 里的 Codex++ 设置页）。
+  // 「万物皆拓展 → 本地」：本地拓展和内置拓展摘要（内置拓展的开关在 Codex 里的 Acron++ 设置页）。
   "ext-local": async () => {
     await openExtensions(); await click("本地", "Local", { selector: "[role=tab],button" });
     await save("ext-local", { settle: 1200 }); await guide("extLocal");

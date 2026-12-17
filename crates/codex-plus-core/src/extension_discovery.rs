@@ -81,7 +81,7 @@ impl Endpoints {
     }
 
     fn client(&self) -> anyhow::Result<reqwest::Client> {
-        let agent = format!("Codex++/{}", crate::version::VERSION);
+        let agent = format!("Acron++/{}", crate::version::VERSION);
         if self.api.starts_with("https://") {
             crate::http_client::proxied_client_for_url_with_timeouts(
                 &agent,
@@ -156,9 +156,9 @@ pub struct CommunityEntry {
     pub screenshots: Vec<String>,
     #[serde(default)]
     pub keywords: Vec<String>,
-    /// 整数表示拓展 API 版本，字符串表示 Codex++ 的 semver 范围。
+    /// 整数表示拓展 API 版本，字符串表示 Acron++ 的 semver 范围。
     pub engine: Value,
-    /// 本机拓展 API 或 Codex++ 版本满足 `engines.codexpp`。
+    /// 本机拓展 API 或 Acron++ 版本满足 `engines.codexpp`。
     pub compatible: bool,
     /// 默认分支清单声明的能力；实际安装版本的权限在 prepare 时重新读。
     pub permissions: Value,
@@ -462,7 +462,7 @@ pub fn safety_profile(permissions: &Value) -> Value {
         return json!({
             "level": "readonly",
             "label": "只读本地",
-            "summary": "仅在界面运行并读取 Codex++ 白名单本地只读数据，不改写请求或启动后台进程"
+            "summary": "仅在界面运行并读取 Acron++ 白名单本地只读数据，不改写请求或启动后台进程"
         });
     }
 
@@ -767,8 +767,8 @@ impl CuratedFilter {
         }
         let owner_official = self.official_owners.iter().any(|owner| owner.eq_ignore_ascii_case(&entry.owner));
         let text = format!("{} {} {}", entry.name, entry.description, entry.author).to_lowercase();
-        if !owner_official && ["官方", "official", "codex++ 出品", "codex++出品"].iter().any(|word| text.contains(word)) {
-            warnings.push("自称官方，但不是 Codex++ 官方仓库".to_string());
+        if !owner_official && ["官方", "official", "acron++ 出品", "acron++出品"].iter().any(|word| text.contains(word)) {
+            warnings.push("自称官方，但不是 Acron++ 官方仓库".to_string());
         }
         warnings
     }
@@ -804,7 +804,7 @@ struct DiscoveryCache {
     problems: Vec<String>,
 }
 
-/// 社区拓展的本地文件都在 Codex++ 用户脚本配置目录下。
+/// 社区拓展的本地文件都在 Acron++ 用户脚本配置目录下。
 #[derive(Debug, Clone)]
 pub struct CommunityStore {
     config_dir: PathBuf,
@@ -1014,12 +1014,12 @@ impl CommunityStore {
         if !entry.compatible {
             if let Some(range) = entry.engine.as_str() {
                 bail!(
-                    "这个拓展需要 Codex++ {range}，当前版本为 {}",
+                    "这个拓展需要 Acron++ {range}，当前版本为 {}",
                     crate::extension_semver::codexpp_version()
                 );
             }
             bail!(
-                "这个拓展需要拓展 API v{}，当前 Codex++ 提供 v{}，请先升级 Codex++",
+                "这个拓展需要拓展 API v{}，当前 Acron++ 提供 v{}，请先升级 Acron++",
                 entry.engine,
                 EXTENSION_API_VERSION
             );
@@ -1783,7 +1783,7 @@ pub fn build_remix_prompt(
         .filter(|text| !text.is_empty())
         .unwrap_or("请先总结它目前的功能与可定制点，再问我想改成什么样子");
     format!(
-        "我基于 {origin} 克隆了一份 Codex++ 拓展草稿「{new_name}」（id: `{new_id}`）。\n\
+        "我基于 {origin} 克隆了一份 Acron++ 拓展草稿「{new_name}」（id: `{new_id}`）。\n\
 请使用 codex_plus_extensions 工具先调用 codexpp_extension_read(id: \"{new_id}\", select: true) 读取并绑定这个拓展的源码，然后按以下需求改造它：\n\
 {goal}\n\
 改完后用 codexpp_extension_screenshot 截图确认效果；如果我满意，可以顺便把截图保存成预览图（saveAs: \"assets/preview.png\", setPreview: true）。"

@@ -205,7 +205,7 @@ async fn fetch_one_at(
         return Err("没有 Key".to_string());
     }
     // 余额查询属于这个供应商：按它自己的代理设置发（#2775）。
-    let client = crate::http_client::proxied_client_for_relay("CodexPlusPlus", relay)
+    let client = crate::http_client::proxied_client_for_relay("AcronPlusPlus", relay)
         .map_err(|error| format!("{error:#}"))?;
     let response = client
         .get(url)
@@ -288,7 +288,7 @@ mod tests {
         // 共享供应商卡片的余额来源（#2793）：DeepSeek 这类走余额接口，不当中转站识别；中转站不走。
         assert!(has_balance_api(&relay("https://api.deepseek.com")));
         assert!(has_balance_api(&relay("https://api.siliconflow.cn/v1")));
-        assert!(!has_balance_api(&relay("https://jojocode.com/v1")));
+        assert!(!has_balance_api(&relay("https://relay.example.test/v1")));
     }
 
     fn relay_probe(kind: &str, remaining: Option<f64>) -> crate::relay_billing::RelayBillingProbe {
@@ -316,8 +316,8 @@ mod tests {
     fn relay_balances_come_from_the_billing_probe() {
         // 托盘「余额」和卡片同一来源：中转站也要列出，不能说「没有可以查询余额的供应商」。
         let provider = RelayProfile {
-            id: "jojo".to_string(),
-            name: "jojo".to_string(),
+            id: "relaydemo".to_string(),
+            name: "relaydemo".to_string(),
             ..relay("https://relay.example/v1")
         };
         let wallet = relay_balance(&provider, &relay_probe("wallet", Some(12.5))).unwrap();

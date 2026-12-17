@@ -1,24 +1,25 @@
-// Codex++ 更新提醒偏好（#1272）：「启动时自动检查更新」默认开，「跳过此版本」默认空；
-// 两个键都要能整份保存，也要能经 `store.update()` 部分更新（管理器单独写入跳过的版本）。
+// 保留旧配置字段以兼容已有文件。应用不会根据这些字段启动更新。
 use codex_plus_core::settings::{BackendSettings, SettingsStore};
 use serde_json::json;
 
 #[test]
-fn update_reminder_defaults_keep_old_behavior() {
+fn update_checks_and_downloads_default_to_off() {
     let defaults = BackendSettings::default();
-    assert!(defaults.update_auto_check);
+    assert!(!defaults.update_auto_check);
+    assert!(!defaults.update_auto_download);
     assert!(defaults.update_skipped_version.is_empty());
 
     let raw = serde_json::to_value(&defaults).unwrap();
-    assert_eq!(raw["updateAutoCheck"], json!(true));
+    assert_eq!(raw["updateAutoCheck"], json!(false));
     assert_eq!(raw["updateSkippedVersion"], json!(""));
 
-    // 旧 settings.json 没有这两个键：升级后仍自动检查、不跳过任何版本。
+    // 旧 settings.json 没有这两个键：默认关闭检查和下载。
     let settings: BackendSettings = serde_json::from_value(json!({
         "enhancementsEnabled": true,
     }))
     .unwrap();
-    assert!(settings.update_auto_check);
+    assert!(!settings.update_auto_check);
+    assert!(!settings.update_auto_download);
     assert!(settings.update_skipped_version.is_empty());
 }
 
@@ -48,12 +49,12 @@ fn update_reminder_round_trips_and_partial_updates() {
     assert_eq!(raw["updateSkippedVersion"], json!("v1.12.0"));
 }
 
-// 「有可用更新时自动下载」默认开（只下载不安装）；旧 settings.json 没有这个键时也是开；能部分更新。
+// 旧文件没有该键时保持关闭，仍可部分更新旧配置。
 #[test]
-fn update_auto_download_defaults_on_and_partial_updates() {
-    assert!(BackendSettings::default().update_auto_download);
+fn update_auto_download_defaults_off_and_partial_updates() {
+    assert!(!BackendSettings::default().update_auto_download);
     let settings: BackendSettings = serde_json::from_value(json!({ "updateAutoCheck": true })).unwrap();
-    assert!(settings.update_auto_download);
+    assert!(!settings.update_auto_download);
 
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("settings.json");
@@ -63,4 +64,10 @@ fn update_auto_download_defaults_on_and_partial_updates() {
     assert!(!store.load().unwrap().update_auto_download);
     let raw: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     assert_eq!(raw["updateAutoDownload"], json!(false));
+}
+
+#[tokio::test]
+async fn application_update_checker_is_disabled() {
+    let error = codex_plus_core::update::check_for_update("0.0.0").await.unwrap_err();
+    assert!(error.to_string().contains("已禁用"));
 }

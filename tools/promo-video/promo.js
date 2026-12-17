@@ -1,4 +1,4 @@
-// Codex++ 宣传片：整片是时间 t 的纯函数，window.__seek(t) 把画面摆到第 t 秒。
+// Acron++ 宣传片：整片是时间 t 的纯函数，window.__seek(t) 把画面摆到第 t 秒。
 // 渲染脚本逐帧调用 __seek 截图；直接用浏览器打开则可预览播放（带配乐）。
 (() => {
   const DURATION = 120;
@@ -107,7 +107,7 @@
   }
 
   // —————————— 截图窗口 ——————————
-  function makeWin(name, w, { base = [1440, 900], title = "Codex++" } = {}) {
+  function makeWin(name, w, { base = [1440, 900], title = "Acron++" } = {}) {
     const k = w / base[0];
     const bh = base[1] * k;
     const el = div("win");
@@ -551,7 +551,7 @@
         t0: 77.5, t1: 84, shot: "usage", step: "04 · 统计", title: "花了多少，<br>一眼看清",
         side: `<div class="kpis"><div class="kpi"><small>估算费用</small><b data-count="30.50" data-fmt="¥">0</b></div><div class="kpi"><small>Tokens</small><b data-count="8.8" data-fmt="M">0</b></div><div class="kpi"><small>缓存命中</small><b data-count="62" data-fmt="%">0</b></div><div class="kpi"><small>成功率</small><b data-count="99.1" data-fmt="%1">0</b></div></div>${li(["按天看费用、token、缓存与调用", "按 Agent、供应商、模型拆开看"])}`,
         cams: () => [[0.3, {}], [0.9, { ...center(R("usage", "kpi")), z: 1.4 }], [2.6, { ...center(R("usage", "kpi")), z: 1.4 }], [3.3, { ...center(R("usage", "chart")), z: 1.38 }], [6.4, { ...center(R("usage", "chart")), z: 1.38 }]],
-        marks: () => [{ r: R("usage", "kpi"), t0: 1.0, t1: 2.6, tip: "经 Codex++ 的每次调用都记账" }],
+        marks: () => [{ r: R("usage", "kpi"), t0: 1.0, t1: 2.6, tip: "经 Acron++ 的每次调用都记账" }],
       },
       {
         t0: 84, t1: 88, shot: "requests", step: "04 · 请求日志", title: "每条请求，<br>都有据可查",
@@ -637,7 +637,7 @@
     const list = $(".ed-list", root), toml = $(".ed-toml", root), json = $(".ed-json", root), arrow = $(".flow-arrow", root);
     const listCode = $(".code", list), tomlCode = $(".code", toml), jsonCode = $(".code", json);
     const LINES = [["deepseek-v4-pro", "[1M]"], ["your-model", "[200K]"], ["another-model", "[128000]"]];
-    const TOML = [`<span class="c"># Codex++ 写入的指针</span>`, `<span class="k">model_catalog_json</span> = <span class="s">"~/.codex/model-catalogs/relay-default.json"</span>`];
+    const TOML = [`<span class="c"># Acron++ 写入的指针</span>`, `<span class="k">model_catalog_json</span> = <span class="s">"~/.codex/model-catalogs/relay-default.json"</span>`];
     const JSONL = [
       `{ <span class="s">"models"</span>: [`,
       `  { <span class="s">"slug"</span>: <span class="s">"deepseek-v4-pro"</span>, <span class="k">"context_window"</span>: <span class="n">1000000</span> },`,

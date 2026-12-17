@@ -1,10 +1,10 @@
 /** 启动引导只读取现有配置：Codex 直连当前用的供应商是否就绪，以及对它发一次真实请求的测试结果。 */
-export const SETUP_STORAGE_KEY = "codex-plus-plus.setup";
+export const SETUP_STORAGE_KEY = "acron-plus-plus.setup";
 /**
  * 旧版「使用模式」问卷的本地记录。使用模式已经取消（所有功能始终显示），这条记录只用来认出老用户：
  * 答过那份问卷的人不再被自动弹出的向导打断。
  */
-export const LEGACY_FOCUS_STORAGE_KEY = "codex-plus-plus.agent-focus";
+export const LEGACY_FOCUS_STORAGE_KEY = "acron-plus-plus.agent-focus";
 const SETUP_VERSION = 1;
 
 /** completed：走完了；dismissed：关掉不再显示；later：向导出现过、还没做完，侧栏留着进度卡。 */

@@ -242,7 +242,7 @@ through the rebase. Upstream session-header forwarding, official-login
 transport, aggregate routing, and deliberate removal of channel protection
 remain intact.
 
-The fix for [comment 6150422715](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2411#issuecomment-6150422715)
+The fix for [comment 6150422715](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2411#issuecomment-6150422715)
 now changes the actual exec-negotiation path in `protocol_proxy.rs`:
 
 - Preserve delta-seconds, and parse HTTP-date with the already-locked
@@ -316,7 +316,7 @@ The complete Core command was:
 cargo test --offline --locked --no-fail-fast -j 2 -p codex-plus-core -- --test-threads=1
 ```
 
-Both CI jobs belong to [run 38556910278](https://github.com/BigPizzaV3/CodexPlusPlus/actions/runs/38556910278),
+Both CI jobs belong to [run 38556910278](https://github.com/20km-shimakaze/AcronPlusPlus/actions/runs/38556910278),
 whose head is exactly `87054cc`. Earlier CI on `e5ebafb` is not used as
 evidence for this implementation. Any subsequent documentation-only head
 must be distinguished from this tested implementation head.

@@ -1896,7 +1896,7 @@ pub fn activate_visible_process_window(process_id: u32) -> bool {
 }
 
 #[cfg(windows)]
-pub(crate) fn apply_codexplusplus_taskbar_to_process_window(process_id: u32) -> bool {
+pub(crate) fn apply_acronplusplus_taskbar_to_process_window(process_id: u32) -> bool {
     let Some(hwnd) = visible_window_for_process(process_id) else {
         return false;
     };

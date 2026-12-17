@@ -12,7 +12,7 @@
    *
    * 本页编辑直连供应商（官方 / 官方+API / 纯 API）与聚合供应商（故障转移 / 模型聚合：成员、权重、
    * 策略、路由、默认成员、审批成员，同样用共用函数归一化与校验）；本地服务接管条目只能「使用」。
-   * 直连供应商的模型路由、请求头、兼容选项仍在管理器里编辑（「在 Codex++ 中打开」）。
+   * 直连供应商的模型路由、请求头、兼容选项仍在管理器里编辑（「在 Acron++ 中打开」）。
    *
    * 页面 DOM 每次打开重建，状态只放在 codexPlusProviderPageState 里（见 01-registry 的生命周期约定）。
    */
@@ -807,8 +807,8 @@
       `<button type="button" class="codex-plus-action-button" data-codex-provider-action="delete" data-danger="true" ${busy || isActive ? "disabled" : ""}>删除</button>`));
     if (!canEdit) {
       return `${header}${statusBanner}${codexPlusProviderCard("编辑", codexPlusProviderActionLine("由本地服务维护",
-        "这是 Codex++ 本地服务接管 Codex 时生成的条目，由本地服务维护，这里只能切换。",
-        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Codex++ 中打开</button>'))}`;
+        "这是 Acron++ 本地服务接管 Codex 时生成的条目，由本地服务维护，这里只能切换。",
+        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Acron++ 中打开</button>'))}`;
     }
     if (!editable) return `${header}${statusBanner}${renderCodexPlusProviderAggregateDetail(draft)}${dangerCard}`;
     const mode = codexPlusProviderModeKey(draft);
@@ -856,8 +856,8 @@
           ${codexPlusProviderLine("auth.json", `<textarea class="codex-plus-provider-input codex-plus-provider-code" rows="4" data-codex-provider-file="auth" spellcheck="false">${escapeHtml(draft.authContents || "")}</textarea>`, "", true)}
         </div>
       </details>
-      ${codexPlusProviderCard("更多设置", codexPlusProviderActionLine("模型路由、请求头、兼容选项", "这些高级项在 Codex++ 管理器里编辑。",
-        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Codex++ 中打开</button>'))}
+      ${codexPlusProviderCard("更多设置", codexPlusProviderActionLine("模型路由、请求头、兼容选项", "这些高级项在 Acron++ 管理器里编辑。",
+        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Acron++ 中打开</button>'))}
       ${dangerCard}`;
   }
 
@@ -997,7 +997,7 @@
       ].join("") : "";
       memory = codexPlusProviderCard("记忆", [
         codexPlusProviderActionLine("记忆成员",
-          "指定后，Codex++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。",
+          "指定后，Acron++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。",
           codexPlusProviderMenu("agg-memory", memRelayId, [["", "不单独指定"], ...memberOptions], "记忆成员")),
         stageLines,
       ].join(""));
@@ -1072,7 +1072,7 @@
     // 和管理器「连接与供应商」一样：连接方式（聚合 / 直连）+ 一份供应商列表。
     // 聚合时列共享供应商，每家一个开关（打开的合在一起给 Codex 用）；直连时列 Codex 自己的直连供应商，点「使用」换一家。
     // 看哪一类跟着连接方式走（state.tab），别处改了连接方式，轮询重读后这里也跟着换。
-    // 页面在 Codex++ 里面打开（左边是 Codex++ 的分组栏），这里照原生设置的子页做两层：
+    // 页面在 Acron++ 里面打开（左边是 Acron++ 的分组栏），这里照原生设置的子页做两层：
     // 先是列表页（连接方式、默认模型、登录身份、供应商列表），点一家进它的详情页，「← 供应商」回列表。
     const gatewayMode = state.data?.gatewayMode === true;
     const view = state.view === "detail" && state.detailKind ? "detail" : "list";
@@ -1292,7 +1292,7 @@
       !enabled && (mode === "aggregate" || !isChatgpt) ? '<span class="codex-plus-provider-badge" data-tone="off">已停用</span>' : "",
       folded ? `<span class="codex-plus-provider-badge">${mode === "direct" ? "仅聚合" : "仅直连"}</span>` : "",
       !folded && mode === "direct" && profile && codexPlusProviderEditingApi.relayProviderView(profile) !== "direct"
-        ? '<span class="codex-plus-provider-badge" data-tone="warn" title="这一家需要 Codex++ 转发或转换协议，关掉 Codex++ 后无法直连">需 Codex++</span>' : "",
+        ? '<span class="codex-plus-provider-badge" data-tone="warn" title="这一家需要 Acron++ 转发或转换协议，关掉 Acron++ 后无法直连">需 Acron++</span>' : "",
       entry?.owner && entry.owner !== "codex" ? `<span class="codex-plus-provider-badge">来自 ${escapeHtml(entry.owner === "claude" ? "Claude" : entry.owner)}</span>` : "",
     ].join("");
     const muted = folded || (mode === "aggregate" ? !aggOn : (!isChatgpt && !enabled));
@@ -1422,7 +1422,7 @@
     const aggregate = mode === "aggregate";
     // 「+ 新建」：聚合时加共享供应商；直连时加直连供应商，或直连专用的模型聚合 / 故障转移。
     const newOptions = [
-      ...(aggregate ? [["shared", "添加供应商"]] : [["direct", "添加供应商"], ["model", "新建模型聚合"], ["failover", "新建故障转移"]]),
+      ...(aggregate ? [["shared", "自定义配置"]] : [["direct", "自定义配置"], ["model", "新建模型聚合"], ["failover", "新建故障转移"]]),
       ["toggle-others", codexPlusGatewayPageState.showOthers ? "隐藏其他 Agent 的供应商" : "显示其他 Agent 的供应商"],
     ];
     const model = codexPlusGatewayPageState.payload?.gateway?.bindings?.codex?.model || "";
@@ -1915,7 +1915,7 @@
     overlay.addEventListener("change", codexPlusProviderHandleChange);
     overlay.addEventListener("click", (event) => { void codexPlusProviderHandleClick(event); });
     mountCodexPlusPage(overlay, "provider");
-    // 最左边保留 Codex++ 的分组栏：这一页是在 Codex++ 页面里面打开的（40-backend-settings.js）。
+    // 最左边保留 Acron++ 的分组栏：这一页是在 Acron++ 页面里面打开的（40-backend-settings.js）。
     installCodexPlusEmbeddedNav(overlay);
     setCodexPlusSidebarNavActive(true, "provider");
     const state = codexPlusProviderPageState;

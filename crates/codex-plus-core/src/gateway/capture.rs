@@ -701,7 +701,7 @@ fn select_first_key(relay: &mut RelayProfile) -> String {
 }
 
 fn build_replay_http_client(target_url: &str) -> anyhow::Result<reqwest::Client> {
-    let ua = format!("CodexPlusPlus-Replay/{}", env!("CARGO_PKG_VERSION"));
+    let ua = format!("AcronPlusPlus-Replay/{}", env!("CARGO_PKG_VERSION"));
     if is_loopback_url(target_url) {
         let builder = reqwest::Client::builder()
             .user_agent(ua)

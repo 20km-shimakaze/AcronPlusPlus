@@ -252,7 +252,7 @@ async fn post(client: &Client, provider: Provider, url: Url, body: &Value) -> an
 pub async fn test(provider: Provider) -> anyhow::Result<Value> {
     let robot = with_store(|store, _| Ok(store.settings.robot(provider).clone()))?;
     ensure!(!robot.webhook.is_empty(), "请先保存机器人 Webhook");
-    let result = send(&client()?, provider, &robot, "Codex++ 测试通知", "机器人连接测试", None).await;
+    let result = send(&client()?, provider, &robot, "Acron++ 测试通知", "机器人连接测试", None).await;
     remember(provider, &robot.revision, &result);
     result?;
     status()
@@ -285,7 +285,7 @@ async fn deliver(client: &Client, provider: Provider, notice: Notice, lan_port: 
     let Ok(robot) = with_store(|store, _| Ok(store.settings.robot(provider).clone())) else { return };
     if !robot.enabled || robot.revision != notice.revision { return; }
     let title = match notice.kind {
-        EventKind::Waiting => "Codex++ 等待处理", EventKind::Done => "Codex++ 任务完成", EventKind::Failed => "Codex++ 任务出错",
+        EventKind::Waiting => "Acron++ 等待处理", EventKind::Done => "Acron++ 任务完成", EventKind::Failed => "Acron++ 任务出错",
     };
     let href = link(robot.link_network, notice.thread, lan_port);
     let label = if notice.kind == EventKind::Waiting { "查看并处理请求" } else { "查看会话" };
@@ -368,19 +368,19 @@ mod tests {
     fn signing_follows_each_platforms_timestamp_unit_and_input_order() {
         let href = format!("https://192.168.1.2:57361/#thread={THREAD}");
         let link = Some(("查看并处理请求", href.as_str()));
-        let (ding_url, ding_body) = request(Provider::DingTalk, &robot(DING), "Codex++ 测试通知", "消息", link, TIMESTAMP).unwrap();
+        let (ding_url, ding_body) = request(Provider::DingTalk, &robot(DING), "Acron++ 测试通知", "消息", link, TIMESTAMP).unwrap();
         let query: HashMap<_, _> = ding_url.query_pairs().collect();
         assert_eq!(query["timestamp"], "1700000000123");
         assert_eq!(query["sign"], "Ls6YXL72VGUqOIUTMz5OooisS8VeWrP0x+rN30juI8Q=");
         assert_eq!(ding_body["msgtype"], "markdown");
         assert!(ding_body["markdown"]["text"].as_str().unwrap().contains(&format!("[查看并处理请求]({href})")));
-        let (fs_url, fs_body) = request(Provider::Feishu, &robot(FEISHU), "Codex++ 测试通知", "消息", link, TIMESTAMP).unwrap();
+        let (fs_url, fs_body) = request(Provider::Feishu, &robot(FEISHU), "Acron++ 测试通知", "消息", link, TIMESTAMP).unwrap();
         assert_eq!(fs_url.as_str(), FEISHU);
         assert_eq!(fs_body["timestamp"], "1700000000");
         assert_eq!(fs_body["sign"], "p7jQQAwRH+waZB1I+OqmysAwmjZVKfbEC1Fpr/9O/Ns=");
         assert_eq!(fs_body.pointer("/content/post/zh_cn/content/1/0/href"), Some(&json!(href)));
         let unsigned = Robot { webhook: FEISHU.into(), ..Default::default() };
-        let (_, unsigned_body) = request(Provider::Feishu, &unsigned, "Codex++", "消息", None, TIMESTAMP).unwrap();
+        let (_, unsigned_body) = request(Provider::Feishu, &unsigned, "Acron++", "消息", None, TIMESTAMP).unwrap();
         assert!(unsigned_body.get("sign").is_none());
         assert!(unsigned_body.get("timestamp").is_none());
     }
@@ -439,7 +439,7 @@ mod tests {
         let mock = MockServer::start().await;
         for (provider, webhook, route, success) in [(Provider::DingTalk, DING, "ding", json!({"errcode":0})),
             (Provider::Feishu, FEISHU, "feishu", json!({"code":0}))] {
-            let (_, body) = request(provider, &robot(webhook), "Codex++", "测试", None, TIMESTAMP).unwrap();
+            let (_, body) = request(provider, &robot(webhook), "Acron++", "测试", None, TIMESTAMP).unwrap();
             Mock::given(method("POST")).and(path(format!("/{route}"))).and(body_json(&body))
                 .respond_with(ResponseTemplate::new(200).set_body_json(success)).expect(1).mount(&mock).await;
             post(&client().unwrap(), provider, format!("{}/{route}", mock.uri()).parse().unwrap(), &body).await.unwrap();

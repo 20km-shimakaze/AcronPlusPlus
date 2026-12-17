@@ -67,7 +67,7 @@
         level: "readonly",
         labelZh: "只读本地",
         labelEn: "Read-Only Local",
-        summaryZh: "仅在界面运行并读取 Codex++ 白名单本地只读数据，不改写请求。",
+        summaryZh: "仅在界面运行并读取 Acron++ 白名单本地只读数据，不改写请求。",
         summaryEn: "Runs in UI and reads whitelisted local read-only routes only.",
       };
     }
@@ -102,7 +102,7 @@
       params.set("channel", entry.channel);
     }
     params.set("source", "web-plaza");
-    return `codexplusplus://v1/extension/install?${params.toString()}`;
+    return `acronplusplus://v1/extension/install?${params.toString()}`;
   }
 
   function buildShareLink(repo) {
@@ -390,7 +390,7 @@
               </div>
               <p class="plaza-card-desc">${escapeHtml(entry.description || pick("暂无描述", "No description"))}</p>
               <div class="plaza-card-actions">
-                <a class="plaza-btn plaza-btn-primary" href="${escapeHtml(buildInstallDeepLink(entry))}">${pick("在 Codex++ 中安装", "Install in Codex++")}</a>
+                <a class="plaza-btn plaza-btn-primary" href="${escapeHtml(buildInstallDeepLink(entry))}">${pick("在 Acron++ 中安装", "Install in Acron++")}</a>
                 <button type="button" class="plaza-btn" data-open-detail="${escapeHtml(entry.repo)}">${pick("详情", "Details")}</button>
                 <button type="button" class="plaza-btn" data-copy-share="${escapeHtml(entry.repo)}">${pick("分享", "Share")}</button>
               </div>
@@ -437,12 +437,12 @@
       ${entry.preview ? `<img class="plaza-modal-preview" src="${escapeHtml(entry.preview)}" alt="${escapeHtml(entry.name)}" referrerpolicy="no-referrer">` : ""}
       <p style="margin:0">${escapeHtml(entry.description || pick("暂无描述", "No description"))}</p>
       ${summary ? `<p style="margin:0;color:#4b5263;font-size:0.86rem">${escapeHtml(summary)}</p>` : ""}
-      <p style="margin:0;color:#677085;font-size:0.84rem">${escapeHtml(pick("提示：点击下方「在 Codex++ 中安装」后，本地应用会先下载校验并列出完整权限，由你手动确认安装。", "Note: Clicking Install opens Codex++ and shows full permissions for your confirmation before installing."))}</p>
+      <p style="margin:0;color:#677085;font-size:0.84rem">${escapeHtml(pick("提示：点击下方「在 Acron++ 中安装」后，本地应用会先下载校验并列出完整权限，由你手动确认安装。", "Note: Clicking Install opens Acron++ and shows full permissions for your confirmation before installing."))}</p>
     `;
     footEl.innerHTML = `
       <a class="plaza-btn" href="${escapeHtml(entry.url)}" target="_blank" rel="noreferrer">GitHub ↗</a>
       <button type="button" class="plaza-btn" data-copy-share="${escapeHtml(entry.repo)}">${escapeHtml(pick("复制分享链接", "Copy Share Link"))}</button>
-      <a class="plaza-btn plaza-btn-primary" style="flex:0 0 auto" href="${escapeHtml(buildInstallDeepLink(entry))}">${escapeHtml(pick("在 Codex++ 中安装", "Install in Codex++"))}</a>
+      <a class="plaza-btn plaza-btn-primary" style="flex:0 0 auto" href="${escapeHtml(buildInstallDeepLink(entry))}">${escapeHtml(pick("在 Acron++ 中安装", "Install in Acron++"))}</a>
     `;
     backdrop.hidden = false;
   }
@@ -454,7 +454,7 @@
   }
 
   function renderAll() {
-    document.title = pick("Codex++ 拓展广场 · 万物皆拓展", "Codex++ Extensions Plaza");
+    document.title = pick("Acron++ 拓展广场 · 万物皆拓展", "Acron++ Extensions Plaza");
     renderCatalog();
   }
 

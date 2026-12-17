@@ -292,7 +292,7 @@ pub struct UserScriptManager {
     config_lock: Arc<Mutex<()>>,
     /// 后台设置文件。内置拓展里有对应设置字段的，启停就读写这里（见 [`Self::with_settings_path`]）。
     settings_path: Option<PathBuf>,
-    /// 随 Codex++ 发布的官方拓展包所在目录（来源 `bundled`），见 [`crate::bundled_extensions`]。
+    /// 随 Acron++ 发布的官方拓展包所在目录（来源 `bundled`），见 [`crate::bundled_extensions`]。
     bundled_dir: Option<PathBuf>,
 }
 
@@ -2061,7 +2061,7 @@ struct ExtensionPackage {
     error: Option<String>,
 }
 
-// 拓展配置项的声明、校验、默认值合并和密钥打码在 claude-local 里（ClaudeMom 与 Codex++ 共用一份规则）。
+// 拓展配置项的声明、校验、默认值合并和密钥打码在 claude-local 里（ClaudeMom 与 Acron++ 共用一份规则）。
 pub use claude_local::extensions::config::{
     ExtensionConfigField, SECRET_MASK, mask_secret_config, parse_extension_config_schema, resolve_extension_config,
 };
@@ -2084,7 +2084,7 @@ fn find_extension_readme(root: &std::path::Path) -> Option<PathBuf> {
         .find_map(|name| files.iter().find(|(file, _)| file == name).map(|(_, path)| path.clone()))
 }
 
-/// 拓展声明的一个模型工具（codexpp.json 的 `tools[]`），由 Codex++ 拓展 MCP 对外提供。
+/// 拓展声明的一个模型工具（codexpp.json 的 `tools[]`），由 Acron++ 拓展 MCP 对外提供。
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ExtensionTool {
     /// 拓展内的工具名：字母、数字、_、-。对外名为 `<拓展 id>__<name>`。
@@ -2115,8 +2115,8 @@ pub struct ExtensionGatewayMiddleware {
     pub timeout_secs: u64,
     /// 所属拓展的生效配置，作为 context.config 交给脚本。
     pub config: Value,
-    /// 请求中间件跑在哪一段：`request`（默认，Codex++ 自己的转换之前，改原始 Responses 请求）、
-    /// `upstream`（Codex++ 的压缩、路由、协议转换之后，改真正发给上游的请求体）或
+    /// 请求中间件跑在哪一段：`request`（默认，Acron++ 自己的转换之前，改原始 Responses 请求）、
+    /// `upstream`（Acron++ 的压缩、路由、协议转换之后，改真正发给上游的请求体）或
     /// `route`（轮换选好候选供应商之后，按拓展给的顺序重排 / 筛选候选）。
     #[serde(default)]
     pub stage: String,
@@ -2125,8 +2125,8 @@ pub struct ExtensionGatewayMiddleware {
     pub order: i64,
 }
 
-/// 拓展能用 `gateway.replaces` 关掉的 Codex++ 内置网关环节（关掉后拓展自己在 request / route / upstream /
-/// error / response 段里实现）。内置环节都能关；仍由 Codex++ 做的只有响应方向的协议转换（响应流中间件拿到的是
+/// 拓展能用 `gateway.replaces` 关掉的 Acron++ 内置网关环节（关掉后拓展自己在 request / route / upstream /
+/// error / response 段里实现）。内置环节都能关；仍由 Acron++ 做的只有响应方向的协议转换（响应流中间件拿到的是
 /// 转好的 Responses 事件）和官方登录凭据本身，原因见 EXTENSIONS.md「网关中间件」一节。
 pub const BUILTIN_GATEWAY_SEGMENTS: &[&str] = &[
     "builtin:local-compaction",
@@ -2153,22 +2153,22 @@ pub const BUILTIN_GATEWAY_SEGMENTS: &[&str] = &[
 /// 网关请求中间件的超时上限（秒）：它挡在每一次模型请求前面，不能太久。
 pub const EXTENSION_GATEWAY_MAX_TIMEOUT_SECS: u64 = 10;
 
-/// Codex++ 的用户脚本配置目录：Windows 为 `%APPDATA%\\Codex++`，其余为 `$XDG_CONFIG_HOME/Codex++`
-/// 或 `~/.config/Codex++`。管理器、启动器、本地代理、钩子分发共用这一份，不各自再算。
+/// Acron++ 的用户脚本配置目录：Windows 为 `%APPDATA%\\Acron++`，其余为 `$XDG_CONFIG_HOME/Acron++`
+/// 或 `~/.config/Acron++`。管理器、启动器、本地代理、钩子分发共用这一份，不各自再算。
 pub fn default_user_scripts_config_dir() -> PathBuf {
     if cfg!(windows) {
         if let Some(roaming) = std::env::var_os("APPDATA") {
-            return PathBuf::from(roaming).join("Codex++");
+            return PathBuf::from(roaming).join("Acron++");
         }
         if let Some(home) = crate::user_dirs::BaseDirs::new().map(|dirs| dirs.home_dir().to_path_buf()) {
-            return home.join("AppData").join("Roaming").join("Codex++");
+            return home.join("AppData").join("Roaming").join("Acron++");
         }
     }
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| crate::user_dirs::BaseDirs::new().map(|dirs| dirs.home_dir().join(".config")))
         .unwrap_or_else(|| PathBuf::from(".config"))
-        .join("Codex++")
+        .join("Acron++")
 }
 
 /// 默认用户脚本位置：内置目录在程序旁，用户目录在配置目录下。
@@ -2517,7 +2517,7 @@ pub struct ExtensionWrite {
     /// `files` 里从本机文件复制来的文本（打包产物等，不经模型逐字转写）：单个上限放宽到
     /// [`EXTENSION_COPIED_TEXT_MAX_BYTES`]，合计另算。
     pub copied_text: BTreeSet<String>,
-    /// 单个文本文件的上限，默认（None）是对话造拓展的 256 KiB。Codex++ 自己生成的包（dsh 配套拓展包里
+    /// 单个文本文件的上限，默认（None）是对话造拓展的 256 KiB。Acron++ 自己生成的包（dsh 配套拓展包里
     /// 夹着前端插件的打包产物）可以放宽；文本文件总量上限随之放宽到它的 2 倍（至少 1 MiB）。
     pub max_file_bytes: Option<usize>,
 }
@@ -2644,7 +2644,7 @@ static ASSET_CACHE: std::sync::LazyLock<Mutex<std::collections::HashMap<PathBuf,
 const EXTENSION_READ_MAX_TOTAL_BYTES: usize = 512 * 1024;
 
 /// 拓展包对应的脚本 key。
-/// 卸载拓展包用的废纸篓：macOS 是用户的 `~/.Trash`，其他系统放在 Codex++ 状态目录里（可找回）。
+/// 卸载拓展包用的废纸篓：macOS 是用户的 `~/.Trash`，其他系统放在 Acron++ 状态目录里（可找回）。
 pub fn default_extension_trash_dir() -> PathBuf {
     #[cfg(target_os = "macos")]
     if let Some(home) = std::env::var_os("HOME") {
@@ -2782,7 +2782,7 @@ pub const MANAGER_REPLACEABLE_PAGES: &[&str] = &[
     "overview", "relay", "multiLaunch", "relayEnvironment", "claude", "sessions", "context", "skills", "weixin",
     "dreamSkin", "pluginMarket", "recommendations", "agentCache", "agentCollaboration", "computerUse",
 ];
-/// 已经并进别的页面的旧 id（代理设置并进「连接与供应商」、推荐内容并进首页、皮肤急救并进「启动急救」）。
+/// 已经并进别的页面的旧 id（代理设置并进「连接与供应商」、皮肤急救并进「启动急救」）。
 /// 清单里写了不报错，但也不再顶替任何页面：不记进 `replaces`，界面上就不会声称它顶替了什么。
 pub const MANAGER_RETIRED_PAGES: &[&str] = &["relayEnvironment", "recommendations", "dreamSkin"];
 /// 拓展的设置页 / 管理器面板经 `codexPlusManager.call(route, payload)` 能调的数据路由（还要清单声明）。
@@ -2937,7 +2937,7 @@ fn parse_extension_manifest(
     {
         anyhow::bail!("清单的 id 必填，且只能包含字母、数字、- 和 _");
     }
-    // engines.codexpp：整数是拓展 API 版本；字符串是对 Codex++ 版本的 semver 范围（如 "^2.1"、">=2.1.0 <3"）。
+    // engines.codexpp：整数是拓展 API 版本；字符串是对 Acron++ 版本的 semver 范围（如 "^2.1"、">=2.1.0 <3"）。
     let mut engine_range = None;
     match raw.get("engines").and_then(|engines| engines.get("codexpp")) {
         None => {}
@@ -3069,12 +3069,12 @@ fn parse_extension_manifest(
         let ok = crate::extension_semver::satisfies(current, &range)
             .with_context(|| format!("engines.codexpp 的版本范围写法不对：{range}"))?;
         if !ok {
-            anyhow::bail!("需要 Codex++ {range}，当前是 {current}，请升级 Codex++ 或换用兼容的拓展版本");
+            anyhow::bail!("需要 Acron++ {range}，当前是 {current}，请升级 Acron++ 或换用兼容的拓展版本");
         }
     }
     if package.engine > EXTENSION_API_VERSION {
         anyhow::bail!(
-            "需要拓展 API v{}，当前 Codex++ 提供 v{}，请升级 Codex++",
+            "需要拓展 API v{}，当前 Acron++ 提供 v{}，请升级 Acron++",
             package.engine,
             EXTENSION_API_VERSION
         );
@@ -4056,7 +4056,7 @@ mod runtime_status_tests {
         let targets = vec![
             target(
                 "manager",
-                "Codex++ 管理工具",
+                "Acron++ 管理工具",
                 "http://127.0.0.1:1420/",
                 "ws://manager",
             ),

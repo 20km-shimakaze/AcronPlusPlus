@@ -27,7 +27,7 @@ export type Skill = { id: string; name: string; description: string; repoKey: st
   contentHash?: string; remoteHash?: string;
   /** 已经启用到哪些 Agent（codex / claude / grok）。 */
   agents?: string[];
-  /** Codex++ 的受控源里有它；只在某个 Agent 自己目录里的 Skill 为 false。 */
+  /** Acron++ 的受控源里有它；只在某个 Agent 自己目录里的 Skill 为 false。 */
   managed?: boolean;
   managedSourceDir?: string | null;
   managedSourceStatus?: "stored" | "referenced" | "matching" | "different" | "needs-sync" | "unknown" | null;
@@ -460,7 +460,7 @@ export function SkillDetailDrawer({ skill, localRevision, backups, busy, verifyi
           {(linkedSource || sourceVersion) && <details className="sk-working"
             open={changed || incomplete || !locations.length || ["different", "unknown", "needs-sync"].includes(skill.managedSourceStatus || "")}>
             <summary>{t("本地基准")} {sourceVersion?.version}</summary>
-            <div className="sk-toolbar"><small>{t("Codex++ 保存的本地副本，用于比较修改和同步各安装位置。")}</small>
+            <div className="sk-toolbar"><small>{t("Acron++ 保存的本地副本，用于比较修改和同步各安装位置。")}</small>
               <div className="sk-actions">
                 {sourceVersion && <Button disabled={locked || !sourceVersion.revision} onClick={() => void backup(sourceVersion)}><Archive size={14}/>{t("备份")}</Button>}
                 {linkedSource && <button type="button" className="mg-icon-button" disabled={busy} title={t("管理本地基准")} aria-label={t("管理本地基准")} onClick={onManageSource}><FolderOpen size={16}/></button>}
@@ -504,7 +504,7 @@ export function SkillDetailDrawer({ skill, localRevision, backups, busy, verifyi
                 <dt>{t("仓库")}</dt><dd><button className="mg-link-button" onClick={() => onOpenRepo(repoKey)}>{repo.owner}/{repo.name}</button></dd>
                 <dt>{t("分支")}</dt><dd>{repo.branch}</dd>
                 <dt>{t("仓库路径")}</dt><dd><button className="mg-link-button" onClick={() => onOpenUrl(repoUrl({ ...skill, repoKey, repoPath }))}><ExternalLink size={14}/>{repoPath || "/"}</button></dd>
-                <dt>{t("更新方式")}</dt><dd>{t(source.owner === "manager" ? "Codex++ 管理" : source.owner === "in_place" ? "Codex++ 原位维护" : "未接管")}</dd>
+                <dt>{t("更新方式")}</dt><dd>{t(source.owner === "manager" ? "Acron++ 管理" : source.owner === "in_place" ? "Acron++ 原位维护" : "未接管")}</dd>
               </dl>}
               <div className="sk-actions">
                 {repo && !joint && <Button primary disabled={sourceLocked} onClick={() => void openOrigin(source, "update")}>

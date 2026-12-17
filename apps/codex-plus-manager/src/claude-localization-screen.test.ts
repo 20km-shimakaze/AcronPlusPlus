@@ -48,7 +48,7 @@ const localReady = {
 };
 /** 增强生效方式（claude-enhance 的全局状态）：默认按完整功能模式，个别用例改成补丁副本。 */
 const enhanceDelivery = { value: "full" as "full" | "copy" };
-/** memo 对应模块级的 claudeLocalizationMemo：传同一个对象模拟「Codex++ 运行期间再次进入页面」。 */
+/** memo 对应模块级的 claudeLocalizationMemo：传同一个对象模拟「Acron++ 运行期间再次进入页面」。 */
 function harness(
   memo: Memo = { status: null, autoDetected: false },
   cuStatus: unknown = {},
@@ -234,7 +234,7 @@ test("首次进入自动检测一次，再次进入沿用上次结果；手动�
   assert.equal(buttons(page).find((button) => text(button) === "制作补丁版")!.props.disabled, true);
   screen.unmount();
 
-  // Codex++ 没退出，再次进入：直接显示上次结果，不再自动探测。
+  // Acron++ 没退出，再次进入：直接显示上次结果，不再自动探测。
   const again = harness(memo, {}, { mode: "patch" });
   page = again.render();
   assert.equal(again.calls.length, 0, "同一次运行内只自动检测一次");

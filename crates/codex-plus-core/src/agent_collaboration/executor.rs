@@ -495,7 +495,7 @@ async fn run_task(store: &Store, id: &str) -> anyhow::Result<Outcome> {
         if let Some(group_id) = task.model_group.as_deref() {
             let gateway = GatewayStore::default()
                 .load()
-                .context("无法读取 Codex++ Gateway 配置，未启动 Codex CLI")?;
+                .context("无法读取 Acron++ Gateway 配置，未启动 Codex CLI")?;
             gateway
                 .codex_cli_role_model(group_id)
                 .context("任务快照中的 Gateway 模型组不可用，未启动 Codex CLI")?

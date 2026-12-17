@@ -30,7 +30,7 @@ async fn run(
     bodies: BTreeMap<String, String>,
 ) -> anyhow::Result<Value> {
     let state_dir = codex_plus_core::paths::default_app_state_dir();
-    let executable = std::env::current_exe().context("无法定位 Codex++ 程序")?;
+    let executable = std::env::current_exe().context("无法定位 Acron++ 程序")?;
     let mut verified = Value::Null;
     match action.as_str() {
         "status" => {}

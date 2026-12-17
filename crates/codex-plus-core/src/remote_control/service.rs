@@ -26,7 +26,7 @@ const DEFAULT_DEBUG_PORT: u16 = 9229;
 pub struct ServiceConfig {
     pub codex_home: PathBuf,
     pub app_dir: Option<PathBuf>,
-    /// Codex 桌面的调试端口；None 时每次从 latest-status.json 读（Codex++ 每次启动 Codex 都会写）。
+    /// Codex 桌面的调试端口；None 时每次从 latest-status.json 读（Acron++ 每次启动 Codex 都会写）。
     pub debug_port: Option<u16>,
 }
 
@@ -147,7 +147,7 @@ impl RemoteService {
         Ok(path)
     }
 
-    /// 加加。状态放在 Codex++ 状态目录的 `jiajia/` 下。
+    /// 加加。状态放在 Acron++ 状态目录的 `jiajia/` 下。
     pub fn jiajia(self: &Arc<Self>) -> Arc<Jiajia> {
         self.jiajia.get_or_init(|| Jiajia::new(Jiajia::default_dir(), Arc::downgrade(self))).clone()
     }
@@ -632,7 +632,7 @@ impl RemoteService {
                 "available": false,
                 "items": [],
                 "runs": [],
-                "reason": "未连接到 Codex 桌面版，请从 Codex++ 启动 Codex 后再管理定时会话",
+                "reason": "未连接到 Codex 桌面版，请从 Acron++ 启动 Codex 后再管理定时会话",
             })),
         }
     }
@@ -672,7 +672,7 @@ impl RemoteService {
         }
         self.desktop_call("automations", Value::Object(params))
             .await?
-            .context("未连接到 Codex 桌面版，请从 Codex++ 启动 Codex 后再操作定时会话")
+            .context("未连接到 Codex 桌面版，请从 Acron++ 启动 Codex 后再操作定时会话")
     }
 
     pub async fn shutdown(&self) {
@@ -691,7 +691,7 @@ impl RemoteService {
     }
 }
 
-/// Codex++ 启动 Codex 时开的调试端口（写在 latest-status.json 里）。
+/// Acron++ 启动 Codex 时开的调试端口（写在 latest-status.json 里）。
 pub fn debug_port() -> u16 {
     crate::status::StatusStore::default()
         .load_latest()
@@ -707,7 +707,7 @@ pub async fn open_in_desktop(port: u16, thread_id: &str) -> anyhow::Result<()> {
     let thread_id = uuid::Uuid::parse_str(thread_id).context("会话 ID 无效")?.to_string();
     let targets = crate::cdp::list_targets(port)
         .await
-        .with_context(|| format!("连不上 Codex 的调试端口 {port}：只有从 Codex++ 启动的 Codex 才能远程打开会话"))?;
+        .with_context(|| format!("连不上 Codex 的调试端口 {port}：只有从 Acron++ 启动的 Codex 才能远程打开会话"))?;
     let target = crate::cdp::pick_injectable_codex_page_target(&targets)?;
     let websocket = target.web_socket_debugger_url.context("Codex 页面没有调试地址")?;
     let script = format!(

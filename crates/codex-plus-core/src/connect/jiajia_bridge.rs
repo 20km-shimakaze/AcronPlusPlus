@@ -751,7 +751,7 @@ impl JiajiaBridge {
             };
             if first {
                 let notice = format!(
-                    "加加现在用不了（{reason}），这条先直接交给 Codex 处理。\n加加需要先在 Codex++ 里打开远程控制；发 /直连 固定用直连、不再提示，发 /状态 查看当前模式。"
+                    "加加现在用不了（{reason}），这条先直接交给 Codex 处理。\n加加需要先在 Acron++ 里打开远程控制；发 /直连 固定用直连、不再提示，发 /状态 查看当前模式。"
                 );
                 self.reply(peer, token, &notice).await;
             }
@@ -808,7 +808,7 @@ impl JiajiaBridge {
             Command::Jiajia => {
                 if !self.is_owner(peer) {
                     return if self.owner.is_none() {
-                        "还没认出扫码绑定的本人，暂时不能用加加：请在 Codex++ 管理器里重新扫码登录微信后再试。".into()
+                        "还没认出扫码绑定的本人，暂时不能用加加：请在 Acron++ 管理器里重新扫码登录微信后再试。".into()
                     } else {
                         "加加只对扫码绑定的本人开放；你的消息会继续直接交给 Codex。".into()
                     };
@@ -861,7 +861,7 @@ impl JiajiaBridge {
             None => "加加：可用".to_string(),
             Some(reason) => format!("加加：不可用（{reason}）"),
         });
-        lines.push(format!("推送到微信：{}", if settings.push { "开" } else { "关（在 Codex++ 管理器的微信设置里打开）" }));
+        lines.push(format!("推送到微信：{}", if settings.push { "开" } else { "关（在 Acron++ 管理器的微信设置里打开）" }));
         lines.extend(focus_line);
         if self.is_owner(peer) {
             let cards = &inner.state.cards;

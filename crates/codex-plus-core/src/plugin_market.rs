@@ -406,7 +406,7 @@ async fn fetch_index(source: Source) -> anyhow::Result<Vec<u8>> {
     // 插件索引走 GitHub raw，和更新检查一样必须尊重系统代理，否则在需要代理的
     // 网络里会一直超时、表现为插件市场空白或加载失败（#1329 / #2442）。
     let client = crate::http_client::proxied_client_with_timeouts(
-        "CodexPlusPlus/plugin-market",
+        "AcronPlusPlus/plugin-market",
         INDEX_TIMEOUT,
         INDEX_TIMEOUT,
     )
@@ -779,7 +779,7 @@ enum GitFailure {
 impl GitFailure {
     fn message(self, private: bool) -> &'static str {
         match self {
-            Self::Missing => "未找到 Git，请安装 Git 并重新启动 Codex++",
+            Self::Missing => "未找到 Git，请安装 Git 并重新启动 Acron++",
             Self::Network => {
                 "Git 网络连接失败，请检查代理、DNS、证书或网络连接；此错误不需要重新登录 gh"
             }
@@ -1813,7 +1813,7 @@ fn annotate_snapshot(summary: &mut Value, index: &PluginIndex) {
     let interface = &mut summary["interface"];
     let long = interface["longDescription"].as_str().unwrap_or_default();
     interface["longDescription"] = json!(format!(
-        "{long}\n\n来自 Codex++ 缓存的官方目录快照（{date}），不是实时目录。"
+        "{long}\n\n来自 Acron++ 缓存的官方目录快照（{date}），不是实时目录。"
     ));
 }
 
@@ -1964,7 +1964,7 @@ fn native_cached_manifest(root: &Path, name: &str) -> Option<(String, Value)> {
         })
 }
 
-/// 仅返回 Codex++ 插件市场托管的本地安装记录，不枚举其他来源的 Codex 插件。
+/// 仅返回 Acron++ 插件市场托管的本地安装记录，不枚举其他来源的 Codex 插件。
 /// 不检查包目录、不拉取索引、不创建缓存；source 仅为 public/full，不包含仓库或路径。
 pub fn installed_summary(home: &Path) -> anyhow::Result<Value> {
     let state = read_state(home)?;
@@ -3799,7 +3799,7 @@ enabled = true
         let detail = native_request(&home, "plugin/read", params).await.unwrap();
         assert_eq!(
             detail["plugin"]["summary"]["interface"]["longDescription"],
-            "sample plugin\n\n来自 Codex++ 缓存的官方目录快照（2026-10-08），不是实时目录。"
+            "sample plugin\n\n来自 Acron++ 缓存的官方目录快照（2026-10-08），不是实时目录。"
         );
 
         // ChatGPT 登录后托管连接器能连，详情里不再提示。

@@ -268,7 +268,7 @@ impl BrowserPaths {
         ))
     }
 
-    /// 三个根目录都来自用户可控的入口（CODEX_HOME、Codex++ 状态目录、LOCALAPPDATA），
+    /// 三个根目录都来自用户可控的入口（CODEX_HOME、Acron++ 状态目录、LOCALAPPDATA），
     /// 作为信任锚点先解析成真实路径，见 [`trusted_root`]。
     fn anchored(codex_home: PathBuf, runtime_root: PathBuf, state_root: PathBuf) -> Self {
         Self {
@@ -807,7 +807,7 @@ fn prepare(paths: &BrowserPaths, key: &str, contract: &RuntimeContract) -> Resul
         }
         ensure!(
             sha(&current) == contract.service_sha,
-            "Runtime changed outside Codex++"
+            "Runtime changed outside Acron++"
         );
     }
     {
@@ -849,7 +849,7 @@ fn prepare(paths: &BrowserPaths, key: &str, contract: &RuntimeContract) -> Resul
     }
     ensure!(
         current == original && sha(&current) == journal.original_sha,
-        "Runtime changed outside Codex++; refusing to overwrite"
+        "Runtime changed outside Acron++; refusing to overwrite"
     );
     ensure!(
         read_regular(&target, MAX_SERVICE)? == current,
@@ -1087,7 +1087,7 @@ pub fn read_status() -> BrowserStatus {
     read_regular(&path, 8192)
         .and_then(|data| Ok(serde_json::from_slice(&data)?))
         .unwrap_or_else(|_| {
-            BrowserStatus::new("not_started", "Waiting for the next Codex++ launcher start")
+            BrowserStatus::new("not_started", "Waiting for the next Acron++ launcher start")
         })
 }
 

@@ -201,7 +201,7 @@ test("一个包出错只记到它自己头上，别的包照常注入", async ()
   }
 });
 
-test("页面调后台：只认顶层页面发来的，转给 Codex++ 的 helper，答复按 id 投回页面", async () => {
+test("页面调后台：只认顶层页面发来的，转给 Acron++ 的 helper，答复按 id 投回页面", async () => {
   const { state, packageRoot, cleanup } = fixture();
   const seen: Array<{ url?: string; token?: string | string[]; body: unknown }> = [];
   const token = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -230,7 +230,7 @@ test("页面调后台：只认顶层页面发来的，转给 Codex++ 的 helper�
     // helper 没在运行：给出明确的原因。
     call(1, "a");
     await wait(1);
-    assert.match(delivered()[0], /__testDeliver"\]\("a",\{"ok":false,"error":"拓展后台由 Codex\+\+ 托管，但它没有在运行[^"]*","code":"host_offline"\}\)/);
+    assert.match(delivered()[0], /__testDeliver"\]\("a",\{"ok":false,"error":"拓展后台由 Acron\+\+ 托管，但它没有在运行[^"]*","code":"host_offline"\}\)/);
 
     fs.writeFileSync(path.join(state, "claude-ext-host.json"), JSON.stringify({ port: (helper.address() as { port: number }).port, token }));
     call(1, "b");

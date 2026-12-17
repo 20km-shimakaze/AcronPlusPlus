@@ -224,11 +224,11 @@ test("Codex 左侧图标栏的「远程控制」入口：登记进所有写死�
   assert.match(renderer, /codexPlusRailRemoteId = "codex-plus-rail-remote"/);
   assert.match(renderer, /\{ entry: "remote", label: "远程控制", icon: icons\.remote, open: \(\) => openCodexPlusRemoteControlPage\(\) \}/);
   assert.match(pageSource, /titleHtml: "远程控制",/, "悬浮卡片也使用不带实验标的标题");
-  assert.match(renderer, /\[codexPlusRailNavId, \["home", \.\.\.codexPlusFoldedPages\(\)\.map\(\(page\) => page\.entry\)\]\],/, "打开时亮 Codex++ 入口");
-  assert.match(pageSource, /mountCodexPlusPage\(overlay, "remote"\);\n(?:\s*\/\/[^\n]*\n)*\s*installCodexPlusEmbeddedNav\(overlay(?:, codexPlus\w+SectionNav)?\);/, "在 Codex++ 页面里面打开：最左边保留 Codex++ 分组栏");
+  assert.match(renderer, /\[codexPlusRailNavId, \["home", \.\.\.codexPlusFoldedPages\(\)\.map\(\(page\) => page\.entry\)\]\],/, "打开时亮 Acron++ 入口");
+  assert.match(pageSource, /mountCodexPlusPage\(overlay, "remote"\);\n(?:\s*\/\/[^\n]*\n)*\s*installCodexPlusEmbeddedNav\(overlay(?:, codexPlus\w+SectionNav)?\);/, "在 Acron++ 页面里面打开：最左边保留 Acron++ 分组栏");
   assert.match(renderer, /if \(tab === codexPlusRemoteControlTab\) return "remote";/);
   // 旧外壳的一处共享图标栏监听排除内置入口。
-  assert.equal(renderer.split("#${codexPlusRailSponsorId}, #${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}`)) return;").length - 1, 1);
+  assert.equal(renderer.split("#${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}`)) return;").length - 1, 1);
   assert.match(renderer, /#\$\{codexPlusRailRemoteId\} > button/, "扫描调度排除自己的节点");
   assert.match(pageSource, /data-codex-plus-active-tab="\$\{codexPlusRemoteControlTab\}"/);
   assert.match(pageSource, /postJson\("\/remote-control", \{ action, \.\.\.args \}\)/);
@@ -314,9 +314,9 @@ test("机器人设置的渲染：没配置时只有「配置机器人」；配�
 
   state.robots = null;
   state.robotEdit = null;
-  state.robotError = "Codex++ 管理器未运行，暂时不能在 Codex 里设置钉钉与飞书通知；请先打开 Codex++。";
+  state.robotError = "Acron++ 管理器未运行，暂时不能在 Codex 里设置钉钉与飞书通知；请先打开 Acron++。";
   html = codexPlusRemoteRobotSection({ running: false, lan: {} });
   assert.match(html, /打开远程控制后开始监听任务通知。/);
-  assert.match(html, /role="alert">Codex\+\+ 管理器未运行/);
+  assert.match(html, /role="alert">Acron\+\+ 管理器未运行/);
   assert.match(html, /data-codex-remote-action="robotReload">重试</);
 });

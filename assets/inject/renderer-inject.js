@@ -465,11 +465,9 @@
   const codexPlusSidebarNavId = "codex-plus-sidebar-nav";
   const codexPlusPageClass = "codex-plus-page-overlay";
   // 新版 Codex 在最左侧多出一条导航图标栏（navigation rail）。
-  // 三个入口分别挂进去：Codex++ 主页、「拓展」（原用户脚本）和「推荐内容」。
   // 三者各自是一个独立页面，不再作为弹窗里的二级 tab。
   const codexPlusRailNavId = "codex-plus-rail-nav";
   const codexPlusRailExtensionsId = "codex-plus-rail-extensions";
-  const codexPlusRailSponsorId = "codex-plus-rail-sponsor";
   // 「供应商」：在 Codex 里直接增删改切 Codex 的供应商（43-provider-page.js）。
   const codexPlusRailProviderId = "codex-plus-rail-provider";
   // 「远程控制」：在 Codex 里开关远程控制、给手机配对、管理设备（45-remote-control-page.js）。
@@ -483,7 +481,6 @@
   const codexPlusRailSelector = "nav[data-app-navigation-rail]";
   const codexPlusRailDestinationSelector = "[data-sidebar-destination]";
   const codexPlusExtensionsTab = "extensions";
-  const codexPlusSponsorTab = "sponsor";
   const codexPlusProviderTab = "provider";
   const codexPlusRemoteControlTab = "remote-control";
   const codexPlusWeixinConnectTab = "weixin-connect";
@@ -559,7 +556,7 @@
     conversationViewFooter: "[data-thread-scroll-footer]",
   };
 
-  // #3036 / #3078：经 Codex++ 启动后新建对话报「Maximum call stack size exceeded」。页面里的异常不进日志，
+  // #3036 / #3078：经 Acron++ 启动后新建对话报「Maximum call stack size exceeded」。页面里的异常不进日志，
   // 定位不到是哪一段在递归。这里只做记录：发往 app-server 的几处包装捕获到栈溢出时，把栈的前几十行写进
   // codex-plus.log（renderer stack_overflow），然后原样抛出；返回值、this 和原函数上的标记属性都不变。
   const codexPlusStackOverflowSeen = window.__codexPlusStackOverflowSeen || (window.__codexPlusStackOverflowSeen = new Set());
@@ -860,7 +857,7 @@
     codexPlusObservedTranslateContainers.set(root, observer);
   }
 
-  /** 刷新页面上所有 Codex++ 注入容器的语言（中↔英即时切换，无需重启）。 */
+  /** 刷新页面上所有 Acron++ 注入容器的语言（中↔英即时切换，无需重启）。 */
   function codexPlusRefreshInjectedLocale() {
     if (typeof document === "undefined") return;
     const selector = [
@@ -876,7 +873,6 @@
       typeof codexPlusSidebarNavId === "string" ? `#${codexPlusSidebarNavId}` : null,
       typeof codexPlusRailNavId === "string" ? `#${codexPlusRailNavId}` : null,
       typeof codexPlusRailExtensionsId === "string" ? `#${codexPlusRailExtensionsId}` : null,
-      typeof codexPlusRailSponsorId === "string" ? `#${codexPlusRailSponsorId}` : null,
       typeof codexPlusRailProviderId === "string" ? `#${codexPlusRailProviderId}` : null,
       typeof codexPlusRailRemoteId === "string" ? `#${codexPlusRailRemoteId}` : null,
       typeof codexPlusRailWeixinId === "string" ? `#${codexPlusRailWeixinId}` : null,
@@ -919,6 +915,15 @@
     "API Key 模式发现模型": "Model Discovery in API Key Mode",
     "API Key 环境变量": "API Key environment variable",
     "API Key 环境变量名只能包含字母、数字和下划线，且不能以数字开头。": "API Key environment variable name can only contain letters, digits, and underscores, and cannot start with a digit.",
+    "Acron++ 后端没有响应": "Acron++ backend did not respond",
+    "Acron++ 后端还没就绪": "Acron++ backend is not ready yet",
+    "Acron++ 官方拓展": "Official Acron++ extensions",
+    "Acron++ 官方拓展，安装的是审核过的版本。": "An official Acron++ extension; the reviewed version is installed.",
+    "Acron++ 拓展中间件超时": "Acron++ extension middleware timed out",
+    "Acron++ 是通过外部 launcher 注入的增强菜单，不修改 Codex App 原始安装文件。": "Acron++ is an enhancement menu injected by an external launcher without modifying the original Codex app files.",
+    "Acron++ 设置分组": "Acron++ settings sections",
+    "Acron++ 设置还没就绪": "Acron++ settings are not ready yet",
+    "Acron++ 里快捷键在拓展里改": "Customize Acron++ shortcuts in Extensions",
     "Base URL 需要是不带账号、查询参数和锚点的 http(s) 地址。": "Base URL must be an http(s) URL without credentials, query parameters, or fragments.",
     "Bedrock 配置向导": "Bedrock Setup Wizard",
     "Browser（内置浏览器操控 + 网页批注）": "Browser (In-App Control & Annotations)",
@@ -957,32 +962,23 @@
     "Codex 插件市场请求失败": "Codex plugin marketplace request failed",
     "Codex 没有返回授权地址": "Codex did not return an authorization URL",
     "Codex 现在经本地服务聚合。点任一家「使用」就直接切过去（自动断开本地服务）。": "Codex is currently aggregated via Local Service. Click Use on any provider to switch directly (Local Service will disconnect automatically).",
-    "Codex 界面与内置插件的可用性大多由 Statsig 远程开关决定。这里可逐项覆盖，只改本机界面与本地插件能力，服务端能力（云端任务、真实配额）不变。选择保存在 Codex++ 设置里，": "Codex UI and built-in Plugin availability is mostly controlled by Statsig remote flags. Overrides here affect only local UI and local Plugin capabilities; server-side features (Cloud tasks, real quotas) are unchanged. Selections are saved in Codex++ settings and ",
+    "Codex 界面与内置插件的可用性大多由 Statsig 远程开关决定。这里可逐项覆盖，只改本机界面与本地插件能力，服务端能力（云端任务、真实配额）不变。选择保存在 Acron++ 设置里，": "Codex UI and built-in Plugin availability is mostly controlled by Statsig remote flags. Overrides here affect only local UI and local Plugin capabilities; server-side features (Cloud tasks, real quotas) are unchanged. Selections are saved in Acron++ settings and ",
     "Codex 界面还没准备好，稍后再试": "Codex UI is not ready yet. Try again shortly",
     "Codex 登录身份": "Codex sign-in identity",
     "Codex 的实时配置被改过": "Live Codex config was modified",
     "Codex 的连接方式": "Codex connection method",
-    "Codex 直接连一家，关掉 Codex++ 也能用（需协议转换的除外）；换一家点「使用」。": "Codex connects directly to one provider and keeps working even when Codex++ is closed (unless protocol conversion is needed). Click Use to switch.",
+    "Codex 直接连一家，关掉 Acron++ 也能用（需协议转换的除外）；换一家点「使用」。": "Codex connects directly to one provider and keeps working even when Acron++ is closed (unless protocol conversion is needed). Click Use to switch.",
     "Codex 窗口的皮肤与壁纸": "Skins and wallpapers for the Codex window",
-    "Codex 自带、但设置里没有入口的几项。保存后新会话立即生效，已打开的会话保持原样；同时写进 Codex++ 通用配置，切换供应商不会丢。": "Built-in Codex options without native settings UI. Takes effect immediately for new chats while open chats stay unchanged; saved to Codex++ common config so switching providers won't lose them.",
+    "Codex 自带、但设置里没有入口的几项。保存后新会话立即生效，已打开的会话保持原样；同时写进 Acron++ 通用配置，切换供应商不会丢。": "Built-in Codex options without native settings UI. Takes effect immediately for new chats while open chats stay unchanged; saved to Acron++ common config so switching providers won't lose them.",
     "Codex 请求使用 macOS / Windows 的系统代理设置。": "Route Codex requests through macOS / Windows system proxy settings.",
     "Codex 跑任务时让电脑不进入睡眠。": "Keep your computer awake while Codex is running tasks.",
-    "Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效": "Added \"Codex++ Extension Hooks\" to Codex config. Trust it once in Codex Hooks settings; it takes effect in new chats.",
-    "Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。": "“Codex++ extension hooks” was added to the Codex config. Trust it once in Codex's Hooks settings; it applies to new conversations.",
+    "Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效": "Added \"Acron++ Extension Hooks\" to Codex config. Trust it once in Codex Hooks settings; it takes effect in new chats.",
+    "Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。": "“Acron++ extension hooks” was added to the Codex config. Trust it once in Codex's Hooks settings; it applies to new conversations.",
     "Codex 钩子": "Codex hooks",
     "Codex 页面尚未连接": "Codex page is not connected",
     "Codex 页面尚未连接，请稍后重试": "Codex page is not connected yet. Please try again shortly",
     "Codex 首页会根据项目文件和已连接应用生成「下一步做什么」的建议，会在后台持续调用模型、消耗 token。中转模式下 Codex 设置页隐藏了这个开关，可以在这里关闭。": "The Codex home screen generates \"What to do next\" suggestions from project files and connected apps, calling models in the background and consuming tokens. In relay mode, this toggle is hidden in Codex settings—you can turn it off here.",
     "Codex 默认模型": "Codex default model",
-    "Codex++ 后端没有响应": "Codex++ backend did not respond",
-    "Codex++ 后端还没就绪": "Codex++ backend is not ready yet",
-    "Codex++ 官方拓展": "Official Codex++ extensions",
-    "Codex++ 官方拓展，安装的是审核过的版本。": "An official Codex++ extension; the reviewed version is installed.",
-    "Codex++ 拓展中间件超时": "Codex++ extension middleware timed out",
-    "Codex++ 是通过外部 launcher 注入的增强菜单，不修改 Codex App 原始安装文件。": "Codex++ is an enhancement menu injected by an external launcher without modifying the original Codex app files.",
-    "Codex++ 设置分组": "Codex++ settings sections",
-    "Codex++ 设置还没就绪": "Codex++ settings are not ready yet",
-    "Codex++ 里快捷键在拓展里改": "Customize Codex++ shortcuts in Extensions",
     "Codex「替我审批」的请求（codex-auto-review）只发给这个成员，模型取它的「自动审批模型」，没填用它的默认模型。默认成员是官方登录时，指定一个 API 成员可避免审批消耗官方额度。": "Codex's auto-review requests (codex-auto-review) go only to this member, using its auto-review model or, if empty, its default model. When the default member is an official login, pick an API member so reviews don't use the official quota.",
     "Computer History / Chronicle（电脑活动历史）": "Computer History / Chronicle",
     "Computer Use（原生桌面操控）": "Computer Use (Native Desktop Control)",
@@ -1034,11 +1030,11 @@
     "Mini 浮窗常驻策略": "Mini Overlay Visibility Policy",
     "OpenAI 会话身份仅支持 Responses API；Chat Completions 不支持 ChatGPT Remote 的远程压缩。请切换协议或改回 Custom。": "OpenAI session identity only supports the Responses API; Chat Completions does not support ChatGPT Remote remote compaction. Switch protocol or return to Custom.",
     "OpenAI 兼容": "OpenAI compatible",
-    "OpenAI插件1(Codex++)": "OpenAI Plugin 1 (Codex++)",
-    "OpenAI插件2(Codex++)": "OpenAI Plugin 2 (Codex++)",
-    "OpenAI插件3(Codex++)": "OpenAI Plugin 3 (Codex++)",
-    "OpenAI插件4(Codex++)": "OpenAI Plugin 4 (Codex++)",
-    "OpenAI插件5(Codex++)": "OpenAI Plugin 5 (Codex++)",
+    "OpenAI插件1(Acron++)": "OpenAI Plugin 1 (Acron++)",
+    "OpenAI插件2(Acron++)": "OpenAI Plugin 2 (Acron++)",
+    "OpenAI插件3(Acron++)": "OpenAI Plugin 3 (Acron++)",
+    "OpenAI插件4(Acron++)": "OpenAI Plugin 4 (Acron++)",
+    "OpenAI插件5(Acron++)": "OpenAI Plugin 5 (Acron++)",
     "OpenAI（兼容 ChatGPT Remote）": "OpenAI (ChatGPT Remote compatible)",
     "PR 合并或触发彩蛋时在窗口内播放彩带炮动效。": "Play confetti effects in the window when a PR merges or an Easter egg triggers.",
     "Plan 等协作模式。": "Collaboration modes such as Plan.",
@@ -1131,7 +1127,7 @@
     "· 输出已截断": "· Output truncated",
     "…（只显示最后一段）": "… (showing last section only)",
     "◉  选择项目": "◉  Select project",
-    "⚠ 未经 Codex++ 审核，作者可以在新版本里加入任意代码。只安装你信任的作者的拓展。": "⚠ Not reviewed by Codex++. Authors can add arbitrary code in future updates. Only install extensions from authors you trust.",
+    "⚠ 未经 Acron++ 审核，作者可以在新版本里加入任意代码。只安装你信任的作者的拓展。": "⚠ Not reviewed by Acron++. Authors can add arbitrary code in future updates. Only install extensions from authors you trust.",
     "【新增】": "[New]",
     "一次任务扇出到多个代理。": "Fan out a single task across multiple agents.",
     "一直用排在前面的，用完才换下一个；前面的恢复后再回来": "Keep using the first one; move on only when it runs out, and come back once it recovers",
@@ -1190,7 +1186,7 @@
     "不附带（never）": "Never attach (never)",
     "与本地服务配置一致": "Matches local service config",
     "与本地服务配置不符": "Does not match the local service configuration",
-    "两台设备可加入同一个 Tailscale 网络，或在 Codex++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。": "Join the same Tailscale network on both devices, or choose remote access for the mobile app or browser under Remote Control in the Codex++ manager.",
+    "两台设备可加入同一个 Tailscale 网络，或在 Acron++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。": "Join the same Tailscale network on both devices, or choose remote access for the mobile app or browser under Remote Control in the Acron++ manager.",
     "个人微信连接": "Personal WeChat connection",
     "中": "Medium",
     "中断": "Interrupt",
@@ -1258,7 +1254,6 @@
     "代理留言板（MCP）": "Agent Message Board (MCP)",
     "代理运行实例": "Agent Runtime Instances",
     "代码导航与 Worktree": "Code Navigation & Worktree",
-    "以下推荐来自支持 Codex++ 继续维护的合作方。": "These recommendations are from partners supporting ongoing Codex++ development.",
     "价格、代理、限速、模型组": "Pricing, proxy, rate limits, model groups",
     "任务": "Tasks",
     "任务分类": "Task categories",
@@ -1403,7 +1398,7 @@
     "先保存或放弃修改，再切换开关": "Save or discard changes before toggling",
     "先发一条普通消息开始会话，再用 ! 运行命令": "Send a regular message to start the conversation before running ! commands",
     "先启用远程控制": "Enable Remote Control first",
-    "先在 Codex++「连接与供应商」的「更多设置」里打开供应商配置切换": "First enable provider switching under Codex++ → Connection & providers → More settings.",
+    "先在 Acron++「连接与供应商」的「更多设置」里打开供应商配置切换": "First enable provider switching under Acron++ → Connection & providers → More settings.",
     "先填允许的微信用户 ID（不能是 *）并填好工作目录，才能打开。": "Enter allowed WeChat user IDs (cannot be *) and a working directory before enabling.",
     "先添加至少 1 个可用的 API 供应商或官方登录账号，再把它加为成员。": "Add at least one available API provider or official signed-in account before adding it as a member.",
     "免费": "Free",
@@ -1423,7 +1418,7 @@
     "共享供应商是空的，先在「共享供应商」里添加供应商": "The shared providers is empty. Add a provider under Shared providers first",
     "共享供应商里没有这个模型": "No provider in the pool offers this model",
     "关": "Off",
-    "关于 Codex++": "About Codex++",
+    "关于 Acron++": "About Acron++",
     "关掉的内置网关环节": "Disabled built-in gateway stages",
     "关掉皮肤并清掉当前窗口里的皮肤，主题库不受影响。": "Turn off Dream Skin and clear it from the current window. Your theme library is unaffected.",
     "关键路径计时": "Critical Path Timing",
@@ -1563,7 +1558,7 @@
     "取消请求直接触发中断，不再等当前步骤跑完。": "Treat cancel requests as immediate interrupts instead of waiting for the current step.",
     "取消选中（Esc）": "Deselect (Esc)",
     "取许可证文本": "Fetch license text",
-    "受控标签页的目标网站可收到包含会话标识的 x-browser-agent 请求头。原生扩展会保留开启状态；关闭此兼容选项或恢复服务文件不会关闭扩展已保存的标识设置。\n\n此选项不代替站点授权、企业策略或浏览器操作审批。仅适配指定 Windows 原生运行时的 Edge / Chrome 稳定版扩展。\n\n保存后需由你关闭并重新启动 Codex / Codex++ 才能完成验收，不会自动重启。": "Target sites in controlled tabs may receive an x-browser-agent header containing a session identifier. The native extension retains its enabled state; turning off this compatibility option or restoring service files does not disable the extension's saved setting.\n\nThis option does not replace site authorization, enterprise policies, or browser action approvals. It only applies to stable Edge / Chrome extensions on supported Windows native runtimes.\n\nAfter saving, manually quit and restart Codex / Codex++ to verify—it will not restart automatically.",
+    "受控标签页的目标网站可收到包含会话标识的 x-browser-agent 请求头。原生扩展会保留开启状态；关闭此兼容选项或恢复服务文件不会关闭扩展已保存的标识设置。\n\n此选项不代替站点授权、企业策略或浏览器操作审批。仅适配指定 Windows 原生运行时的 Edge / Chrome 稳定版扩展。\n\n保存后需由你关闭并重新启动 Codex / Acron++ 才能完成验收，不会自动重启。": "Target sites in controlled tabs may receive an x-browser-agent header containing a session identifier. The native extension retains its enabled state; turning off this compatibility option or restoring service files does not disable the extension's saved setting.\n\nThis option does not replace site authorization, enterprise policies, or browser action approvals. It only applies to stable Edge / Chrome extensions on supported Windows native runtimes.\n\nAfter saving, manually quit and restart Codex / Acron++ to verify—it will not restart automatically.",
     "受管理": "Managed",
     "受管理的 hook 不能在这里切换": "Managed hooks cannot be toggled here",
     "只保留 code mode，不再暴露逐个工具调用。需先开 code_mode。": "Keep only Code mode and hide individual tool calls. Requires code_mode.",
@@ -1659,7 +1654,7 @@
     "回滚结果格式不完整，已保留会话记录。": "Rollback result format is incomplete; conversation kept unchanged.",
     "回答大纲": "Answer outline",
     "回车保存；⌘/Ctrl+回车保存并打开详情": "Enter to save; ⌘/Ctrl+Enter to save and open details",
-    "回退到本轮之前 · Codex++": "Roll back before this turn · Codex++",
+    "回退到本轮之前 · Acron++": "Roll back before this turn · Acron++",
     "回退响应的会话不匹配。": "Rollback response conversation mismatch.",
     "回退完成": "Rollback complete",
     "回退已停止。已经撤销的操作不会自动重做，原对话保留。": "Rollback stopped. Already undone actions will not be redone, and the original conversation is kept.",
@@ -1673,15 +1668,15 @@
     "图片被缩放时告知模型。": "Inform the model when an image has been resized.",
     "图片过大，请选择 180 KB 以内的图片": "The image is too large. Choose an image under 180 KB.",
     "在 /analytics 里看五小时与每周额度历史。": "View 5-hour and weekly quota history in /analytics.",
+    "在 Acron++ 中打开": "Open in Acron++",
+    "在 Acron++ 中添加": "Add in Acron++",
+    "在 Acron++ 设置页选择新任务模式、新项目目录和可见侧栏项目，收藏消息以便回看": "Choose the mode for new tasks, the folder for new projects and visible sidebar entries in Acron++ settings, and bookmark messages to revisit them.",
     "在 Code mode 中向模型下发完整工具参数 Schema。": "Send full tool parameter schemas to the model in Code mode.",
     "在 Codex 中开始": "Start in Codex",
     "在 Codex 的回合事件上挂命令：会话开始、工具调用前后、回合结束等。改的是 hooks.json，开关和信任与原生「Hooks」页共用；保存后新会话立即生效，已打开的会话下一轮生效。": "Run commands on Codex turn events (session start, before/after tool calls, turn end, etc.). Edits hooks.json and shares toggles and trust with the native Hooks page; applies immediately to new chats and on the next turn for open chats.",
     "在 Codex 设置页列出原生实验开关（阶段 / 默认值 / 说明），可直接启停": "Lists native experimental features in Codex settings, with stage, default value and description, and lets you toggle them",
     "在 Codex 设置页按模板新建、编辑、启停 hooks.json 里的 hook，并能喂示例事件试运行": "Create hooks from templates, edit and toggle the hooks in hooks.json from Codex settings, and test-run them with a sample event",
     "在 Codex 设置页改压缩提示词、回合结束后压缩、工具输出上限，并能给第三方模型精简系统提示": "Edit the compaction prompt, post-turn compaction, tool output limit and trim the system prompt for third-party models from Codex settings",
-    "在 Codex++ 中打开": "Open in Codex++",
-    "在 Codex++ 中添加": "Add in Codex++",
-    "在 Codex++ 设置页选择新任务模式、新项目目录和可见侧栏项目，收藏消息以便回看": "Choose the mode for new tasks, the folder for new projects and visible sidebar entries in Codex++ settings, and bookmark messages to revisit them.",
     "在 Mini 浮窗控制条上方展示原生智能伙伴形象。": "Display the native companion avatar above the Mini overlay control bar.",
     "在 TUI 中启用完整工作区视图与项目导航。": "Enable full workspace view and project navigation in TUI.",
     "在 TUI 中支持 /statusline 自定义底部状态栏（Beta，需重启 TUI）。": "Enable /statusline to customize the TUI bottom status bar (Beta; requires restarting TUI).",
@@ -1710,7 +1705,7 @@
     "在空白的新任务中开启计划模式，可在输入框里随时切换。": "Start blank new tasks in Plan mode; toggle anytime in the input box.",
     "在管理工具中打开": "Open in Manager",
     "在系统提示中注入已安装连接器的使用指引。": "Inject usage instructions for installed Connectors into the system prompt.",
-    "在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Codex++。": "Add a custom bot to your group and copy its webhook. If keyword verification is enabled, add Codex++ as a keyword.",
+    "在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Acron++。": "Add a custom bot to your group and copy its webhook. If keyword verification is enabled, add Acron++ as a keyword.",
     "在输入框模型推理滑块里露出 Ultra 档位选项。": "Expose the Ultra option on the composer's reasoning slider.",
     "在页面上圈选批注并回传给模型。": "Select and annotate page regions to send back to the model.",
     "地址已改变": "Endpoint changed",
@@ -1839,7 +1834,7 @@
     "对话最大宽度（像素）": "Max conversation width (px)",
     "导入": "Import",
     "导入 dsh 插件": "Import dsh plugin",
-    "导入 dsh（deepseek-harness）插件：工具插件经 Codex++ 托管的 MCP 在 Codex 里调用，skill 导入 Codex Skills，MCP 配置可一键复制导入；系统提示词与工具前后、回合前后的事件经自动生成的配套拓展转成网关 instructions 与 Codex 钩子。依赖 dsh agent 循环、会话或模型服务的插件无法在 Codex 里运行，会逐项说明原因。": "Import dsh (deepseek-harness) plugins: tool plugins run in Codex through an MCP server managed by Codex++, skills go into Codex Skills, and MCP configs can be copied and imported; system prompts and tool/turn events become gateway instructions and Codex hooks through a generated companion extension. Plugins that need the dsh agent loop, sessions or model services cannot run in Codex; the reason is shown for each one.",
+    "导入 dsh（deepseek-harness）插件：工具插件经 Acron++ 托管的 MCP 在 Codex 里调用，skill 导入 Codex Skills，MCP 配置可一键复制导入；系统提示词与工具前后、回合前后的事件经自动生成的配套拓展转成网关 instructions 与 Codex 钩子。依赖 dsh agent 循环、会话或模型服务的插件无法在 Codex 里运行，会逐项说明原因。": "Import dsh (deepseek-harness) plugins: tool plugins run in Codex through an MCP server managed by Acron++, skills go into Codex Skills, and MCP configs can be copied and imported; system prompts and tool/turn events become gateway instructions and Codex hooks through a generated companion extension. Plugins that need the dsh agent loop, sessions or model services cannot run in Codex; the reason is shown for each one.",
     "导入 skill": "Import skills",
     "导入为新供应商": "Import as new provider",
     "导入主题包": "Import theme pack",
@@ -1877,7 +1872,7 @@
     "工具产出的音频通过本地临时文件传递而非内联 base64。": "Pass tool-generated audio via local temp files instead of inline base64.",
     "工具多时先检索再调用，压缩提示词里的工具清单。": "Search tools before calling when many exist, shrinking the prompt tool list.",
     "工具建议": "Tool Suggestions",
-    "工具插件需要先把 dsh 插件 MCP 接入 Codex（只写入 Codex++ 托管的一条 MCP 配置）。": "Tool plugins need the dsh plugins MCP connected to Codex first (writes one MCP entry managed by Codex++).",
+    "工具插件需要先把 dsh 插件 MCP 接入 Codex（只写入 Acron++ 托管的一条 MCP 配置）。": "Tool plugins need the dsh plugins MCP connected to Codex first (writes one MCP entry managed by Acron++).",
     "工具数量超过阈值时改为按需检索，而不是全部塞进上下文。": "Discover tools on demand once their count exceeds a threshold instead of loading all into context.",
     "工具检索": "Tool Search",
     "工具清单与结果按增量下发，减少整包重传。": "Stream tool lists and results incrementally to reduce full payload resends.",
@@ -1932,7 +1927,7 @@
     "已打开：下面的覆盖在页面重新加载后生效。": "Enabled: overrides below take effect after reloading the page.",
     "已扫码，请在手机上确认": "Scanned. Confirm on your phone",
     "已按 prompt 展开参数，按回车发送": "Arguments expanded from prompt; press Enter to send",
-    "已收藏（在 Codex++ 里收藏的模型）": "Starred (models starred in Codex++)",
+    "已收藏（在 Acron++ 里收藏的模型）": "Starred (models starred in Acron++)",
     "已断开本地服务，Codex 改回直连。": "Disconnected from Local Service; Codex switched back to Direct.",
     "已添加消息书签": "Message bookmarked",
     "已添加的项目目录": "Added project directories",
@@ -1978,7 +1973,7 @@
     "建议直接发送": "Send suggestions directly",
     "开": "On",
     "开发中": "In Development",
-    "开发中 / 已弃用的 feature 可能让会话异常或丢失数据；已移除的写入后不一定生效，面板会回读并如实提示。中文说明由 Codex++ 补充，服务端带了说明时以服务端为准。服务端校验的能力（云端任务、真实配额）不受这里影响。": "In-development or deprecated features may destabilize sessions or cause data loss; removed ones may have no effect when written—the panel reads back and reports actual status. Descriptions are supplemented by Codex++, with server-provided descriptions taking priority. Server-enforced capabilities (Cloud tasks, real quotas) are unaffected.",
+    "开发中 / 已弃用的 feature 可能让会话异常或丢失数据；已移除的写入后不一定生效，面板会回读并如实提示。中文说明由 Acron++ 补充，服务端带了说明时以服务端为准。服务端校验的能力（云端任务、真实配额）不受这里影响。": "In-development or deprecated features may destabilize sessions or cause data loss; removed ones may have no effect when written—the panel reads back and reports actual status. Descriptions are supplemented by Acron++, with server-provided descriptions taking priority. Server-enforced capabilities (Cloud tasks, real quotas) are unaffected.",
     "开启": "On",
     "开启后切换到本聚合时，会把默认成员的 ChatGPT 凭据一并写进 Codex（代理 Key 保留），账号在 Codex 里就是登录态。": "When enabled, switching to this pool also writes the default member's ChatGPT credentials into Codex (keeping the proxy key) so the account stays signed in.",
     "开启远程控制会中断正在独立后台运行的微信专注轮次。": "Enabling remote control interrupts WeChat Focus turns running independently in the background.",
@@ -2047,7 +2042,7 @@
     "微信连接": "WeChat Connect",
     "微信连接操作失败": "WeChat connection action failed",
     "微信连接未启动。": "WeChat connection is not running.",
-    "微信连接由 Codex++ 管理工具托管：Codex 没开着也能在微信里发消息给 Codex。": "WeChat connection is hosted by Codex++ Manager: you can message Codex from WeChat even when Codex is closed.",
+    "微信连接由 Acron++ 管理工具托管：Codex 没开着也能在微信里发消息给 Codex。": "WeChat connection is hosted by Acron++ Manager: you can message Codex from WeChat even when Codex is closed.",
     "微信里发起的会话及时出现在 Codex 桌面会话列表，并归到对应项目": "Makes sessions started from WeChat show up in the Codex desktop session list under the right project",
     "微信里的新会话用这个模型；推理强度跟着模型走。": "New WeChat sessions use this model; reasoning effort follows the model.",
     "微信项目的实例归属不唯一": "Ambiguous instance ownership for WeChat project",
@@ -2085,7 +2080,7 @@
     "手机页面开着时，需要审批、模型提问或一轮跑完会用标题、振动和系统通知提醒；页面关掉后收不到。": "While the mobile page is open, approvals, model prompts, and completed turns alert via title, vibration, and system notifications; alerts stop if the page is closed.",
     "打开": "Open",
     "打开 / 切换": "Open / Toggle",
-    "打开 Codex++ 管理工具失败": "Failed to open Codex++ Manager",
+    "打开 Acron++ 管理工具失败": "Failed to open Acron++ Manager",
     "打开 DevTools": "Open DevTools",
     "打开 Discord": "Open Discord",
     "打开 GitHub Issues 反馈问题或建议。": "Open GitHub Issues to report bugs or share suggestions.",
@@ -2095,7 +2090,7 @@
     "打开历史会话时提前预热上下文与缓存，降低首轮等待。": "Pre-warm context and cache when reopening a past session to cut first-turn latency.",
     "打开当前 Codex 页面开发者工具，方便查看用户拓展报错。": "Open DevTools for the current Codex page to inspect user extension errors.",
     "打开登录链接": "Open login link",
-    "打开的供应商合在一起给 Codex 用，模型都列进模型选择器。需要 Codex++ 在后台运行。": "Enabled providers are pooled together for Codex and listed in the model picker. Requires Codex++ running in the background.",
+    "打开的供应商合在一起给 Codex 用，模型都列进模型选择器。需要 Acron++ 在后台运行。": "Enabled providers are pooled together for Codex and listed in the model picker. Requires Acron++ running in the background.",
     "打开管理器失败": "Failed to open manager",
     "打开管理工具": "Open Manager",
     "打开管理工具失败": "Failed to open Manager",
@@ -2145,8 +2140,8 @@
     "拓展项 id 不能为空": "Extension ID cannot be empty",
     "拦截危险命令": "Block dangerous commands",
     "拿不到远程开关时补开「替我审批」": "Restore \"Approve for me\" when remote flags are unavailable",
+    "指定后，Acron++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。": "When set, Acron++ manages extract_model and consolidation_model under [memories] in config.toml and routes them exclusively to this member; if unavailable, it returns an explicit error instead of falling back to another member.",
     "指定后，Codex 自动命名、重新命名会话的请求固定发给该成员，普通对话不受影响；若该成员不可用会直接报错，避免静默转给其他成员。": "When set, Codex's requests to title or retitle conversations always go to this member; regular conversations are unaffected. If the member is unavailable, it returns an explicit error instead of falling back to another member.",
-    "指定后，Codex++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。": "When set, Codex++ manages extract_model and consolidation_model under [memories] in config.toml and routes them exclusively to this member; if unavailable, it returns an explicit error instead of falling back to another member.",
     "按 skill 导入": "Imported as skill",
     "按一次开始录音，再按一次停止并插入文字。热键冲突会在保存时报告。": "Press once to start recording, and again to stop and insert text. Hotkey conflicts are reported on save.",
     "按上报用量判断压缩": "Compact Using Reported Usage",
@@ -2185,8 +2180,6 @@
     "控制内置浏览器顶部书签栏的显示方式。": "Control how the built-in browser's top bookmarks bar is displayed.",
     "控制模型选择器里开放的推理强度列表（26.1201 新增 ultra 与 persistent 两档）。": "Controls which reasoning effort tiers appear in the model picker (26.1201 adds ultra and persistent).",
     "推理强度": "Reasoning effort",
-    "推荐内容": "Recommended",
-    "推荐内容加载中…": "Loading recommendations…",
     "推荐插件": "Recommended Plugins",
     "推送": "Push",
     "推送到微信": "Push to WeChat",
@@ -2200,7 +2193,7 @@
     "提及 v2": "Mentions v2",
     "提示词": "Prompts",
     "提示词 → instructions": "Prompt → instructions",
-    "提示词只对经 Codex++ 本地代理 / 网关发出的请求生效。": "The prompt only applies to requests sent through the Codex++ local proxy / gateway.",
+    "提示词只对经 Acron++ 本地代理 / 网关发出的请求生效。": "The prompt only applies to requests sent through the Acron++ local proxy / gateway.",
     "提示词组装 → 网关": "Prompt assembly → gateway",
     "提醒": "Alerts",
     "插件": "Plugins",
@@ -2312,7 +2305,7 @@
     "无法确定会话主机归属，未删除": "Unable to determine session host ownership; not deleted.",
     "无法确定会话主机归属，请使用 Codex 原生会话管理": "Unable to determine the host for this conversation. Please use native Codex session management",
     "无法结束录音，请重录": "Unable to stop recording. Please record again",
-    "无法获取此聊天的原生回退接口，未执行回退。请确认通过最新 Codex++ 测试版启动客户端。": "Unable to access the native rollback API for this chat; rollback skipped. Make sure the client was launched via the latest Codex++ beta.",
+    "无法获取此聊天的原生回退接口，未执行回退。请确认通过最新 Acron++ 测试版启动客户端。": "Unable to access the native rollback API for this chat; rollback skipped. Make sure the client was launched via the latest Acron++ beta.",
     "无法获取还原预览": "Unable to load restore preview",
     "无法解析": "Cannot parse",
     "无法读取": "Unable to read",
@@ -2343,7 +2336,6 @@
     "显示网页批注标记": "Show Web Annotation Pins",
     "普通对话模式下模型也可以弹选项卡片向你确认细节。": "Allow the model to show option cards to clarify details in normal chat mode.",
     "暂无": "None",
-    "暂无推荐内容。": "No recommendations yet.",
     "暂无描述。": "No description.",
     "暂无本地会话": "No local chats yet",
     "暂无路由规则，未匹配的模型会按聚合策略选择成员。": "No route rules yet; unmatched models fall back to the aggregate strategy.",
@@ -2355,7 +2347,6 @@
     "暴露 Codex Desktop 26.1201 已内置但默认隐藏的客户端配置（写入": "Exposes built-in client settings hidden by default in Codex Desktop 26.1201 (written to",
     "更多操作": "More actions",
     "更多设置": "More settings",
-    "更多赞助商": "More sponsors",
     "更换": "Replace",
     "更换令牌": "Replace token",
     "更换本机令牌": "Rotate local token",
@@ -2468,15 +2459,15 @@
     "机器人签名密钥": "Robot signing secret",
     "机器人配置": "Robot settings",
     "权重": "Weight",
-    "权重、只给哪些模型、额度用到多少先不用，在 Codex++ 管理器的「分配方式」里设。": "Weights, model restrictions, and quota thresholds are configured under Distribution in Codex++ Manager.",
-    "权重、只给哪些模型，在 Codex++ 管理器的「分配方式」里设。": "Weights and model restrictions are configured under Distribution in Codex++ Manager.",
+    "权重、只给哪些模型、额度用到多少先不用，在 Acron++ 管理器的「分配方式」里设。": "Weights, model restrictions, and quota thresholds are configured under Distribution in Acron++ Manager.",
+    "权重、只给哪些模型，在 Acron++ 管理器的「分配方式」里设。": "Weights and model restrictions are configured under Distribution in Acron++ Manager.",
     "权重轮转": "Weighted round-robin",
     "权重轮转会读取每个成员的权重值，权重越高的成员获得更多请求。": "Weighted round-robin reads each member's weight; members with higher weight receive more requests.",
     "权限": "Permissions",
     "权限申请工具": "Permission Request Tool",
     "条目类型细分": "Granular Item Types",
     "来源": "Source",
-    "来自 GitHub 社区，未经 Codex++ 审核": "From the GitHub community, not reviewed by Codex++",
+    "来自 GitHub 社区，未经 Acron++ 审核": "From the GitHub community, not reviewed by Acron++",
     "极低": "Minimal",
     "极致": "Ultra",
     "极高": "Extra high",
@@ -2633,7 +2624,7 @@
     "没有找到 Node 运行时": "No Node runtime found",
     "没有找到 git": "Git was not found.",
     "没有找到可用的网络地址，检查一下是否连着 Wi-Fi。": "No usable network address found. Check that this computer is on Wi-Fi.",
-    "没有拿到开关清单（Codex++ 注入配置缺失）。": "Could not load flag catalog (Codex++ inject config missing).",
+    "没有拿到开关清单（Acron++ 注入配置缺失）。": "Could not load flag catalog (Acron++ inject config missing).",
     "没有选中任务": "No task selected",
     "没有需要改写的配置文件。": "No configuration files need to be changed.",
     "没装连接器时本来就很短": "Already short when no connectors are installed",
@@ -2664,7 +2655,6 @@
     "添加 ChatGPT 账号": "Add ChatGPT account",
     "添加 Key": "Add key",
     "添加 topic": "Add topic",
-    "添加供应商": "Add provider",
     "添加或移除消息书签": "Add or remove message bookmark",
     "添加设备": "Add device",
     "添加账号": "Add account",
@@ -2687,7 +2677,7 @@
     "版本:": "Version:",
     "版本升级时自动同步更新本地守护进程。": "Automatically update the Local daemon when upgrading versions.",
     "状态": "Status",
-    "状态已过期；需启动本版本 Codex++ 后重新检查": "Status expired; launch this version of Codex++ and check again",
+    "状态已过期；需启动本版本 Acron++ 后重新检查": "Status expired; launch this version of Acron++ and check again",
     "状态待确认": "Status pending",
     "状态文字": "Status text",
     "独立模式": "Standalone mode",
@@ -2729,10 +2719,10 @@
     "留空自动识别。": "Leave blank for auto-detection.",
     "登录": "Sign in",
     "登录 shell 重置 PATH 时仍保留 ripgrep 等内置工具。": "Keep bundled tools like ripgrep available even when a login shell resets PATH.",
-    "登录、额度和刷新在 Codex++ 管理器里管理。": "Sign-in, quota, and refresh are managed in Codex++ Manager.",
+    "登录、额度和刷新在 Acron++ 管理器里管理。": "Sign-in, quota, and refresh are managed in Acron++ Manager.",
     "登录凭据、连接参数、Codex CLI 路径": "Credentials, connection settings, Codex CLI path",
-    "登录凭据和账号扫码后自动填好，一般不用改；要手动改它们、iLink 地址或 Codex CLI 路径，到 Codex++ 管理工具的微信连接页。": "Credentials and account info are filled automatically after QR sign-in. To edit them, the iLink URL, or the Codex CLI path manually, go to WeChat connection in Codex++ Manager.",
-    "登录得到的账号（订阅额度、Token 刷新都由本地服务维护）；模型列表在 Codex++ 管理器里改。": "Signed-in account (subscription quota and token refresh are managed by Local Service). Edit the model list in Codex++ Manager.",
+    "登录凭据和账号扫码后自动填好，一般不用改；要手动改它们、iLink 地址或 Codex CLI 路径，到 Acron++ 管理工具的微信连接页。": "Credentials and account info are filled automatically after QR sign-in. To edit them, the iLink URL, or the Codex CLI path manually, go to WeChat connection in Acron++ Manager.",
+    "登录得到的账号（订阅额度、Token 刷新都由本地服务维护）；模型列表在 Acron++ 管理器里改。": "Signed-in account (subscription quota and token refresh are managed by Local Service). Edit the model list in Acron++ Manager.",
     "登录身份已保存，重启 Codex 后生效": "Sign-in identity saved. Restart Codex to take effect.",
     "皮肤": "Skin",
     "皮肤主题": "Skin theme",
@@ -2746,11 +2736,11 @@
     "目标区间过大，暂不自动回滚；原对话保留。": "Target range is too large for automatic rollback; original conversation kept.",
     "目标成员": "Target member",
     "直接复用本机已登录状态的 Chrome 标签页、Cookie 与扩展执行网页任务。": "Reuse your local signed-in Chrome tabs, cookies, and extensions to run web tasks.",
-    "直接打开 Codex 前，先在 Codex++ 首页打开「自动接管官方 App」。": "Before opening Codex directly, enable \"Auto-takeover of the official app\" on the Codex++ home page.",
+    "直接打开 Codex 前，先在 Acron++ 首页打开「自动接管官方 App」。": "Before opening Codex directly, enable \"Auto-takeover of the official app\" on the Acron++ home page.",
     "直接编辑这个供应商的 config.toml / auth.json 快照；上面的字段会同步回读。": "Edit this provider's config.toml / auth.json snapshot directly; the fields above sync back automatically.",
     "直接调用主进程": "Calls main process",
     "直连": "Direct",
-    "直连：Codex 直接连一家供应商，关掉 Codex++ 也能用（需协议转换的除外）；换供应商点「使用」": "Direct: Codex talks to one provider directly and keeps working with Codex++ closed (except providers that need protocol conversion); click Use to change provider",
+    "直连：Codex 直接连一家供应商，关掉 Acron++ 也能用（需协议转换的除外）；换供应商点「使用」": "Direct: Codex talks to one provider directly and keeps working with Acron++ closed (except providers that need protocol conversion); click Use to change provider",
     "省略技能描述": "Omit Skill Descriptions",
     "看图工具": "Image Viewer Tool",
     "确定": "OK",
@@ -2762,8 +2752,8 @@
     "社区拓展": "Community",
     "社区拓展已关闭，不会访问 GitHub。": "Community extensions are off; GitHub is not contacted.",
     "社区拓展排序": "Sort community extensions",
-    "社区拓展未经 Codex++ 审核": "Community extensions are not reviewed by Codex++",
-    "社区拓展未经 Codex++ 审核，安装前会列出它声明的全部权限。": "Community extensions are not reviewed by Codex++. All declared permissions are listed before installation.",
+    "社区拓展未经 Acron++ 审核": "Community extensions are not reviewed by Acron++",
+    "社区拓展未经 Acron++ 审核，安装前会列出它声明的全部权限。": "Community extensions are not reviewed by Acron++. All declared permissions are listed before installation.",
     "社区拓展读取失败。": "Failed to load community extensions.",
     "私密本地记录近期应用与网页活动，回答「刚才在做什么 / 从哪停下」，并支持从活动记录一键生成 Skill。": "Privately log recent app and web activity locally to answer \"what was I doing / where did I leave off\", and turn history into Skills in one click.",
     "私有": "Private",
@@ -2785,7 +2775,7 @@
     "端口与本地服务配置不符": "Port does not match the local service",
     "第三方 MCP 工具也必须在 code mode 内调用。": "Require third-party MCP tools to be called inside Code mode as well.",
     "第三方模型回答完自动折叠过程": "Collapse third-party model work after the answer",
-    "等待下次启动 Codex++；保存设置不会自动重启": "Waiting for next Codex++ launch; saving settings does not auto-restart",
+    "等待下次启动 Acron++；保存设置不会自动重启": "Waiting for next Acron++ launch; saving settings does not auto-restart",
     "等待会话供应商准备超时，请重试": "Timed out waiting for the session provider to get ready. Please try again.",
     "等待原生插件生成运行时": "Waiting for native plugin to generate runtime",
     "等待请求验证": "Waiting for a request",
@@ -2799,7 +2789,6 @@
     "精简系统提示": "Trim system prompt",
     "精简额度显示": "Compact usage",
     "精选": "Featured",
-    "精选推荐": "Featured",
     "系统": "System",
     "系统代理不可用时回退到直连或环境变量。": "Fall back to direct connection or environment variables when the system proxy is unavailable.",
     "系统代理回退": "System Proxy Fallback",
@@ -2815,7 +2804,7 @@
     "细节": "Details",
     "终端可视化提示指令": "Terminal Visualization Instructions",
     "终端缩放重排": "Terminal Resize Reflow",
-    "经 Codex++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。": "A curated extension reviewed by Codex++; the reviewed version is installed, and the author's later changes are reviewed before they update.",
+    "经 Acron++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。": "A curated extension reviewed by Acron++; the reviewed version is installed, and the author's later changes are reviewed before they update.",
     "给会话设置长期目标，配合预算与提醒。": "Set long-running goals for a session with budgets and reminders.",
     "给助手设定人格风格。": "Configure a personality style for the assistant.",
     "给回合设定 token 预算，超出时按预算策略处理。": "Set a per-turn token budget and enforce budget policies when exceeded.",
@@ -2853,7 +2842,7 @@
     "聚合供应商连接暂不可用，本次操作将交由原生会话处理，可能仍使用旧供应商。": "Aggregated provider connection is temporarily unavailable. This action will be handled by the native session and may still use the previous provider.",
     "聚合策略": "Aggregate strategy",
     "聚合请求仍由本地 Responses 代理轮转成员；OpenAI 身份用于让 ChatGPT Remote 识别会话。": "Aggregate requests still rotate members through the local Responses proxy; OpenAI identity lets ChatGPT Remote recognize the session.",
-    "聚合：Codex 经 Codex++ 本地服务，下面打开的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；需要 Codex++ 在后台运行": "Combined: Codex goes through the Codex++ local service, every provider turned on below is combined and all their models show up in Codex's model picker, with no switching; needs Codex++ running in the background",
+    "聚合：Codex 经 Acron++ 本地服务，下面打开的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；需要 Acron++ 在后台运行": "Combined: Codex goes through the Acron++ local service, every provider turned on below is combined and all their models show up in Codex's model picker, with no switching; needs Acron++ running in the background",
     "背景色": "Background",
     "脚本": "Script",
     "自动": "Auto",
@@ -2873,6 +2862,7 @@
     "自定义": "Custom",
     "自定义 prompt 参数": "Custom prompt arguments",
     "自定义供应商": "Custom provider",
+    "自定义配置": "Custom configuration",
     "至少填一个模型": "Enter at least one model",
     "获取": "Fetch",
     "获取中…": "Fetching…",
@@ -2915,7 +2905,7 @@
     "设置登录身份失败": "Failed to set sign-in identity",
     "设置面板需要 render({ container, config, saveConfig })": "Settings panel requires render({ container, config, saveConfig })",
     "设置项": "Settings",
-    "设置项清单由 Codex++ 后端提供，读取完成后显示。": "The settings manifest is provided by the Codex++ backend and will appear once loaded.",
+    "设置项清单由 Acron++ 后端提供，读取完成后显示。": "The settings manifest is provided by the Acron++ backend and will appear once loaded.",
     "设置项读取失败": "Failed to load settings",
     "访问地址": "Addresses",
     "访问设置": "Access settings",
@@ -2942,7 +2932,7 @@
     "语音通话界面。": "Voice call interface.",
     "请从原主机打开此会话，再打开书签以定位消息": "Open this conversation on its original host, then open the bookmark to jump to the message",
     "请先停止当前回复，再恢复连接": "Stop the current reply before restoring the connection.",
-    "请先在 Codex++ 设置中开启轮次回退。": "Enable turn rollback in Codex++ settings first.",
+    "请先在 Acron++ 设置中开启轮次回退。": "Enable turn rollback in Acron++ settings first.",
     "请先在管理工具中配置并启用语音服务": "Configure and enable Dictation service in the manager first",
     "请先安装 GitHub CLI，再运行 gh auth login 登录": "Install GitHub CLI, then run gh auth login.",
     "请先开启实验性轮次回退，原对话保留。": "Enable experimental turn rollback first; original conversation kept.",
@@ -3009,7 +2999,6 @@
     "账号": "Account",
     "账号与订阅": "Accounts & subscriptions",
     "资源": "Asset",
-    "赞助商推荐：支持 Codex++ 的服务": "Sponsors: services that support Codex++",
     "走 Realtime 后端的语音对话，需要官方登录。": "Voice conversation via the Realtime backend (requires official sign-in).",
     "超时必须为正整数（秒）": "Timeout must be a positive integer (seconds)",
     "超时（毫秒）": "Timeout (ms)",
@@ -3077,9 +3066,9 @@
     "还没有记录。": "No records yet.",
     "还没有读取。": "Not loaded yet.",
     "还没有连上 Codex 的 app-server": "Not connected to Codex App Server yet",
-    "这一家需要 Codex++ 转发或转换协议，关掉 Codex++ 后无法直连": "This provider requires Codex++ to forward or translate the protocol and cannot connect directly when Codex++ is closed",
+    "这一家需要 Acron++ 转发或转换协议，关掉 Acron++ 后无法直连": "This provider requires Acron++ to forward or translate the protocol and cannot connect directly when Acron++ is closed",
     "这一项由 Codex 原生登录或拓展提供，在 Codex 里只能启停、排序和测试。": "Provided by native Codex sign-in or an extension; in Codex you can only enable/disable, reorder, and test it.",
-    "这个功能需要新版 Codex++ 管理工具在运行": "This feature requires a newer version of Codex++ Manager to be running.",
+    "这个功能需要新版 Acron++ 管理工具在运行": "This feature requires a newer version of Acron++ Manager to be running.",
     "这个拓展加载后，这里会显示它自己的设置界面。": "This extension's custom settings UI will appear here once loaded.",
     "这个拓展没有提供 README。": "This extension has no README.",
     "这个拓展没有提供 README。在拓展包目录里放一个 README.md，就会显示在这里。": "This extension has no README. Place a README.md in the extension package directory to display it here.",
@@ -3087,19 +3076,19 @@
     "这个文件里还没有 hook。点「新建 hook」从模板开始。": "No hooks in this file yet. Click \"New hook\" to start from a template.",
     "这个项目没有在 Codex 里被信任，项目层 hooks.json 不会加载。在 Codex 里打开该项目并选择信任后才生效。": "This project is not trusted in Codex, so project-level hooks.json won't load. Open the project in Codex and trust it to activate.",
     "这个项目还没被 Codex 信任，hooks 不会加载。": "This project is not trusted in Codex yet, so hooks will not load.",
-    "这些高级项和订阅登录在 Codex++ 管理器里设置。": "Configure these advanced options and subscription sign-ins in Codex++ Manager.",
-    "这些高级项在 Codex++ 管理器里编辑。": "Edit these advanced options in Codex++ Manager.",
+    "这些高级项和订阅登录在 Acron++ 管理器里设置。": "Configure these advanced options and subscription sign-ins in Acron++ Manager.",
+    "这些高级项在 Acron++ 管理器里编辑。": "Edit these advanced options in Acron++ Manager.",
     "这会清空该联系人当前关联的 Codex 会话上下文，下次发消息将开启新会话。": "This clears the Codex session context linked to this contact; their next message will start a new session.",
     "这台设备": "This device",
     "这将关闭尚未创建成功的会话，无法撤销。": "This will close the unsaved conversation and cannot be undone.",
     "这将永久删除远端任务及其子任务，无法撤销。": "This will permanently delete the remote task and its subtasks and cannot be undone.",
-    "这是 Codex++ 本地服务接管 Codex 时生成的条目，由本地服务维护，这里只能切换。": "This entry was created when Codex++ Local Service took over Codex. It is managed by Local Service and can only be switched here.",
+    "这是 Acron++ 本地服务接管 Codex 时生成的条目，由本地服务维护，这里只能切换。": "This entry was created when Acron++ Local Service took over Codex. It is managed by Local Service and can only be switched here.",
     "这是高风险开关。": "This is a high-risk flag.",
     "这条 hook 和同组的其他 hook 共用 matcher，改了 matcher 会把它拆成单独一组。": "This hook shares a matcher with others in its group; changing it splits it into its own group.",
     "这条旁支没有创建时的主历史副本，请开启功能后新建旁支": "This branch has no snapshot of the main history at creation. Enable the feature and create a new branch",
     "这条旧旁支创建后主历史已有变化，无法准确恢复原分叉位置；原旁支未改动": "The main history changed after this branch was created, so the exact fork point cannot be restored; original branch kept unchanged",
     "这条消息尚无可定位的会话或消息编号": "This message does not yet have a locatable session or message ID",
-    "这种账号要在 Codex++ 管理器里登录（验证码或选登录方式），登录后加进这一家。": "This account type must be signed in through Codex++ Manager (verification code or sign-in method selection) before being added here.",
+    "这种账号要在 Acron++ 管理器里登录（验证码或选登录方式），登录后加进这一家。": "This account type must be signed in through Acron++ Manager (verification code or sign-in method selection) before being added here.",
     "这里列出 GitHub 上打了 codexpp-extension 标签的拓展包仓库。作者可以在新版本里加入任意代码，只安装你信任的作者的拓展。安装时锁定到作者发布的版本，并在安装前列出它要的权限。": "Extension repositories on GitHub with the codexpp-extension topic. Authors can add any code in a new version, so only install extensions from authors you trust. Installs are pinned to the version the author released, and the permissions are listed before installing.",
     "这里没有 Codex 自己的供应商：其他 Agent 的供应商已隐藏，「+ 新建」菜单里可以显示。": "No Codex-specific providers here. Providers for other agents are hidden—show them from the \"+ New\" menu.",
     "这里还没有主题。": "No themes here yet.",
@@ -3199,7 +3188,7 @@
     "钉钉与飞书通知": "DingTalk & Feishu notifications",
     "钩子": "Hooks",
     "钩子编辑器": "Hooks Editor",
-    "钩子需在 Codex 的 Hooks 设置里信任「Codex++ 拓展钩子」；插件在常驻进程里运行，内存状态跨事件保留。": "Hooks need Codex++ extension hooks to be trusted in Codex's Hooks settings. The plugin runs in a long-lived process, so in-memory state carries across events.",
+    "钩子需在 Codex 的 Hooks 设置里信任「Acron++ 拓展钩子」；插件在常驻进程里运行，内存状态跨事件保留。": "Hooks need Acron++ extension hooks to be trusted in Codex's Hooks settings. The plugin runs in a long-lived process, so in-memory state carries across events.",
     "锁定提交": "Pinned commit",
     "错误原因待确认": "Error cause unverified",
     "长上下文压缩不阻塞下一轮，边压边跑。": "Compact long contexts asynchronously without blocking the next turn.",
@@ -3212,9 +3201,9 @@
     "隐藏": "Hide",
     "隐藏其他 Agent 的供应商": "Hide other agents' providers",
     "隐藏（never）": "Hidden (never)",
-    "需 Codex++": "Needs Codex++",
+    "需 Acron++": "Needs Acron++",
     "需在「Statsig 开关」开启 Toys 彩蛋套件（1485025891）后生效。": "Requires enabling the Toys Easter Egg suite (1485025891) in Statsig Flags.",
-    "需要更新 Codex++": "Needs a newer Codex++",
+    "需要更新 Acron++": "Needs a newer Acron++",
     "需要重新登录时在会话里直接追问。": "Prompt directly in-thread when re-authentication is needed.",
     "需要重置的联系人 ID": "Contact ID to reset",
     "需重启": "Restart",
@@ -3282,12 +3271,12 @@
     "；同一个对话固定用一个，它答不了才换。": "; a conversation stays pinned to one account and only switches if it fails to respond."
   };
   const codexPlusInjectEnTemplates = {
+    "Acron++ 官方拓展，安装的是审核过的版本。": "Official Acron++ extension; the reviewed version will be installed.",
     "Codex 启动参数：{0}": "Codex launch arguments: {0}",
     "Codex 钩子": "Codex hooks",
     "Codex 钩子 {0}（匹配 {1}）：可拦截或改写工具调用": "Codex hook {0} (matching {1}): can block or rewrite tool calls",
     "Codex 钩子 {0}：可拦截或改写工具调用": "Codex hook {0}: can block or rewrite tool calls",
     "Codex 钩子配置未能同步：{0}": "Could not sync Codex hooks config: {0}",
-    "Codex++ 官方拓展，安装的是审核过的版本。": "Official Codex++ extension; the reviewed version will be installed.",
     "GitHub 账号 {0} 发布的拓展": "Extensions published by GitHub account {0}",
     "Key 额度剩余 {0}": "Key quota left {0}",
     "Key 额度剩余 {0} / {1}": "Key quota left {0} / {1}",
@@ -3389,7 +3378,7 @@
     "本机已有来自 {0} 的同名拓展 {1}，安装会替换它（旧版本移到备份目录）。": "Extension {1} from {0} is already installed; installing replaces it (the old one moves to the backup folder).",
     "本机已装 {0} 的{1}版本 {2}，社区里的同 id 拓展不能替换它。": "{2} from {0} ({1}) is installed; a community extension with the same id cannot replace it.",
     "权重 {0}": "Weight {0}",
-    "来自 GitHub 社区，未经 Codex++ 审核": "From the GitHub community, not reviewed by Codex++",
+    "来自 GitHub 社区，未经 Acron++ 审核": "From the GitHub community, not reviewed by Acron++",
     "来自 {0}": "From {0}",
     "模型「{0}」不能路由到当前供应商自身。": "Model “{0}” cannot route to the current provider itself.",
     "模型「{0}」不能路由到聚合供应商。": "Model “{0}” cannot route to an aggregate provider.",
@@ -3405,11 +3394,11 @@
     "正在发布…": "Publishing…",
     "用 AI 改造「{0}」": "Remix \"{0}\" with AI",
     "用到 {0}% 先不用": "set aside at {0}%",
-    "移除 {0}？下载的包会移入 Codex++ 的备份目录。": "Remove {0}? The downloaded package moves to the Codex++ backup directory.",
+    "移除 {0}？下载的包会移入 Acron++ 的备份目录。": "Remove {0}? The downloaded package moves to the Acron++ backup directory.",
     "移除 {0}？只解除登记，不会删除你的本地目录。": "Remove {0}? This only unregisters it; your local directory is kept.",
     "端口 {0}": "Port {0}",
     "精选": "Featured",
-    "经 Codex++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。": "Featured extension reviewed by Codex++. The reviewed version is installed; later changes by the author need another review before they ship.",
+    "经 Acron++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。": "Featured extension reviewed by Acron++. The reviewed version is installed; later changes by the author need another review before they ship.",
     "网关中间件": "Gateway middleware",
     "网关响应中间件 {0} 个：可读取并改写模型回复": "{0} gateway response middleware: can read and rewrite model replies",
     "网关失败重试 {0} 个：请求失败后可改写并重发": "{0} gateway error handlers: can rewrite and resend a request after it fails",
@@ -3428,8 +3417,8 @@
     "退出后脚本 {0}：每次 Codex 退出后在本机运行，可读写本机文件、访问网络": "Post-exit script {0}: runs on this machine after every Codex exit; can read and write local files and use the network",
     "钩子 {0}": "Hook {0}",
     "锁定提交": "Pinned commit",
-    "需要 Codex++ {0}，当前版本不兼容": "Requires Codex++ {0}; the current version is incompatible",
-    "需要拓展 API v{0}，请先更新 Codex++": "Needs extension API v{0}; update Codex++ first",
+    "需要 Acron++ {0}，当前版本不兼容": "Requires Acron++ {0}; the current version is incompatible",
+    "需要拓展 API v{0}，请先更新 Acron++": "Needs extension API v{0}; update Acron++ first",
     "页面最早期脚本": "Preload script",
     "页面最早期脚本 {0}：在 Codex 自己的脚本之前运行": "Preload scripts {0}: run before Codex's own scripts",
     "顶替内置拓展 {0}：对应的内置功能停用，由它接管": "Replaces built-in extensions {0}: the built-in features are turned off and it takes over",
@@ -3462,7 +3451,7 @@
     "无需账号或域名，每次重连会更换临时地址": "No account or domain needed; URL changes on reconnect",
     "旧版桌面使用跟随模式，其余会话由后台执行。": "Follows open desktop sessions; other sessions run in the background.",
     "旧版跟随": "Legacy follower",
-    "未接入桌面，当前使用后台进程。通过 Codex++ 启动后将自动重连。": "No desktop connection. Using a background process. Launch Codex through Codex++ to reconnect.",
+    "未接入桌面，当前使用后台进程。通过 Acron++ 启动后将自动重连。": "No desktop connection. Using a background process. Launch Codex through Acron++ to reconnect.",
     "桌面原生": "Desktop",
     "正在下载组件…": "Downloading cloudflared…",
     "正在检测桌面连接…": "Checking desktop connection…",
@@ -3492,8 +3481,8 @@
     [/^上下文感知建议保存失败：(.+)$/, "Failed to save context-aware suggestions: $1"],
     [/^当前 Codex 版本暂未适配，Fast 开关不会出现（(.+)）。请把 codex-plus\.log 里 bridge\.native_module_patch_prepared 那一行反馈给我们。$/, "Current Codex version is not yet supported, so the Fast toggle will not appear ($1). Please share the bridge.native_module_patch_prepared line from codex-plus.log with us."],
     [/^当前 Codex 版本暂未适配，Fast 开关不会出现。请把 codex-plus\.log 里 bridge\.native_module_patch_prepared 那一行反馈给我们。$/, "Current Codex version is not yet supported, so the Fast toggle will not appear. Please share the bridge.native_module_patch_prepared line from codex-plus.log with us."],
-    [/^无法从 Codex\+\+ 后端读取设置项清单：(.+)。确认后端已连接后重试。$/, "Unable to read settings from the Codex++ backend: $1. Confirm the backend is connected and retry."],
-    [/^无法从 Codex\+\+ 后端读取设置项清单。确认后端已连接后重试。$/, "Unable to read settings from the Codex++ backend. Confirm the backend is connected and retry."],
+    [/^无法从 Acron\+\+ 后端读取设置项清单：(.+)。确认后端已连接后重试。$/, "Unable to read settings from the Acron++ backend: $1. Confirm the backend is connected and retry."],
+    [/^无法从 Acron\+\+ 后端读取设置项清单。确认后端已连接后重试。$/, "Unable to read settings from the Acron++ backend. Confirm the backend is connected and retry."],
     [/^相比本机已装的版本，这一版新增了 (\d+) 项能力（上面标了【新增】）。$/, "Compared to the installed version, this release adds $1 new capability(ies) (marked [New] above)."],
     [/^(.+?) · 作者未发布版本，将安装默认分支的提交 (.+)$/, "$1 · No release published; will install commit $2 from the default branch"],
     [/^(.+?) · 版本 (.+?)，锁定提交 (.+)$/, "$1 · Version $2, pinned to commit $3"],
@@ -3517,7 +3506,7 @@
     [/^(.+) 的更多操作$/, "More actions for $1"],
     [/^(.+) 的设置$/, "Settings for $1"],
     [/^(.+) 预览图$/, "$1 preview"],
-    [/^Codex\+\+分组$/, "Codex++ groups"],
+    [/^Acron\+\+分组$/, "Acron++ groups"],
     [/^供应商分组$/, "Provider groups"],
     [/^远程控制分组$/, "Remote Control groups"],
     [/^微信接入分组$/, "WeChat Connect groups"],
@@ -3574,10 +3563,10 @@
     [/^来自 (.+)$/, "From $1"],
     [/^确定从共享供应商删除「(.+)」？它的 Key、模型和用量设置一起删除，模型组和各 Agent 里对它的引用也会清掉。$/, "Delete \"$1\" from shared providers? Its API keys, models, and usage settings will be deleted, and references in model groups and agents will be cleared."],
     [/^确认后 Codex 会完整切换到直连供应商「(.+)」：先备份当前配置、收回借给 Codex 的登录，再写入。$/, "Once confirmed, Codex will fully switch to direct provider \"$1\": backing up the current config, revoking the borrowed login, and writing the new config."],
-    [/^代码审查、图像、资料库等入口已解锁，模型仍走所选供应商。直接打开 Codex 前，先在 Codex\+\+ 首页打开「自动接管官方 App」。$/, "Code review, images, library, and other entry points are unlocked while models still use the selected provider. Before opening Codex directly, enable \"Auto-takeover official App\" on the Codex++ home page."],
+    [/^代码审查、图像、资料库等入口已解锁，模型仍走所选供应商。直接打开 Codex 前，先在 Acron\+\+ 首页打开「自动接管官方 App」。$/, "Code review, images, library, and other entry points are unlocked while models still use the selected provider. Before opening Codex directly, enable \"Auto-takeover official App\" on the Acron++ home page."],
     [/^代码审查、图像、资料库等入口已解锁，模型仍走所选供应商。(.+)$/, "Code review, images, library, and other entry points are unlocked while models still use the selected provider. $1"],
     [/^代码审查、图像、资料库等入口已解锁，模型仍走所选供应商。$/, "Code review, images, library, and other entry points are unlocked while models still use the selected provider."],
-    [/^(.+)（请先在共享供应商里添加可用的供应商，或在 Codex\+\+「Agent 接入」里调整默认模型）$/, "$1 (add an available shared provider first, or adjust the default model in Codex++ \"Agent Integration\")"],
+    [/^(.+)（请先在共享供应商里添加可用的供应商，或在 Acron\+\+「Agent 接入」里调整默认模型）$/, "$1 (add an available shared provider first, or adjust the default model in Acron++ \"Agent Integration\")"],
     [/^(.+)\n适用于使用此供应商模型的会话。留空恢复供应商或模型的默认窗口。$/, "$1\nApplies to sessions using models from this provider. Leave blank to restore the provider or model default window."],
     [/^(.+) 已打开的对话下一条请求就用新的共享供应商。$/, "$1 Open chats will use the new shared provider on the next request."],
     [/^为「(.+)」填入新的 Key，替换掉打码显示的这一把。$/, "Enter a new API key for \"$1\" to replace the masked key shown."],
@@ -3722,11 +3711,11 @@
     [/^命令 \/(.+) 必须提供 run\(args, context\)$/, "Command /$1 must provide run(args, context)"],
     [/^未知的插槽位置 (.+?)，可用：(.+)$/, "Unknown slot position $1; available: $2"],
     [/^● 录音 (\d+):(\d+)$/, "● Recording $1:$2"],
-    [/^当前 Codex\+\+ 多开身份：(.+)$/, "Current Codex++ multi-instance profile: $1"],
-    [/^Codex\+\+ 多开 · (.+)$/, "Codex++ Multi-Instance · $1"],
+    [/^当前 Acron\+\+ 多开身份：(.+)$/, "Current Acron++ multi-instance profile: $1"],
+    [/^Acron\+\+ 多开 · (.+)$/, "Acron++ Multi-Instance · $1"],
     [/^当前供应商「(.+)」没开「使用通用配置」：这里的设置只跟着它走，换到别的供应商不生效。$/, "Current provider \"$1\" does not have \"Use shared config\" enabled: these settings only apply to it and won't carry over when switching providers."],
-    [/^已对 Codex 生效，但没能同步进 Codex\+\+ 通用配置（(.+)）：切换供应商后可能丢失。$/, "Applied to Codex, but failed to sync to Codex++ shared config ($1): may be lost after switching providers."],
-    [/^读不到 Codex\+\+ 通用配置（(.+)），保存后切换供应商可能丢失这些设置。$/, "Unable to read Codex++ shared config ($1); these settings may be lost when switching providers after saving."],
+    [/^已对 Codex 生效，但没能同步进 Acron\+\+ 通用配置（(.+)）：切换供应商后可能丢失。$/, "Applied to Codex, but failed to sync to Acron++ shared config ($1): may be lost after switching providers."],
+    [/^读不到 Acron\+\+ 通用配置（(.+)），保存后切换供应商可能丢失这些设置。$/, "Unable to read Acron++ shared config ($1); these settings may be lost when switching providers after saving."],
     [/^写入后读到的值不一致：(.+?)；恢复原值也失败了：(.+)$/, "Value read back after writing did not match: $1; restoring the previous value also failed: $2"],
     [/^Codex 读不了写入后的配置：(.+?)；恢复原值也失败了：(.+)$/, "Codex could not read the written config: $1; restoring the previous value also failed: $2"],
     [/^写入后读到的值不一致：(.+)。已恢复原值。$/, "Value read back after writing did not match: $1. Previous value restored."],
@@ -3758,9 +3747,9 @@
     [/^重命名中…$/, "Renaming…"],
     [/^编辑中…$/, "Editing…"],
     [/^下载中…$/, "Downloading…"],
-    [/^输入触发源 (.+) 用的是 Codex 自己的 \/ 或 @ 菜单，Codex\+\+ 不接管，不会出现$/, "Input trigger source $1 uses Codex's native / or @ menu; Codex++ does not take it over so it will not appear"],
+    [/^输入触发源 (.+) 用的是 Codex 自己的 \/ 或 @ 菜单，Acron\+\+ 不接管，不会出现$/, "Input trigger source $1 uses Codex's native / or @ menu; Acron++ does not take it over so it will not appear"],
     [/^插槽 (.+) 在 Codex 里没有对应位置，也没有别的 dsh 组件渲染它，不会显示$/, "Slot $1 has no matching mount point in Codex and is not rendered by another dsh component, so it will not be shown"],
-    [/^dsh 前端插件 require 了 (.+)，Codex\+\+ 只提供 React 与 ReactDOM$/, "dsh frontend plugin required $1, but Codex++ only provides React and ReactDOM"],
+    [/^dsh 前端插件 require 了 (.+)，Acron\+\+ 只提供 React 与 ReactDOM$/, "dsh frontend plugin required $1, but Acron++ only provides React and ReactDOM"],
     [/^(.+?) 依赖 (.+)，Codex 里没有这些前端服务，不加载$/, "$1 depends on $2, which are not available as frontend services in Codex; skipping"],
     [/^快捷键命令 (.+) 的默认绑定 Codex 里表达不了，没有注册$/, "Default keybinding for shortcut command $1 cannot be represented in Codex and was not registered"],
     [/^setLocale\((.+)\) 不生效：界面语言跟随 Codex 的设置$/, "setLocale($1) has no effect: UI language follows Codex settings"],
@@ -3832,9 +3821,9 @@
     [/^应用失败：(.+)$/, "Apply failed: $1"],
     [/^解锁失败：(.+)$/, "Unlock failed: $1"],
     [/^发送失败：(.+)$/, "Send failed: $1"],
-    [/^Codex\+\+ 用户层 hooks\.json 里有 (\d+) 条 hook，但当前 app-server 一条都看不到（app-server 没有读到这份用户层文件）。$/, "Codex++ user-level hooks.json has $1 hook(s), but the current app-server sees none (it did not read this user-level file)."],
-    [/^Codex\+\+ 用户层 hooks\.json 里有 (\d+) 条 hook，但当前 app-server 一条都看不到。$/, "Codex++ user-level hooks.json has $1 hook(s), but the current app-server sees none."],
-    [/^工作位置为 WSL 时 app-server 使用 WSL 内的 ~\/\.codex，与 Codex\+\+ 管理的 (.+) 不是同一份 CODEX_HOME。$/, "When working in WSL, app-server uses ~/.codex inside WSL, which is not the same CODEX_HOME as $1 managed by Codex++."],
+    [/^Acron\+\+ 用户层 hooks\.json 里有 (\d+) 条 hook，但当前 app-server 一条都看不到（app-server 没有读到这份用户层文件）。$/, "Acron++ user-level hooks.json has $1 hook(s), but the current app-server sees none (it did not read this user-level file)."],
+    [/^Acron\+\+ 用户层 hooks\.json 里有 (\d+) 条 hook，但当前 app-server 一条都看不到。$/, "Acron++ user-level hooks.json has $1 hook(s), but the current app-server sees none."],
+    [/^工作位置为 WSL 时 app-server 使用 WSL 内的 ~\/\.codex，与 Acron\+\+ 管理的 (.+) 不是同一份 CODEX_HOME。$/, "When working in WSL, app-server uses ~/.codex inside WSL, which is not the same CODEX_HOME as $1 managed by Acron++."],
     [/^超过 (\d+) 秒没有结束，已终止。Codex 里会按 hook 的 timeout 处理。$/, "Did not finish within $1s and was terminated. Codex will handle this according to the hook's timeout."],
     [/^退出码 2：会拦截这次工具调用，模型看到的原因：(.+)$/, "Exit code 2: blocks this tool call; reason shown to model: $1"],
     [/^退出码 2：阻止这一步，原因取 stderr：(.+)$/, "Exit code 2: blocks this step; reason from stderr: $1"],
@@ -3899,7 +3888,7 @@
     [/^Skill 包含无法安全比较的符号链接：(.+)$/, "The skill contains a symbolic link that cannot be compared safely: $1"],
     [/^Skill 版本操作失败：(.+)$/, "Skill version operation failed: $1"],
     [/^目标已存在，未覆盖：(.+)$/, "The destination already exists and was not overwritten: $1"],
-    [/^(.+?) 已改用自带的 (.+?)，直连、不经 Codex\+\+，新开的会话生效。$/, "$1 now uses its own $2, directly, not through Codex++. New sessions pick it up."],
+    [/^(.+?) 已改用自带的 (.+?)，直连、不经 Acron\+\+，新开的会话生效。$/, "$1 now uses its own $2, directly, not through Acron++. New sessions pick it up."],
     [/^已同步模型：新增 (\d+) 个：(.+?)；移除 (\d+) 个：(.+)。$/, "Models synced. Added $1: $2. Removed $3: $4."],
     [/^已同步模型：新增 (\d+) 个：(.+)。$/, "Models synced. Added $1: $2."],
     [/^已同步模型：移除 (\d+) 个：(.+)。$/, "Models synced. Removed $1: $2."],
@@ -3960,7 +3949,6 @@
     [/^读取部分本地会话失败：(.+)$/, "Failed to read some local sessions: $1"],
     [/^供应商已同步一次：(\d+) 个会话文件，(\d+) 行索引，跳过 (\d+) 个占用文件。$/, "Provider synced: $1 session file(s), $2 index row(s), skipped $3 locked file(s)."],
     [/^供应商同步失败：(.+)$/, "Provider sync failed: $1"],
-    [/^推荐内容加载失败：(.+)$/, "Failed to load recommendations: $1"],
     [/^拓展加载失败：(.+)$/, "Failed to load extensions: $1"],
     [/^安装拓展失败：(.+)$/, "Failed to install extension: $1"],
     [/^拓展启停失败：(.+)$/, "Failed to toggle extension: $1"],
@@ -4059,7 +4047,7 @@
    * 生命周期约定（很重要）：
    *   注册表持久，DOM 瞬态。
    *
-   * Codex++ 的 UI 宿主会被反复重建（overlay 每次打开都清空重建、会话行按钮在
+   * Acron++ 的 UI 宿主会被反复重建（overlay 每次打开都清空重建、会话行按钮在
    * 版本号变化时整组重建），所以任何消费方都不能缓存 DOM 引用，必须每次从注册
    * 表读数据全量重建。反过来说，第三方脚本不需要关心 DOM 何时被销毁。
    *
@@ -4092,7 +4080,7 @@
   /**
    * 必须被扫描调度忽略的选择器。
    *
-   * 这些节点由 Codex++ 自己（或拓展）插入到 Codex 的容器里，而容器本身是
+   * 这些节点由 Acron++ 自己（或拓展）插入到 Codex 的容器里，而容器本身是
    * scan-relevant 的。如果不排除，就会形成「写入 → 观察到自己的写入 → 200ms
    * 后再 scan → 再写入」的自喂循环：空闲时也每秒全量扫描五次，macOS 上足以
    * 吃满一个核（issue #1960）。
@@ -4554,7 +4542,7 @@ function extensionDeepLinkUrl(repo, options) {
   if (options?.id) params.set("id", options.id);
   if (options?.channel) params.set("channel", options.channel);
   params.set("source", options?.source ?? "share");
-  return `codexplusplus://v1/extension/install?${params.toString()}`;
+  return `acronplusplus://v1/extension/install?${params.toString()}`;
 }
 
 function buildExtensionShareMarkdown({ name, repo, description, version }, english = false) {
@@ -4563,7 +4551,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     `### ${version ? `${name} v${version}` : name}`,
     description?.trim() && `\n> ${description.trim()}`,
     `- ${english ? "Marketplace: " : "拓展广场预览与介绍："}${extensionWebPlazaUrl(repo)}`,
-    `- ${english ? "Install in Codex++: " : "Codex++ 一键安装："}\`${install}\``,
+    `- ${english ? "Install in Acron++: " : "Acron++ 一键安装："}\`${install}\``,
     `- ${english ? "GitHub: " : "源码仓库："}https://github.com/${repo}`,
   ].filter(Boolean).join("\n");
 }
@@ -5346,7 +5334,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       .codex-plus-provider-sidebar-header { padding: 4px 8px 10px; color: var(--codex-plus-text-secondary); font-weight: 500; letter-spacing: 0; }
       .codex-plus-provider-sidebar-header .codex-plus-action-button { min-height: 24px; padding: 0 8px; font-size: 12px; }
       /*
-       * 新版导航图标栏里的 Codex++ / 拓展 / 推荐内容入口：原生按钮只放图标，
+       * 新版导航图标栏里的 Acron++ / 拓展入口：原生按钮只放图标，
        * 这里对齐它的尺寸。
        *
        * 用 [data-codex-plus-rail] 而不是逐个列 id——早先按 id 写，加第三个入口时
@@ -6015,79 +6003,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       .codex-plus-backend-label[data-status="ok"] { color: var(--codex-plus-success, #10a37f); }
       .codex-plus-backend-label[data-status="failed"] { color: var(--codex-plus-danger, #dc2626); }
       .codex-plus-backend-label[data-status="degraded"] { color: var(--codex-plus-warning, #d97706); }
-      .codex-plus-sponsor-text { color: #d1d5db; font-size: 13px; line-height: 1.55; margin: 4px 0 12px; }
-      /*
-       * 推荐内容：网格卡片。
-       *
-       * 一张卡 = 图标 + 名称/简介 + 右上箭头 + 底部优惠条。用 auto-fill + minmax
-       * 让列数随宽度自适应（宽屏 4 列、窄屏递减），卡片等高对齐。
-       */
-      .codex-plus-ad-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-        gap: 12px;
-      }
-      .codex-plus-ad-card {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        border: 1px solid var(--codex-plus-border);
-        border-radius: 12px;
-        background: var(--codex-plus-settings-card-bg, var(--codex-plus-bg-secondary));
-        color: var(--codex-plus-text);
-        text-decoration: none;
-        padding: 16px;
-        transition: background .12s ease, border-color .12s ease;
-      }
-      .codex-plus-ad-card:hover,
-      .codex-plus-ad-card:focus-visible {
-        border-color: color-mix(in srgb, var(--codex-plus-text) 22%, transparent);
-        background: var(--codex-plus-bg-hover);
-        outline: none;
-      }
-      .codex-plus-ad-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
-      .codex-plus-ad-icon {
-        flex: 0 0 auto;
-        width: 36px;
-        height: 36px;
-        box-sizing: border-box;
-        padding: 3px;
-        border-radius: 9px;
-        object-fit: contain;
-        background: color-mix(in srgb, var(--codex-plus-text) 6%, transparent);
-      }
-      /* 清单没给图时用名称首字占位，比空一块整齐。 */
-      .codex-plus-ad-icon-fallback {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--codex-plus-text);
-        font-size: 15px;
-        font-weight: 600;
-      }
-      .codex-plus-ad-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-      .codex-plus-ad-title { overflow: hidden; color: var(--codex-plus-text); font-size: 14px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-      /* 简介不再压成一行：卡片按内容撑高，最多 3 行，超出才省略。
-         nowrap 会让「提供 Claude 与 ...」这类较长简介只露前几个字。 */
-      .codex-plus-ad-description { display: -webkit-box; overflow: hidden; color: var(--codex-plus-text-secondary); font-size: 13px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-      .codex-plus-ad-arrow { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px; color: var(--codex-plus-text-tertiary); }
-      .codex-plus-ad-arrow svg { width: 14px; height: 14px; display: block; }
-      .codex-plus-ad-card:hover .codex-plus-ad-arrow,
-      .codex-plus-ad-card:focus-visible .codex-plus-ad-arrow { color: var(--codex-plus-text); }
-      /* 底部优惠条：撑满卡片宽度，长文本截断。 */
-      .codex-plus-ad-promo {
-        display: block;
-        overflow: hidden;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--codex-plus-warning) 10%, transparent);
-        color: var(--codex-plus-warning);
-        font-size: 13px;
-        line-height: 1.35;
-        padding: 7px 10px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .codex-plus-ad-empty { border: 1px dashed var(--codex-plus-border); border-radius: 12px; color: var(--codex-plus-text-secondary); font-size: 13px; padding: 12px; text-align: center; }
       /*
        * 注入面板的语义色板：前景/背景必须取自同一套 token，且都要能被主题切换带走。
        *
@@ -6185,8 +6100,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       .codex-plus-row-description,
       .codex-plus-about,
       .codex-plus-backend-label,
-      .codex-plus-form-message,
-      .codex-plus-sponsor-text { color: var(--codex-plus-text-secondary); }
+      .codex-plus-form-message { color: var(--codex-plus-text-secondary); }
       .codex-delete-confirm-actions button,
       .codex-plus-action-button,
       .codex-plus-issue-button {
@@ -6409,33 +6323,11 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       .codex-plus-backend-indicator[data-status="checking"] { background: var(--codex-plus-warning); }
       #${codexPlusSidebarNavId} .codex-plus-sidebar-nav-status[data-status="degraded"],
       .codex-plus-backend-indicator[data-status="degraded"] { background: var(--codex-plus-warning); }
-      .codex-plus-ad-card { border-color: var(--codex-plus-border-subtle); background: var(--codex-plus-bg-secondary); }
-      .codex-plus-ad-card:hover,
-      .codex-plus-ad-card:focus-visible { border-color: var(--codex-plus-border); background: var(--codex-plus-bg-hover); }
-      .codex-plus-ad-icon { background: var(--codex-plus-bg-hover); }
-      .codex-plus-ad-icon-fallback { color: var(--codex-plus-text); }
-      .codex-plus-ad-title { color: var(--codex-plus-text); }
-      .codex-plus-ad-description { color: var(--codex-plus-text-secondary); }
-      .codex-plus-ad-arrow { color: var(--codex-plus-text-tertiary); }
-      .codex-plus-ad-card:hover .codex-plus-ad-arrow,
-      .codex-plus-ad-card:focus-visible .codex-plus-ad-arrow { color: var(--codex-plus-text); }
-      /*
-       * 优惠条：暗底配橙色文字。
-       *
-       * 底色不能用 --codex-plus-danger-bg —— 它在当前主题下解析成浅粉（偏浅色主题
-       * 的值），压在深色卡片上非常刺眼。改成用警告色按低透明度混出来，深浅主题
-       * 都成立，也和原生「需要注意」的语义色同源。
-       */
-      .codex-plus-ad-promo {
-        background: color-mix(in srgb, var(--codex-plus-warning) 14%, transparent);
-        color: var(--codex-plus-warning);
-      }
-      .codex-plus-ad-empty { border-color: var(--codex-plus-border); color: var(--codex-plus-text-tertiary); }
       .codex-plus-form-message[data-status="ok"], .codex-plus-backend-label[data-status="ok"] { color: var(--codex-plus-success); }
       .codex-plus-form-message[data-status="failed"], .codex-plus-backend-label[data-status="failed"] { color: var(--codex-plus-danger); }
       .codex-plus-backend-label[data-status="degraded"] { color: var(--codex-plus-warning); }
       .codex-plus-form-message[data-status="loading"], .codex-plus-model-compat-warning { color: var(--codex-plus-warning); }
-      /* Codex++ 设置主页：对齐原生设置页，保持其它页面与弹窗的布局独立。 */
+      /* Acron++ 设置主页：对齐原生设置页，保持其它页面与弹窗的布局独立。 */
       .${codexPlusPageClass} .codex-plus-modal-content[data-codex-plus-active-tab="home"] {
         background: var(--codex-plus-settings-page-bg, var(--codex-plus-bg-primary)) !important;
       }
@@ -6500,7 +6392,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         .${codexPlusPageClass} .codex-plus-modal-content[data-codex-plus-section-nav] .codex-plus-page-nav { width: 168px; flex-basis: 168px; }
       }
       /*
-       * 收进 Codex++ 的页面（installCodexPlusEmbeddedNav）：最左边是 Codex++ 的分组栏，右边是这一页。
+       * 收进 Acron++ 的页面（installCodexPlusEmbeddedNav）：最左边是 Acron++ 的分组栏，右边是这一页。
        * 远程控制、微信连接的分组缩进挂在左栏那一项下面；那一项本身不再整行高亮，选中的是分组。
        */
       .codex-plus-embedded-nav-title { display: flex; align-items: center; gap: 8px; }
@@ -6509,7 +6401,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       :is(.${codexPlusPageClass} .codex-plus-modal-content, .codex-plus-rail-peek-content):is([data-codex-plus-active-tab="home"], [data-codex-plus-section-nav]) .codex-plus-page-nav-item.codex-plus-page-nav-subitem[data-active="true"] { color: var(--codex-plus-text); }
       :is(.${codexPlusPageClass} .codex-plus-modal-content, .codex-plus-rail-peek-content):is([data-codex-plus-active-tab="home"], [data-codex-plus-section-nav]) .codex-plus-page-nav-item-name .codex-plus-feature-tag { margin-left: 6px; vertical-align: 1px; }
       /*
-       * 供应商页在 Codex++ 里面是两层：列表页（连接、供应商列表）和详情页，都在居中的 760 栏里，样子照原生设置页。
+       * 供应商页在 Acron++ 里面是两层：列表页（连接、供应商列表）和详情页，都在居中的 760 栏里，样子照原生设置页。
        * 列表一行一家：名字 + 一行次要文字，右边开关和一个进入详情的箭头；整行可点。
        */
       .codex-plus-provider-detail-header .codex-plus-provider-tabs { padding: 0; border: 0; background: transparent !important; }
@@ -6901,7 +6793,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       .codex-plus-remote-segmented button:first-child, .codex-plus-provider-segmented button:first-child { border-left: 0; }
       .codex-plus-remote-segmented button[aria-checked="true"], .codex-plus-provider-segmented button[aria-checked="true"] { background: var(--codex-plus-bg-hover); color: var(--codex-plus-text); font-weight: 550; }
       .codex-plus-remote-segmented button:disabled, .codex-plus-provider-segmented button:disabled { cursor: default; opacity: .6; }
-      /* Codex++ 设置页的「皮肤」分区（96-dream-skin-page.js）：状态卡 + 主题来源页签 + 主题卡片网格 + 编辑区。 */
+      /* Acron++ 设置页的「皮肤」分区（96-dream-skin-page.js）：状态卡 + 主题来源页签 + 主题卡片网格 + 编辑区。 */
       .codex-plus-skin { display: flex; flex-direction: column; gap: 16px; }
       .codex-plus-skin-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--codex-plus-settings-card-border);
         border-radius: var(--codex-plus-control-radius); background: var(--codex-plus-settings-card-bg); color: var(--codex-plus-text-secondary); font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
@@ -7191,13 +7083,13 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
           box-shadow: var(--shadow-dropdown-overlay, -4px 0 18px rgba(0, 0, 0, .18));
         }
       }
-      /* 拓展与推荐内容使用原生插件页面的导航、标题和轻量列表布局。 */
-      .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"], [data-codex-plus-active-tab="sponsor"]) {
+      /* 拓展使用原生插件页面的导航、标题和轻量列表布局。 */
+      .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"]) {
         background: var(--codex-plus-settings-page-bg, var(--codex-plus-bg-primary)) !important;
         container: codex-plus-discovery-page / inline-size;
       }
-      .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"], [data-codex-plus-active-tab="sponsor"]) > .codex-plus-modal-header { display: none; }
-      .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"], [data-codex-plus-active-tab="sponsor"]) .codex-plus-modal-body {
+      .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"]) > .codex-plus-modal-header { display: none; }
+      .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"]) .codex-plus-modal-body {
         box-sizing: border-box;
         padding: 32px 32px 56px;
       }
@@ -7498,70 +7390,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         font-weight: 550;
         line-height: 24px;
       }
-      .codex-plus-discovery .codex-plus-ad-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
-      /*
-       * 推荐内容页（renderCodexPlusAds），照管理器首页的推荐区：「精选推荐」置顶大卡片（一条时左图右文），
-       * 「更多赞助商」两列小卡片。尺寸照管理器，颜色、圆角取 Codex 的令牌，浅色主题跟着变。
-       */
-      .codex-plus-sponsor-page { max-width: 1040px; }
-      .codex-plus-sponsor-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 32px 0 12px; }
-      .codex-plus-sponsor-section-head > .codex-plus-discovery-section-title { margin: 0; }
-      .codex-plus-sponsor-section-head .codex-plus-discovery-section-count { margin-left: 6px; font-size: 13px; }
-      .codex-plus-sponsor-aside { color: var(--codex-plus-text-tertiary, var(--codex-plus-text-secondary)); font-size: 12px; }
-      .codex-plus-sponsor-heroes { display: grid; gap: 12px; min-width: 0; }
-      .codex-plus-sponsor-hero,
-      .codex-plus-sponsor-card {
-        box-sizing: border-box;
-        min-width: 0;
-        border: 1px solid var(--codex-plus-settings-card-border, var(--codex-plus-border));
-        border-radius: var(--codex-plus-card-radius, 12px);
-        background: var(--codex-plus-settings-card-bg, var(--codex-plus-bg-secondary));
-        color: var(--codex-plus-text);
-        text-decoration: none;
-        cursor: pointer;
-        transition: border-color 120ms ease, background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
-      }
-      .codex-plus-sponsor-hero { display: flex; flex-direction: column; overflow: hidden; }
-      .codex-plus-sponsor-heroes[data-single="true"] .codex-plus-sponsor-hero { display: grid; grid-template-columns: minmax(220px, 38%) minmax(0, 1fr); }
-      .codex-plus-sponsor-hero:hover,
-      .codex-plus-sponsor-hero:focus-visible { border-color: var(--codex-plus-border); box-shadow: var(--shadow-card, 0 10px 28px rgba(0, 0, 0, .18)); outline: none; transform: translateY(-2px); }
-      .codex-plus-sponsor-hero-image { display: block; width: 100%; height: 128px; object-fit: cover; border-bottom: 1px solid var(--codex-plus-settings-card-border, var(--codex-plus-border)); }
-      .codex-plus-sponsor-heroes[data-single="true"] .codex-plus-sponsor-hero-image { height: 100%; min-height: 152px; max-height: 184px; border-right: 1px solid var(--codex-plus-settings-card-border, var(--codex-plus-border)); border-bottom: 0; }
-      .codex-plus-sponsor-hero-body { display: flex; flex: 1; flex-direction: column; gap: 7px; min-width: 0; padding: 13px 16px; }
-      .codex-plus-sponsor-hero-title { overflow: hidden; font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-      .codex-plus-sponsor-hero-text { display: -webkit-box; overflow: hidden; color: var(--codex-plus-text-secondary); font-size: 12.5px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-      .codex-plus-sponsor-hero-chips { display: flex; flex-wrap: wrap; gap: 5px; max-height: 22px; overflow: hidden; }
-      .codex-plus-sponsor-hero-chips > span,
-      .codex-plus-sponsor-chip { border-radius: 999px; background: var(--codex-plus-bg-hover); color: var(--codex-plus-text-secondary); white-space: nowrap; }
-      .codex-plus-sponsor-hero-chips > span { padding: 2px 8px; font-size: 11.5px; }
-      .codex-plus-sponsor-hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 2px; }
-      .codex-plus-sponsor-hero-host { overflow: hidden; min-width: 0; color: var(--codex-plus-text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
-      .codex-plus-sponsor-heroes[data-dense="true"] .codex-plus-sponsor-hero-host { display: none; }
-      .codex-plus-sponsor-heroes[data-dense="true"] .codex-plus-sponsor-hero-foot { justify-content: flex-end; }
-      .codex-plus-sponsor-hero-cta { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; background: var(--codex-plus-text); color: var(--codex-plus-bg-primary); font-size: 12px; font-weight: 600; }
-      .codex-plus-sponsor-hero-cta svg { width: 13px; height: 13px; transition: transform 120ms ease; }
-      .codex-plus-sponsor-hero:hover .codex-plus-sponsor-hero-cta svg { transform: translateX(2px); }
-      .codex-plus-sponsor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
-      .codex-plus-sponsor-card { display: flex; align-items: center; gap: 11px; padding: 10px 12px; }
-      .codex-plus-sponsor-card:hover,
-      .codex-plus-sponsor-card:focus-visible { border-color: var(--codex-plus-border); background: var(--codex-plus-bg-hover); outline: none; }
-      .codex-plus-sponsor-thumb { box-sizing: border-box; display: grid; place-items: center; flex: none; width: 40px; height: 40px; overflow: hidden; padding: 2px; border: 1px solid var(--codex-plus-settings-card-border, var(--codex-plus-border)); border-radius: 8px; background: var(--codex-plus-bg-hover); object-fit: contain; }
-      .codex-plus-sponsor-placeholder { color: var(--codex-plus-text-secondary); font-size: 16px; font-weight: 600; }
-      .codex-plus-sponsor-hero-image.codex-plus-sponsor-placeholder { display: grid; place-items: center; background: var(--codex-plus-bg-hover); font-size: 28px; }
-      .codex-plus-sponsor-body { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
-      .codex-plus-sponsor-head { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font-size: 13px; white-space: nowrap; }
-      .codex-plus-sponsor-head > strong { flex: none; max-width: 100%; overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
-      .codex-plus-sponsor-chip { flex: none; padding: 0 6px; font-size: 11px; line-height: 18px; }
-      .codex-plus-sponsor-desc { overflow: hidden; color: var(--codex-plus-text-secondary); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-      .codex-plus-sponsor-go { flex: none; width: 14px; height: 14px; color: var(--codex-plus-text-tertiary, var(--codex-plus-text-secondary)); }
-      .codex-plus-sponsor-go svg { display: block; width: 14px; height: 14px; }
-      @container codex-plus-discovery (max-width: 640px) {
-        .codex-plus-sponsor-heroes[data-single="true"] .codex-plus-sponsor-hero { display: flex; }
-        .codex-plus-sponsor-heroes[data-single="true"] .codex-plus-sponsor-hero-image { height: 128px; min-height: 0; border-right: 0; border-bottom: 1px solid var(--codex-plus-settings-card-border, var(--codex-plus-border)); }
-        .codex-plus-sponsor-grid { grid-template-columns: minmax(0, 1fr); }
-      }
-      .codex-plus-extensions-grid > .codex-plus-extensions-detail-empty,
-      .codex-plus-discovery .codex-plus-ad-empty { grid-column: 1 / -1; }
+      .codex-plus-extensions-grid > .codex-plus-extensions-detail-empty { grid-column: 1 / -1; }
       ${codexPlusExtensionCardsCss}
       .codex-plus-extension-menu:not(:popover-open) { display: none; }
       .codex-plus-extension-menu {
@@ -7834,28 +7663,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       .codex-plus-discovery button:focus-visible,
       .codex-plus-discovery a:focus-visible,
       .codex-plus-extensions-nav-entry:focus-visible { outline: 2px solid var(--codex-plus-switch-on, #3485ff); outline-offset: 3px; }
-      .codex-plus-discovery .codex-plus-ad-card {
-        flex-direction: row;
-        align-items: center;
-        gap: 16px;
-        min-height: 72px;
-        min-width: 0;
-        box-sizing: border-box;
-        border: 0;
-        border-radius: 8px;
-        padding: 8px 0;
-        background: transparent;
-      }
-      .codex-plus-discovery .codex-plus-ad-card:hover,
-      .codex-plus-discovery .codex-plus-ad-card:focus-visible { background: transparent; }
-      .codex-plus-discovery .codex-plus-ad-main { flex: 1 1 auto; align-items: center; gap: 12px; }
-      .codex-plus-discovery .codex-plus-ad-icon { flex: 0 0 36px; border: 1px solid var(--codex-plus-border); border-radius: 10px; background: transparent; box-sizing: border-box; }
-      .codex-plus-discovery .codex-plus-ad-text { gap: 4px; }
-      .codex-plus-discovery .codex-plus-ad-title { font-size: 14px; font-weight: 500; line-height: 20px; }
-      .codex-plus-discovery .codex-plus-ad-description { font-size: 13px; line-height: 18px; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-      .codex-plus-discovery .codex-plus-ad-promo { border-radius: 0; padding: 0; background: transparent; color: var(--codex-plus-text-secondary); font-size: 12px; line-height: 16px; white-space: normal; overflow-wrap: anywhere; }
-      .codex-plus-discovery .codex-plus-ad-arrow { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; color: var(--codex-plus-text-secondary); }
-      .codex-plus-discovery .codex-plus-ad-arrow svg { width: 16px; height: 16px; }
       @container codex-plus-discovery-page (max-width: 900px) {
         .codex-plus-discovery-header { flex-wrap: wrap; gap: 20px; }
         .codex-plus-discovery-toolbar { flex-basis: 100%; }
@@ -7867,12 +7674,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         .codex-plus-extensions-detail-columns { grid-template-columns: minmax(0, 1fr); }
         .codex-plus-extensions-detail-aside { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--codex-plus-border-subtle); }
       }
-      @container codex-plus-discovery (max-width: 600px) {
-        .codex-plus-discovery .codex-plus-ad-list { grid-template-columns: minmax(0, 1fr); }
-      }
       @container codex-plus-discovery-page (max-width: 700px) {
         .${codexPlusPageClass} .codex-plus-modal-content[data-codex-plus-active-tab="extensions"] .codex-plus-page-nav { width: 180px; flex-basis: 180px; }
-        .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"], [data-codex-plus-active-tab="sponsor"]) .codex-plus-modal-body { padding: 24px 20px 40px; }
+        .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"]) .codex-plus-modal-body { padding: 24px 20px 40px; }
       }
       @container codex-plus-discovery-page (max-width: 480px) {
         .${codexPlusPageClass} .codex-plus-modal-content[data-codex-plus-active-tab="extensions"] .codex-plus-page-nav { width: 56px; flex-basis: 56px; }
@@ -7886,7 +7690,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         .codex-plus-extensions-nav-entry .codex-plus-extensions-item-state { display: none; }
         .${codexPlusPageClass} .codex-plus-modal-content[data-codex-plus-active-tab="extensions"] .codex-plus-page-nav-group-head,
         .${codexPlusPageClass} .codex-plus-modal-content[data-codex-plus-active-tab="extensions"] .codex-plus-page-nav-empty { display: none; }
-        .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"], [data-codex-plus-active-tab="sponsor"]) .codex-plus-modal-body { padding: 24px 16px 40px; }
+        .${codexPlusPageClass} .codex-plus-modal-content:is([data-codex-plus-active-tab="extensions"]) .codex-plus-modal-body { padding: 24px 16px 40px; }
       }
     `;
       // 32 位 FNV-1a，只用来区分样式表内容。
@@ -9457,7 +9261,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     return "Codex 首页会根据项目文件和已连接应用生成「下一步做什么」的建议，会在后台持续调用模型、消耗 token。中转模式下 Codex 设置页隐藏了这个开关，可以在这里关闭。";
   }
 
-  /** 增强面板里的一行：直接读写 Codex 自己的设置，不经过 Codex++ 后端。 */
+  /** 增强面板里的一行：直接读写 Codex 自己的设置，不经过 Acron++ 后端。 */
   function renderCodexAmbientSuggestionsRow() {
     const state = codexAmbientSuggestionsState;
     const pending = state.status === "idle" || state.status === "loading" || state.status === "saving";
@@ -9617,7 +9421,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
   // 服务等级由 Codex 原生控件决定；此兼容入口仅负责供应商适配。
   function applyCodexServiceTierRequestOverride(method, params, threadIdHint = "") {
-    // 所有发往 app-server 的请求都经过这里：先做 Codex++ 自己的改写，再交给拓展的 codex/request 中间件。
+    // 所有发往 app-server 的请求都经过这里：先做 Acron++ 自己的改写，再交给拓展的 codex/request 中间件。
     // typeof 守卫：测试会单独执行本分片，那时拓展内核不在作用域里。
     const patched = applyCodexRemoteSessionProviderOverride(method, params);
     return typeof codexPlusApplyExtensionRequestMiddleware === "function"
@@ -10743,7 +10547,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       });
       if (starts.size > 256) starts.delete(starts.keys().next().value);
     };
-    // 已由 Codex++ 创建/恢复的会话直接发送。正常消息不再额外读取配置或线程状态。
+    // 已由 Acron++ 创建/恢复的会话直接发送。正常消息不再额外读取配置或线程状态。
     if (known?.signature === signature && !known.needsRecovery) {
       try {
         const response = await sendRequest(method, params, options);
@@ -11224,7 +11028,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         new Promise((_, reject) => {
           timeoutId = setTimeout(() => {
             sendCodexPlusDiagnostic("app_server_preparation_read_timeout", { path, timeoutMs });
-            reject(new Error(`Codex++ preparation read timed out: ${path}`));
+            reject(new Error(`Acron++ preparation read timed out: ${path}`));
           }, timeoutMs);
         }),
       ]);
@@ -12082,7 +11886,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
 
   /**
-   * 供应商相关的公开事件，比较前后两份设置里 Codex++ 下发的 activeRelayProfilePublic / modelCatalogFingerprint：
+   * 供应商相关的公开事件，比较前后两份设置里 Acron++ 下发的 activeRelayProfilePublic / modelCatalogFingerprint：
    *   - `relayProfile/switched`：({ previous, profile })，当前供应商换了
    *   - `modelCatalog/changed`：({ profile })，决定模型目录的字段变了（模型列表、每模型窗口 / 压缩 / 元数据、换供应商……），
    *     新目录用 /model-catalog/public 取
@@ -12105,7 +11909,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
 
   /**
    * 在 Codex 页面里改了一项设置后发公开事件 `settings/changed`，参数 `{ key, value, persisted }`：
-   * key 是改动的设置字段（存在 Codex++ 后端的用后端字段名，如 codexAppCapacityAutoRetry；只存页面本地的用页面键名）；
+   * key 是改动的设置字段（存在 Acron++ 后端的用后端字段名，如 codexAppCapacityAutoRetry；只存页面本地的用页面键名）；
    * 先按新值发一次 persisted: false（这时读设置已是新值），写进后端后再发一次 persisted: true。
    * 跟着设置走的内置拓展订阅它，内核不再逐个点名功能。
    */
@@ -12315,7 +12119,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     if (codexPlusBackendStatus.version) {
       codexPlusVersion = codexPlusBackendStatus.version;
       document.querySelectorAll("[data-codex-plus-version]").forEach((node) => {
-        node.textContent = `Codex++ ${codexPlusVersion}`;
+        node.textContent = `Acron++ ${codexPlusVersion}`;
       });
     }
     const labelFallback = status === "ok" ? "后端已连接" : status === "degraded" ? "桥接降级，自动修复中" : status === "checking" ? "正在检查后端…" : "未连接";
@@ -12512,7 +12316,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
 
   /** 与管理器一致的 FNV-1a 配色槽位（0..7），同一拓展在管理器和 Codex 内自动封面色一致。 */
   function codexPlusExtensionCoverPalette(seed) {
-    const input = String(seed || "").trim().toLowerCase() || "codex++";
+    const input = String(seed || "").trim().toLowerCase() || "acron++";
     let hash = 2166136261;
     for (let index = 0; index < input.length; index += 1) {
       hash ^= input.charCodeAt(index);
@@ -12521,7 +12325,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     return (hash >>> 0) % 8;
   }
 
-  /** 拆出自动封面用的角标（@作者 / Codex++）与短标识，避免与主体标题重复。 */
+  /** 拆出自动封面用的角标（@作者 / Acron++）与短标识，避免与主体标题重复。 */
   function codexPlusExtensionCoverLabels(subtitle, name) {
     const raw = String(subtitle || "").trim();
     const normalizedName = String(name || "").trim().toLowerCase();
@@ -12531,9 +12335,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       if (owner && repo) return { eyebrow: `@${owner}`, slug: repo };
     }
     if (raw && raw.toLowerCase() !== normalizedName) {
-      return { eyebrow: "Codex++", slug: raw };
+      return { eyebrow: "Acron++", slug: raw };
     }
-    return { eyebrow: "Codex++", slug: "extension" };
+    return { eyebrow: "Acron++", slug: "extension" };
   }
 
   /** 本机改过的封面优先。只接受后台解析过的本地图片和 https 外链。 */
@@ -12951,7 +12755,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     `;
   }
 
-  /** 来源标签：内置 / 官方（随 Codex++ 发布的拓展包）/ 市场 / 用户。 */
+  /** 来源标签：内置 / 官方（随 Acron++ 发布的拓展包）/ 市场 / 用户。 */
   function codexPlusScriptSourceLabel(script, item) {
     if (script?.source === "builtin") return "内置";
     if (script?.source === "bundled") return "官方";
@@ -13076,7 +12880,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     await loadUserScripts("/user-scripts/list", {}, result?.status === "unknown");
   }
 
-  /** 左面板的导航项。Codex++ 页面切分组，「拓展」页面列脚本。 */
+  /** 左面板的导航项。Acron++ 页面切分组，「拓展」页面列脚本。 */
   /** 左面板内容：拓展页是脚本列表，设置页是分组导航（分组从 root 里已渲染的页面读）。 */
   function renderCodexPlusPageNavItems(tab, root = document) {
     if (tab === codexPlusExtensionsTab) return renderCodexPlusExtensionsNav();
@@ -13099,7 +12903,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const main = document.createElement("div");
     main.className = "codex-plus-page-main";
     // 「拓展」的左面板是脚本列表；设置页的左面板是分组导航（和 Codex 自己的设置页一样，右边一次只看一组）。
-    // 推荐内容没有左栏：照管理器首页的推荐区，整页一栏（renderCodexPlusAds）。
     if (tab === codexPlusExtensionsTab) {
       const nav = document.createElement("div");
       nav.className = "codex-plus-page-nav";
@@ -13111,7 +12914,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     } else if (tab === "home") {
       const nav = document.createElement("nav");
       nav.className = "codex-plus-page-nav";
-      nav.setAttribute("aria-label", "Codex++ 设置分组");
+      nav.setAttribute("aria-label", "Acron++ 设置分组");
       nav.innerHTML = `
         <div class="codex-plus-page-nav-header" data-codex-plus-settings-nav-header="true"></div>
         <div class="codex-plus-page-nav-body" data-codex-plus-page-nav-body="true">${renderCodexPlusPageNavItems(tab, overlay)}</div>
@@ -13143,20 +12946,19 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   /** 页面标题：每个 rail 入口一个名字，和图标栏上的标签保持一致。 */
   function codexPlusPageTitle(tab) {
     if (tab === codexPlusExtensionsTab) return "拓展";
-    if (tab === codexPlusSponsorTab) return "推荐内容";
-    return "Codex++";
+    return "Acron++";
   }
 
   /**
    * 左面板内容随当前分组刷新（切 tab 后调用）。
    * 不传 tab 时按页面当前分组重画：拓展注册 / 撤销后的统一刷新（codexPlusRefreshExtensionHostsNow）不带参数，
-   * 落到 home 会把「拓展」页的左面板换成 Codex++ 主页的导航，启停一个拓展就回不到列表。
+   * 落到 home 会把「拓展」页的左面板换成 Acron++ 主页的导航，启停一个拓展就回不到列表。
    */
   function refreshCodexPlusPageNav(tab = codexPlusModalTab(document.querySelector(".codex-plus-modal-content")?.dataset.codexPlusActiveTab)) {
     const body = document.querySelector("[data-codex-plus-page-nav-body]");
     if (!body) return;
     const title = document.querySelector(".codex-plus-page-nav-title");
-    if (title) title.textContent = tab === codexPlusExtensionsTab ? "拓展" : "Codex++";
+    if (title) title.textContent = tab === codexPlusExtensionsTab ? "拓展" : "Acron++";
     body.innerHTML = renderCodexPlusPageNavItems(tab);
     if (tab === "home" && typeof syncCodexPlusSettingsGroups === "function") syncCodexPlusSettingsGroups();
   }
@@ -13335,10 +13137,10 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
    */
   function codexPlusConfirmPreparedInstall(prepared, fallbackName) {
     const trust = prepared.channel === "official"
-      ? "Codex++ 官方拓展，安装的是审核过的版本。"
+      ? "Acron++ 官方拓展，安装的是审核过的版本。"
       : prepared.channel === "curated"
-      ? "经 Codex++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。"
-      : "⚠ 未经 Codex++ 审核，作者可以在新版本里加入任意代码。只安装你信任的作者的拓展。";
+      ? "经 Acron++ 审核的精选拓展，安装的是审核过的那一版；作者之后的改动要再审核才会更新。"
+      : "⚠ 未经 Acron++ 审核，作者可以在新版本里加入任意代码。只安装你信任的作者的拓展。";
     const sha = String(prepared.sha || "").slice(0, 7);
     const version = prepared.fromDefaultBranch
       ? `${prepared.repo} · 作者未发布版本，将安装默认分支的提交 ${sha}`
@@ -13408,7 +13210,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       const installed = result.installed || {};
       const tips = [answer.value === "enable" ? `${name} 已安装并启用` : `${name} 已安装，尚未启用`];
       if (installed.hooksError) tips.push(`Codex 钩子配置未能同步：${installed.hooksError}`);
-      else if (installed.hooksAdded) tips.push("Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效");
+      else if (installed.hooksAdded) tips.push("Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效");
       showToast(tips.join("。"), installed.hooksError ? { type: "warn" } : null);
       // 装好后热重载，拓展立刻跑起来（与启停流程一致）；重载会顺带刷新本地清单。
       await reloadUserScriptsAfterChange();
@@ -13561,7 +13363,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
 
   /** 「官方」徽标：只有清单标了官方且仓库属于官方账号的拓展包才有（后端已校验）。 */
   function codexPlusOfficialBadge(item) {
-    return item?.official ? '<span class="codex-plus-extension-official" title="Codex++ 官方拓展">官方</span>' : "";
+    return item?.official ? '<span class="codex-plus-extension-official" title="Acron++ 官方拓展">官方</span>' : "";
   }
 
   function filterCodexPlusExtensionsEntries(entries) {
@@ -13573,195 +13375,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         .filter(Boolean)
         .some((text) => String(text).toLowerCase().includes(query));
     });
-  }
-
-  const codexPlusAdsUrl = "/ads";
-  let codexPlusAds = [];
-  let codexPlusAdsLoaded = false;
-
-  function isCodexPlusAdExpired(ad) {
-    if (!ad.expires_at) return false;
-    const expiresAt = Date.parse(ad.expires_at);
-    return Number.isFinite(expiresAt) && expiresAt < Date.now();
-  }
-
-  /**
-   * 广告落地页只认 http(s)。
-   *
-   * 清单来自远程，`javascript:` 之类的 scheme 一旦写进 `<a href>`，点击就会在
-   * Codex 渲染进程里执行脚本；`escapeHtml` 只挡得住标签，挡不住 scheme。
-   */
-  function isCodexPlusAdWebUrl(value) {
-    return /^https?:\/\/[^\s/]/i.test(String(value || "").trim());
-  }
-
-  /** 清单里的一条推荐：标题、描述、落地页齐全，落地页是 http(s)，没过期。 */
-  function normalizeCodexPlusAd(ad) {
-    if (!ad || !ad.title || !ad.description || !isCodexPlusAdWebUrl(ad.url) || isCodexPlusAdExpired(ad)) return null;
-    return {
-      id: String(ad.id || ad.title),
-      type: ad.type,
-      title: String(ad.title),
-      description: String(ad.description),
-      url: String(ad.url),
-      image: ad.image ? String(ad.image) : "",
-      expires_at: ad.expires_at ? String(ad.expires_at) : "",
-      highlights: Array.isArray(ad.highlights) ? ad.highlights.map((item) => String(item)).filter(Boolean) : [],
-    };
-  }
-
-  function normalizeCodexPlusAds(payload) {
-    if (!payload || !Array.isArray(payload.ads)) return [];
-    // 只留赞助商推荐。上游清单里的 normal 条目不属于赞助商，
-    // 放进来只会让「有数据但渲染不出东西」的状态变得难以判断。
-    return payload.ads.filter((ad) => ad && ad.type === "sponsor").map(normalizeCodexPlusAd).filter(Boolean);
-  }
-
-  /**
-   * 置顶赞助位（「精选推荐」的大卡片），和管理器首页同一个来源：本地服务归一化后的 topAds / topAd，
-   * 直接拉的原始清单里是 top_ad（单个对象或数组）。
-   */
-  function normalizeCodexPlusTopAds(payload) {
-    const raw = payload?.topAds?.length ? payload.topAds
-      : payload?.topAd ? [payload.topAd]
-        : Array.isArray(payload?.top_ad) ? payload.top_ad
-          : payload?.top_ad ? [payload.top_ad] : [];
-    return raw.map(normalizeCodexPlusAd).filter(Boolean);
-  }
-
-  let codexPlusTopAds = [];
-
-  function formatCodexPlusAdTitle(title) {
-    const value = String(title || "");
-    return value.split(/[｜|]/, 1)[0].trim() || value;
-  }
-
-  /** 同一家的判据：落地页的域名 + 路径（不看 query、尾斜杠），和管理器首页一致；置顶过的不再列进下面。 */
-  function codexPlusAdIdentity(ad) {
-    try {
-      const url = new URL(ad.url);
-      return `${url.host}${url.pathname}`.replace(/\/+$/, "").toLowerCase();
-    } catch {
-      return String(ad.url || ad.title || "").replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
-    }
-  }
-
-  function codexPlusAdHost(url) {
-    try {
-      return new URL(url).host.replace(/^www\./, "");
-    } catch {
-      return "";
-    }
-  }
-
-  /** 卡片右边的外链箭头，跟 VSCode/Codex 的「新窗口打开」同一语义。 */
-  const codexPlusAdArrowIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5 10.5 5.5"/><path d="M6.5 5.5h4v4"/></svg>';
-  const codexPlusAdCtaIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9"/><path d="M8.5 4l4 4-4 4"/></svg>';
-
-  /** 卡片外壳：整张可点，点了交给系统浏览器（见点击处理里的 data-codex-plus-ad-url）。 */
-  function codexPlusAdLinkAttrs(ad, className) {
-    return `class="${className}" data-codex-plus-ad-url="${escapeHtml(ad.url)}" href="${escapeHtml(ad.url)}" rel="noreferrer" title="${escapeHtml(`${ad.description}\n${ad.url}`)}"`;
-  }
-
-  /** 没有配图时用名称首字当占位，比空一块更整齐。 */
-  function codexPlusAdImage(ad, className) {
-    const name = formatCodexPlusAdTitle(ad.title);
-    return ad.image
-      ? `<img class="${className}" src="${escapeHtml(ad.image)}" alt="" draggable="false" />`
-      : `<span class="${className} codex-plus-sponsor-placeholder" aria-hidden="true">${escapeHtml(name.slice(0, 1))}</span>`;
-  }
-
-  /**
-   * 推荐内容页，照管理器首页的推荐区：上面「精选推荐」放置顶位（一条时左图右文横排，多条均分成列），
-   * 下面「更多赞助商」两列小卡片（图标、名称 + 两个亮点、一行描述、外链箭头），全部列出、不重复置顶过的。
-   */
-  function renderCodexPlusAds() {
-    if (!codexPlusAdsLoaded) return `<div class="codex-plus-ad-empty">推荐内容加载中…</div>`;
-    const heroes = codexPlusTopAds;
-    const featured = new Set(heroes.map(codexPlusAdIdentity));
-    const rest = codexPlusAds.filter((ad) => !featured.has(codexPlusAdIdentity(ad)));
-    if (!heroes.length && !rest.length) return `<div class="codex-plus-ad-empty">暂无推荐内容。</div>`;
-    const heroHtml = heroes.map((ad) => {
-      const chips = ad.highlights.slice(0, 4).map((item) => `<span>${escapeHtml(item)}</span>`).join("");
-      return `<a ${codexPlusAdLinkAttrs(ad, "codex-plus-sponsor-hero")}>
-          ${codexPlusAdImage(ad, "codex-plus-sponsor-hero-image")}
-          <span class="codex-plus-sponsor-hero-body">
-            <strong class="codex-plus-sponsor-hero-title">${escapeHtml(formatCodexPlusAdTitle(ad.title))}</strong>
-            <span class="codex-plus-sponsor-hero-text">${escapeHtml(ad.description)}</span>
-            ${chips ? `<span class="codex-plus-sponsor-hero-chips">${chips}</span>` : ""}
-            <span class="codex-plus-sponsor-hero-foot"><span class="codex-plus-sponsor-hero-host">${escapeHtml(codexPlusAdHost(ad.url))}</span><span class="codex-plus-sponsor-hero-cta">了解更多${codexPlusAdCtaIcon}</span></span>
-          </span>
-        </a>`;
-    }).join("");
-    const restHtml = rest.map((ad) => {
-      const chips = ad.highlights.slice(0, 2).map((item) => `<span class="codex-plus-sponsor-chip">${escapeHtml(item)}</span>`).join("");
-      return `<a ${codexPlusAdLinkAttrs(ad, "codex-plus-sponsor-card")}>
-          ${codexPlusAdImage(ad, "codex-plus-sponsor-thumb")}
-          <span class="codex-plus-sponsor-body">
-            <span class="codex-plus-sponsor-head"><strong>${escapeHtml(formatCodexPlusAdTitle(ad.title))}</strong>${chips}</span>
-            <span class="codex-plus-sponsor-desc">${escapeHtml(ad.description)}</span>
-          </span>
-          <span class="codex-plus-sponsor-go" aria-hidden="true">${codexPlusAdArrowIcon}</span>
-        </a>`;
-    }).join("");
-    return `${heroes.length ? `<section class="codex-plus-sponsor-section">
-        <div class="codex-plus-sponsor-section-head"><h2 class="codex-plus-discovery-section-title">精选推荐</h2><span class="codex-plus-sponsor-aside">赞助商推荐：支持 Codex++ 的服务</span></div>
-        <div class="codex-plus-sponsor-heroes"${heroes.length === 1 ? ' data-single="true"' : ""}${heroes.length >= 3 ? ' data-dense="true"' : ""} style="grid-template-columns: repeat(${heroes.length}, minmax(0, 1fr))">${heroHtml}</div>
-      </section>` : ""}${rest.length ? `<section class="codex-plus-sponsor-section">
-        <div class="codex-plus-sponsor-section-head"><h2 class="codex-plus-discovery-section-title">更多赞助商<span class="codex-plus-discovery-section-count">${rest.length}</span></h2></div>
-        <div class="codex-plus-sponsor-grid">${restHtml}</div>
-      </section>` : ""}`;
-  }
-
-  function cacheBustCodexPlusAdUrl(url, version) {
-    return `${url}${url.includes("?") ? "&" : "?"}v=${version}`;
-  }
-
-  async function directFetchCodexPlusAds() {
-    const urls = [
-      "https://ads.codexpp.cc/ads.json",
-      "https://raw.githubusercontent.com/BigPizzaV3/Ad-List/main/ads.json",
-      "https://cdn.jsdelivr.net/gh/BigPizzaV3/Ad-List@main/ads.json",
-    ];
-    let lastError = null;
-    const cacheBust = Date.now();
-    for (const url of urls) {
-      try {
-        const response = await fetch(cacheBustCodexPlusAdUrl(url, cacheBust), {
-          headers: { "Accept": "application/json" },
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return await response.json();
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError || new Error("ad list unavailable");
-  }
-
-  async function fetchCodexPlusAds() {
-    try {
-      const localPayload = await postJson(codexPlusAdsUrl, {});
-      let payload = localPayload?.ads ? localPayload : localPayload?.payload;
-      codexPlusAds = normalizeCodexPlusAds(payload);
-      if (!codexPlusAds.length) {
-        payload = await directFetchCodexPlusAds();
-        codexPlusAds = normalizeCodexPlusAds(payload);
-      }
-      codexPlusTopAds = normalizeCodexPlusTopAds(payload);
-    } catch (error) {
-      sendCodexPlusDiagnostic("ads_fetch_failed", {
-        errorName: error?.name || "",
-        errorMessage: error?.message || String(error),
-      });
-      codexPlusAds = [];
-      codexPlusTopAds = [];
-    } finally {
-      codexPlusAdsLoaded = true;
-      const panel = document.querySelector('[data-codex-plus-panel="sponsor"] .codex-plus-ad-remote');
-      if (panel) panel.innerHTML = renderCodexPlusAds();
-    }
   }
 
   function selectCodexPlusTab(tab) {
@@ -13790,7 +13403,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     if (overlay.dataset.codexPlusRoute) return overlay.dataset.codexPlusRoute;
     const tab = overlay.querySelector(".codex-plus-modal-content")?.dataset?.codexPlusActiveTab;
     if (tab === codexPlusExtensionsTab) return "extensions";
-    if (tab === codexPlusSponsorTab) return "sponsor";
     if (tab === codexPlusProviderTab) return "provider";
     if (tab === codexPlusRemoteControlTab) return "remote";
     if (tab === codexPlusWeixinConnectTab) return "weixin";
@@ -13808,12 +13420,11 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       button.removeAttribute("aria-current");
     });
     const nav = document.getElementById(codexPlusSidebarNavId);
-    // Codex++ 入口在设置页和收进它里面的页面（供应商、远程控制、微信连接）打开时都亮。
+    // Acron++ 入口在设置页和收进它里面的页面（供应商、远程控制、微信连接）打开时都亮。
     [
       [codexPlusRailNavId, ["home", ...codexPlusFoldedPages().map((page) => page.entry)]],
       [codexPlusRailTasksId, ["tasks"]],
       [codexPlusRailExtensionsId, ["extensions"]],
-      [codexPlusRailSponsorId, ["sponsor"]],
     ].forEach(([id, entries]) => {
       const railButton = document.querySelector(`#${id} > button`)
         || nav?.querySelector(`[data-codex-plus-sidebar-entry="${id}"]`);
@@ -14004,7 +13615,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       delete overlay.dataset.codexPlusSurface;
     }
     // 有图标栏时看 backing 是否从图标栏右边开始；没有图标栏的降级外壳不参与覆盖，
-    // 原生宽侧栏里的功能菜单必须保留，Codex++ 左栏改在页面内部正常排版。
+    // 原生宽侧栏里的功能菜单必须保留，Acron++ 左栏改在页面内部正常排版。
     const sidebarOpen = underTitlebar && hasNavigationRail && backingRect.left > left + 1;
     if (sidebarOpen) document.documentElement.setAttribute("data-codex-plus-page-sidebar", "open");
     else document.documentElement.removeAttribute("data-codex-plus-page-sidebar");
@@ -14022,7 +13633,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       if (navWidth > 4) overlay.style.setProperty("--codex-plus-native-peek-width", `${(zoom === 1 ? navWidth : navWidth / zoom) - 4}px`);
       else overlay.style.removeProperty("--codex-plus-native-peek-width");
     } else if (underTitlebar) {
-      // 降级外壳没有图标栏：overlay 已在原生侧栏右边，Codex++ 左栏作为页面内部一列，
+      // 降级外壳没有图标栏：overlay 已在原生侧栏右边，Acron++ 左栏作为页面内部一列，
       // 不能隐藏原生侧栏，也不能误用 floating（那会把整列导航藏起来）。
       overlay.dataset.codexPlusSidebar = "detached";
       overlay.style.removeProperty("--codex-plus-native-sidebar-width");
@@ -14145,7 +13756,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       if (!leavingWindow) {
         const railButton = target?.closest("[data-codex-plus-rail] > button");
         if (railButton) {
-          // 收进 Codex++ 的页面（供应商等）最左边也是 Codex++ 的分组栏，所以和设置页一样浮它自己的左栏。
+          // 收进 Acron++ 的页面（供应商等）最左边也是 Acron++ 的分组栏，所以和设置页一样浮它自己的左栏。
           if (codexPlusSidebarFloating()) next = page && railButton.getAttribute("aria-current") === "page" ? "page" : railButton.parentElement.id;
         } else if (page?.card.contains(target)) next = "page";
         else if (peek?.dataset.open === "true" && peek.contains(target)) next = shown;
@@ -14182,7 +13793,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   /**
    * 图标栏入口的悬浮卡片内容：标题、左栏条目和点一项要做的事（打开那一页并停在那一组）。
    * 条目和页面里的左栏同一套标记，样式也共用（10-style.js 里 .codex-plus-rail-peek-content）。
-   * 任务面板、推荐内容没有左栏，没有卡片。
+   * 任务面板没有左栏，没有卡片。
    */
   function codexPlusRailPeekSpec(railId, load = true) {
     // 条目要等后台读完（设置项清单、用户拓展）：读完时卡片还开着就照新数据重画（重画不再触发读取）。
@@ -14196,8 +13807,8 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     if (railId === codexPlusRailNavId) {
       if (!codexPlusSettingsCatalog) refreshAfter(loadCodexPlusSettingsCatalog);
       return {
-        label: "Codex++ 设置分组",
-        titleHtml: `Codex++ ${escapeHtml(codexPlusVersion)}`,
+        label: "Acron++ 设置分组",
+        titleHtml: `Acron++ ${escapeHtml(codexPlusVersion)}`,
         attrs: ' data-codex-plus-active-tab="home" data-codex-plus-section-nav="true"',
         items: codexPlusSettingsPeekNavItems(),
         pick(button) {
@@ -14246,7 +13857,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const root = document.createElement("div");
     root.innerHTML = `<div data-codex-plus-panel="home">${groups}${renderCodexPlusSettingsSectionGroups()}${renderCodexPlusSettingsGroup("ext-menu", "拓展设置", menu)}${renderCodexPlusSettingsGroup("tools", "工具与关于", "")}</div>`;
     const html = renderCodexPlusSettingsNavItems(root);
-    // 开着的是收进 Codex++ 的页面（供应商等）时，选中的是「页面」里那一项，设置分组一个都不选。
+    // 开着的是收进 Acron++ 的页面（供应商等）时，选中的是「页面」里那一项，设置分组一个都不选。
     const entry = codexPlusActiveEntry();
     return codexPlusFoldedPages().some((page) => page.entry === entry)
       ? html.replace(/(data-codex-plus-settings-nav="[^"]*") data-active="true" aria-current="page"/g, '$1 data-active="false"')
@@ -14254,9 +13865,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
 
   /**
-   * 收进 Codex++ 的页面（供应商、远程控制、微信连接）打开时，最左边照样是 Codex++ 的分组栏，
+   * 收进 Acron++ 的页面（供应商、远程控制、微信连接）打开时，最左边照样是 Acron++ 的分组栏，
    * 右边才是那一页自己的布局（供应商：列表 | 详情；远程控制、微信连接：分组 | 内容），
-   * 看起来就是在 Codex++ 页面里面换了一页，而不是跳到另一个页面。
+   * 看起来就是在 Acron++ 页面里面换了一页，而不是跳到另一个页面。
    * 页面挂进 body 之后调用：分组栏的选中项按当前开着的页面算。
    * 左栏和设置页同一套样式（modal-content 打 data-codex-plus-section-nav）；侧栏收起时它照样浮成卡片
    * （installCodexPlusNavPeek 认 .codex-plus-modal-content > .codex-plus-page-layout > .codex-plus-page-nav）。
@@ -14272,8 +13883,8 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     main.append(...content.childNodes);
     const nav = document.createElement("nav");
     nav.className = "codex-plus-page-nav";
-    nav.setAttribute("aria-label", "Codex++ 设置分组");
-    nav.innerHTML = `<div class="codex-plus-page-nav-header"><div class="codex-plus-page-nav-title codex-plus-embedded-nav-title"><span class="codex-plus-backend-indicator" data-codex-backend-indicator="true" data-status="${escapeHtml(codexPlusBackendStatus.status || "checking")}"></span><span>Codex++ ${escapeHtml(codexPlusVersion)}</span></div></div>
+    nav.setAttribute("aria-label", "Acron++ 设置分组");
+    nav.innerHTML = `<div class="codex-plus-page-nav-header"><div class="codex-plus-page-nav-title codex-plus-embedded-nav-title"><span class="codex-plus-backend-indicator" data-codex-backend-indicator="true" data-status="${escapeHtml(codexPlusBackendStatus.status || "checking")}"></span><span>Acron++ ${escapeHtml(codexPlusVersion)}</span></div></div>
       <div class="codex-plus-page-nav-body" data-codex-plus-embedded-nav-body="true"></div>`;
     layout.append(nav, main);
     content.appendChild(layout);
@@ -14577,12 +14188,11 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   /**
    * 规范化页面/tab 名。
    *
-   * 用户脚本从 Codex++ 弹窗里拆出来成了独立的「拓展」页面，
+   * 用户脚本从 Acron++ 弹窗里拆出来成了独立的「拓展」页面，
    * 这里把旧名 userScripts 也映射过去，避免存量调用点失效。
    */
   function codexPlusModalTab(tab) {
     if (tab === "extensions" || tab === "userScripts") return codexPlusExtensionsTab;
-    if (tab === "sponsor") return "sponsor";
     return "home";
   }
 
@@ -14674,7 +14284,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   let codexPlusEmbeddedSection = null;
 
   /**
-   * 左栏最上面的「页面」一节：收进 Codex++ 入口的页面，点一项打开那一页。
+   * 左栏最上面的「页面」一节：收进 Acron++ 入口的页面，点一项打开那一页。
    * 设置页和图标栏悬浮卡片共用；当前开着的那一页标成选中（设置页本身开着时一项都不选）。
    * 开着的那一页有自己的分组时，分组缩进列在它下面，选中的是分组，页面那一项不再整行高亮。
    */
@@ -15180,12 +14790,12 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       const state = failed
         ? `
                 <div class="codex-plus-row" data-codex-plus-settings-catalog-state="failed" role="alert">
-                  <div><div class="codex-plus-row-title">设置项读取失败</div><div class="codex-plus-row-description">无法从 Codex++ 后端读取设置项清单${message ? `：${escapeHtml(message)}` : ""}。确认后端已连接后重试。</div></div>
+                  <div><div class="codex-plus-row-title">设置项读取失败</div><div class="codex-plus-row-description">无法从 Acron++ 后端读取设置项清单${message ? `：${escapeHtml(message)}` : ""}。确认后端已连接后重试。</div></div>
                   <button type="button" class="codex-plus-action-button" data-codex-plus-settings-catalog-retry="true">重试</button>
                 </div>`
         : `
                 <div class="codex-plus-row" data-codex-plus-settings-catalog-state="loading" role="status">
-                  <div><div class="codex-plus-row-title">正在读取设置项…</div><div class="codex-plus-row-description">设置项清单由 Codex++ 后端提供，读取完成后显示。</div></div>
+                  <div><div class="codex-plus-row-title">正在读取设置项…</div><div class="codex-plus-row-description">设置项清单由 Acron++ 后端提供，读取完成后显示。</div></div>
                 </div>`;
       return renderCodexPlusSettingsGroup("core", "常规", renderCodexPlusSettingsSection("设置", renderCodexPlusBackendStatusRow() + state),
         ' data-codex-plus-settings-catalog="group"');
@@ -15252,9 +14862,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     applyCodexPlusZoom(overlay);
     // 下拉箭头与勾选图标使用已安装的 Lucide ChevronDown / Check（ISC）路径。
     overlay.innerHTML = `
-      <div class="codex-plus-modal-content" ${pageMode ? 'role="region"' : 'role="dialog" aria-modal="true"'} aria-label="Codex++">
+      <div class="codex-plus-modal-content" ${pageMode ? 'role="region"' : 'role="dialog" aria-modal="true"'} aria-label="Acron++">
         <div class="codex-plus-modal-header">
-          <div class="codex-plus-modal-title"><span class="codex-plus-backend-indicator" data-codex-backend-indicator="true" data-status="checking"></span><span data-codex-plus-version="true">Codex++ ${codexPlusVersion}</span></div>
+          <div class="codex-plus-modal-title"><span class="codex-plus-backend-indicator" data-codex-backend-indicator="true" data-status="checking"></span><span data-codex-plus-version="true">Acron++ ${codexPlusVersion}</span></div>
           ${pageMode ? "" : `<button type="button" class="codex-plus-modal-close" aria-label="关闭">×</button>`}
         </div>
         <div class="codex-plus-modal-body">
@@ -15285,7 +14895,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
                   <button type="button" class="codex-plus-action-button" data-codex-open-devtools="true">打开 DevTools</button>
                 </div>
                 <div class="codex-plus-row">
-                  <div><div class="codex-plus-row-title">关于 Codex++</div><div class="codex-plus-about">Codex++ 是通过外部 launcher 注入的增强菜单，不修改 Codex App 原始安装文件。<br>版本: <span data-codex-plus-build="${escapeHtml(codexPlusBuild)}">${escapeHtml(codexPlusVersion)}</span><br>GitHub: <a href="https://github.com/BigPizzaV3/CodexPlusPlus" target="_blank" rel="noreferrer">https://github.com/BigPizzaV3/CodexPlusPlus</a><br>Discord: <a href="https://discord.gg/y96kX7A76v" target="_blank" rel="noreferrer">https://discord.gg/y96kX7A76v</a><br>Telegram: <a href="https://t.me/CodexPlusPlus" target="_blank" rel="noreferrer">https://t.me/CodexPlusPlus</a></div></div>
+                  <div><div class="codex-plus-row-title">关于 Acron++</div><div class="codex-plus-about">Acron++ 是通过外部 launcher 注入的增强菜单，不修改 Codex App 原始安装文件。<br>版本: <span data-codex-plus-build="${escapeHtml(codexPlusBuild)}">${escapeHtml(codexPlusVersion)}</span><br>GitHub: <a href="https://github.com/20km-shimakaze/AcronPlusPlus" target="_blank" rel="noreferrer">https://github.com/20km-shimakaze/AcronPlusPlus</a><br>Discord: <a href="https://discord.gg/y96kX7A76v" target="_blank" rel="noreferrer">https://discord.gg/y96kX7A76v</a><br>Telegram: <a href="https://t.me/AcronPlusPlus" target="_blank" rel="noreferrer">https://t.me/AcronPlusPlus</a></div></div>
                 </div>
                 <div class="codex-plus-row">
                   <div><div class="codex-plus-row-title">Discord 社区</div><div class="codex-plus-row-description">加入 Discord 获取更新消息、反馈问题或交流使用体验。</div></div>
@@ -15313,14 +14923,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
                 </div>
               </div>
               <div class="codex-plus-extensions-detail" data-codex-plus-extensions-detail="true">${renderCodexPlusExtensionsDetail()}</div>
-            </div>
-          </div>
-          <div class="codex-plus-panel" data-codex-plus-panel="sponsor" hidden>
-            <div class="codex-plus-discovery codex-plus-sponsor-page">
-              <div class="codex-plus-discovery-header">
-                <div><h1 class="codex-plus-discovery-title">推荐内容</h1><p class="codex-plus-discovery-description codex-plus-sponsor-text">以下推荐来自支持 Codex++ 继续维护的合作方。</p></div>
-              </div>
-              <div class="codex-plus-ad-remote">${renderCodexPlusAds()}</div>
             </div>
           </div>
         </div>
@@ -15434,7 +15036,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         if (typeof codexPlusExtensionSourceEnsureLoaded === "function") codexPlusExtensionSourceEnsureLoaded(codexPlusExtensionsFilter);
         return;
       }
-      // 设置页左栏「页面」一节：打开收进 Codex++ 入口的那一页。
+      // 设置页左栏「页面」一节：打开收进 Acron++ 入口的那一页。
       const pageLink = target?.closest("[data-codex-plus-page-link]");
       if (pageLink) {
         openCodexPlusFoldedPage(pageLink.getAttribute("data-codex-plus-page-link"));
@@ -15497,31 +15099,17 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
           });
         return;
       }
-      // 推荐卡片用 window.open 而非原生 <a target="_blank">：Codex 是 Electron
-      // 应用，原生新窗口跳转在它的 webview 里不会交给系统浏览器（同页的
-      // Discord / Telegram / Issues 按钮也一律走 window.open）。
-      const adCard = target?.closest("[data-codex-plus-ad-url]");
-      if (adCard) {
-        // 无论 URL 合不合法都先掐掉 <a> 的默认行为：留下它，非 http(s) 的
-        // scheme 就会走原生跳转，而不是被下面这层挡掉。
-        event.preventDefault();
-        const adUrl = adCard.getAttribute("data-codex-plus-ad-url") || "";
-        if (isCodexPlusAdWebUrl(adUrl)) {
-          window.open(adUrl, "_blank", "noopener,noreferrer");
-        }
-        return;
-      }
       if (target?.closest("[data-codex-plus-discord]")) {
         window.open("https://discord.gg/y96kX7A76v", "_blank");
         return;
       }
       if (target?.closest("[data-codex-plus-telegram]")) {
-        window.open("https://t.me/CodexPlusPlus", "_blank");
+        window.open("https://t.me/AcronPlusPlus", "_blank");
         return;
       }
       const issueButton = target?.closest("[data-codex-plus-issue]");
       if (issueButton) {
-        const issueUrl = "https://github.com/BigPizzaV3/CodexPlusPlus/issues";
+        const issueUrl = "https://github.com/20km-shimakaze/AcronPlusPlus/issues";
         window.open(issueUrl, "_blank");
         return;
       }
@@ -15611,7 +15199,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         if (next && key === "codexAppNativeBrowserRequireIdentification") {
           void Promise.resolve(codexPlusAsk({
             title: "启用原生 Edge / Chrome 请求标识兼容？",
-            message: "受控标签页的目标网站可收到包含会话标识的 x-browser-agent 请求头。原生扩展会保留开启状态；关闭此兼容选项或恢复服务文件不会关闭扩展已保存的标识设置。\n\n此选项不代替站点授权、企业策略或浏览器操作审批。仅适配指定 Windows 原生运行时的 Edge / Chrome 稳定版扩展。\n\n保存后需由你关闭并重新启动 Codex / Codex++ 才能完成验收，不会自动重启。",
+            message: "受控标签页的目标网站可收到包含会话标识的 x-browser-agent 请求头。原生扩展会保留开启状态；关闭此兼容选项或恢复服务文件不会关闭扩展已保存的标识设置。\n\n此选项不代替站点授权、企业策略或浏览器操作审批。仅适配指定 Windows 原生运行时的 Edge / Chrome 稳定版扩展。\n\n保存后需由你关闭并重新启动 Codex / Acron++ 才能完成验收，不会自动重启。",
             options: [{ value: "enable", label: "启用" }],
           })).then((answer) => {
             if (answer === "enable") setBackendSetting(key, true);
@@ -15630,10 +15218,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       // 必须在 selectCodexPlusTab 之前建好两栏，否则刷新左面板时找不到容器。
       installCodexPlusPageLayout(overlay, initialTab);
     } else document.body.appendChild(overlay);
-    if (!codexPlusAdsLoaded) fetchCodexPlusAds();
     selectCodexPlusTab(initialTab);
     // 必须在 selectCodexPlusTab 之后：激活态要靠 data-codex-plus-active-tab
-    // 判断当前是 Codex++ 还是「拓展」，提前调用会永远落到 home 上。
+    // 判断当前是 Acron++ 还是「拓展」，提前调用会永远落到 home 上。
     if (pageMode) setCodexPlusSidebarNavActive(true, codexPlusActiveEntry() || "home");
     renderCodexPlusMenu();
     refreshCodexPlusBackendToggles();
@@ -15653,11 +15240,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   function openCodexPlusExtensions() {
     codexPlusExtensionsSelected = null;
     openCodexPlusModal({ page: true, tab: codexPlusExtensionsTab });
-  }
-
-  /** 「推荐内容」页面：从弹窗的二级 tab 提出来，成为图标栏上的一级入口。 */
-  function openCodexPlusSponsor() {
-    openCodexPlusModal({ page: true, tab: codexPlusSponsorTab });
   }
 
   const codexPlusNativeActivePage = '[data-app-shell-active-page="true"][data-rail-home-visit]';
@@ -15747,7 +15329,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     switch (entry) {
       case "home": return openCodexPlusPage();
       case "extensions": return openCodexPlusModal({ page: true, tab: codexPlusExtensionsTab });
-      case "sponsor": return openCodexPlusSponsor();
       case "tasks": return openCodexPlusTaskBoardPage();
       case "provider": return openCodexPlusProviderPage();
       case "remote": return openCodexPlusRemoteControlPage();
@@ -15872,10 +15453,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   function codexPlusNavEntrySpecs() {
     const icons = codexPlusPageIcons();
     return [
-      { id: codexPlusRailNavId, label: "Codex++", iconMarkup: icons.home, withStatus: true, onActivate: openCodexPlusPage },
+      { id: codexPlusRailNavId, label: "Acron++", iconMarkup: icons.home, withStatus: true, onActivate: openCodexPlusPage },
       { id: codexPlusRailTasksId, label: "任务面板", iconMarkup: icons.tasks, withStatus: false, onActivate: openCodexPlusTaskBoardPage },
       { id: codexPlusRailExtensionsId, label: "拓展", iconMarkup: icons.extensions, withStatus: false, onActivate: openCodexPlusExtensions },
-      { id: codexPlusRailSponsorId, label: "推荐内容", iconMarkup: icons.sponsor, withStatus: false, onActivate: openCodexPlusSponsor },
     ];
   }
 
@@ -15899,10 +15479,9 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     return button;
   }
 
-  // 原生只保存认识的 destination。只允许三个可选入口参与编辑，推荐内容始终留在主栏。
   function syncCodexPlusSidebarCustomization(wrapper, primary) {
     const key = "codex-plus.sidebar.v1";
-    const specs = codexPlusNavEntrySpecs().filter(item => item.id !== codexPlusRailSponsorId);
+    const specs = codexPlusNavEntrySpecs();
     let saved;
     try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
     const order = Array.isArray(saved?.order) ? saved.order : [];
@@ -15910,9 +15489,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const hidden = new Set((Array.isArray(saved?.hidden) ? saved.hidden : []).filter(id => byId.has(id)));
     const entries = [...new Set([...order, ...byId.keys()])].map(id => byId.get(id)).filter(Boolean);
     const apply = () => {
-      const fixed = wrapper.querySelector(`[data-codex-plus-sidebar-entry="${codexPlusRailSponsorId}"]`);
-      if (fixed?.hidden) fixed.hidden = false;
-      if (fixed?.style.order) fixed.style.order = "";
       for (const [index, { id }] of entries.entries()) {
         const button = wrapper.querySelector(`[data-codex-plus-sidebar-entry="${id}"]`);
         if (!button) continue;
@@ -15925,7 +15501,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       apply();
       try {
         localStorage.setItem(key, JSON.stringify({ order: entries.map(item => item.id), hidden: [...hidden] }));
-      } catch (error) { console.warn("Codex++ sidebar preferences", error); }
+      } catch (error) { console.warn("Acron++ sidebar preferences", error); }
     };
     apply();
     // 左上角模式切换也使用菜单，不能把入口插进任意打开的浮层。
@@ -15986,7 +15562,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     group.dataset.codexPlusExt = "sidebar";
     group.dataset.codexPlusCustomize = "";
     group.setAttribute("role", "group");
-    group.setAttribute("aria-label", "Codex++");
+    group.setAttribute("aria-label", "Acron++");
     const move = (row, target) => {
       const index = [...group.children].indexOf(row);
       if (target < 0 || target >= entries.length || target === index) return;
@@ -16101,7 +15677,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
 
   function removeCodexPlusRailNavigation() {
-    [codexPlusRailNavId, codexPlusRailProviderId, codexPlusRailRemoteId, codexPlusRailWeixinId, codexPlusRailTasksId, codexPlusRailExtensionsId, codexPlusRailSponsorId, codexPlusRailPluginMarketId].forEach((id) => document.getElementById(id)?.remove());
+    [codexPlusRailNavId, codexPlusRailProviderId, codexPlusRailRemoteId, codexPlusRailWeixinId, codexPlusRailTasksId, codexPlusRailExtensionsId, codexPlusRailPluginMarketId].forEach((id) => document.getElementById(id)?.remove());
   }
 
   function detachCodexPlusSidebarNavigation() {
@@ -16141,7 +15717,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   /**
    * 入口按钮能否沿用。
    *
-   * 同页重复注入（Codex++ 重启 / 升级而 Codex 没重启）时，上一次注入建的入口按钮还在，
+   * 同页重复注入（Acron++ 重启 / 升级而 Codex 没重启）时，上一次注入建的入口按钮还在，
    * 按钮上绑的是旧闭包：点「拓展」打开的仍是旧版页面，里面的开关也走旧逻辑。
    * 按钮记下建它的注入代次；最新一代遇到别代的按钮就重建。旧代即便还在跑也不重建，
    * 免得两代来回抢同一个 id。
@@ -16326,7 +15902,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     button.addEventListener("pointerdown", close);
   }
 
-  /** Codex++ 各页面在图标栏与宽侧栏共用的图标。 */
+  /** Acron++ 各页面在图标栏与宽侧栏共用的图标。 */
   function codexPlusPageIcons() {
     return {
       // 两种布局共用宽侧栏的线形图标，随原生按钮的选中态、深浅主题变色。
@@ -16337,7 +15913,6 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       // Lucide 的 server：同一套 24 格线性风格。
       provider: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>',
       // Lucide 的 megaphone：同一套 24 格线性风格。
-      sponsor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
       // Lucide 的 smartphone：同一套 24 格线性风格。
       remote: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
       // Lucide 的 message-circle：同一套 24 格线性风格（管理器微信页的状态图标也是它）。
@@ -16348,10 +15923,10 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
 
   /**
-   * 收进 Codex++ 入口的页面：不占图标栏的图标，列在 Codex++ 左栏（和侧栏收起时浮出的卡片）最上面的「页面」一节，
-   * 点开后仍在 Codex++ 页面里面显示（installCodexPlusEmbeddedNav）。entry 与 codexPlusActiveEntry 的取值一致。
+   * 收进 Acron++ 入口的页面：不占图标栏的图标，列在 Acron++ 左栏（和侧栏收起时浮出的卡片）最上面的「页面」一节，
+   * 点开后仍在 Acron++ 页面里面显示（installCodexPlusEmbeddedNav）。entry 与 codexPlusActiveEntry 的取值一致。
    * 远程控制与微信连接相邻：两者都是「在手机上用 Codex」，都由管理器托管、Codex 没开也能用。
-   * 任务面板、拓展、推荐内容仍各占一个图标（installCodexPlusRailNavigation）。
+   * 任务面板、拓展仍各占一个图标（installCodexPlusRailNavigation）。
    */
   function codexPlusFoldedPages() {
     const icons = codexPlusPageIcons();
@@ -16367,7 +15942,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
 
   /**
-   * 把 Codex++、任务面板、拓展、推荐内容四个入口挂到新版图标栏（收进 Codex++ 里面的页面见 codexPlusFoldedPages）。
+   * 把 Acron++、任务面板、拓展三个入口挂到新版图标栏（收进 Acron++ 里面的页面见 codexPlusFoldedPages）。
    *
    * Codex 的 rail 渲染晚于注入，所以这里每次 scan 都会被调用；靠 id 判存避免重复插入。
    */
@@ -16379,13 +15954,13 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     // 那只是暂时状态，不能因此判定"没有 rail"而回退旧模式，否则入口会整个消失。
     const template = codexPlusRailTemplateButton(rail);
 
-    // 旧逻辑把"点原生导航就关掉 Codex++ 页面"的监听挂在侧边栏的 navigation 上，
+    // 旧逻辑把"点原生导航就关掉 Acron++ 页面"的监听挂在侧边栏的 navigation 上，
     // 但 rail 模式下那个函数会提前 return，监听压根装不上，所以这里补一份。
     if (rail.dataset.codexPlusRailNavigationListener !== "true") {
       rail.dataset.codexPlusRailNavigationListener = "true";
       rail.addEventListener("click", (event) => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-        if (target?.closest(`#${codexPlusRailNavId}, #${codexPlusRailProviderId}, #${codexPlusRailExtensionsId}, #${codexPlusRailSponsorId}, #${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}`)) return;
+        if (target?.closest(`#${codexPlusRailNavId}, #${codexPlusRailProviderId}, #${codexPlusRailExtensionsId}, #${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}`)) return;
         // 拓展入口的 id 是动态生成的，不在上面三个之内。不排除它，点拓展入口会被
         // 当成「点了原生导航按钮」，刚打开的拓展页面立刻被关掉。
         if (target?.closest(`[${codexPlusExtensionConstants.extensionAttribute}]`)) return;
@@ -16394,7 +15969,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     }
 
     const specs = codexPlusNavEntrySpecs();
-    // 供应商、远程控制、微信连接已经收进 Codex++：旧注入留下的入口摘掉。
+    // 供应商、远程控制、微信连接已经收进 Acron++：旧注入留下的入口摘掉。
     [codexPlusRailProviderId, codexPlusRailRemoteId, codexPlusRailWeixinId]
       .forEach((id) => document.getElementById(id)?.remove());
 
@@ -16410,7 +15985,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
         wrapper = createCodexPlusRailButton({ ...spec, template });
         if (!wrapper) return;
       }
-      // 顺序：Codex++ 在前，「拓展」在后；紧跟在 primary 区锚点后面。
+      // 顺序：Acron++ 在前，「拓展」在后；紧跟在 primary 区锚点后面。
       if (cursor?.nextSibling) {
         host.insertBefore(wrapper, cursor.nextSibling);
       } else if (cursor) {
@@ -17013,7 +16588,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const result = await postJson(codexPlusExtensionSourceRoutes[source], { action, payload });
     if (!result || result.status === "failed") {
       const message = result?.message || "未知错误";
-      throw new Error(message === "Unknown bridge path" ? "这个功能需要新版 Codex++ 管理工具在运行" : message);
+      throw new Error(message === "Unknown bridge path" ? "这个功能需要新版 Acron++ 管理工具在运行" : message);
     }
     return result;
   }
@@ -17499,7 +17074,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       const result = await codexPlusExtensionSourceCall("community", "install", { token: prepared.token, enable, replace: !!prepared.conflict });
       const parts = [enable ? "拓展已安装并启用。" : "拓展已安装，尚未启用，可在「本地」里启用。"];
       if (result.hooksError) parts.push(`Codex 钩子配置未能同步：${result.hooksError}`);
-      else if (result.hooksAdded) parts.push("Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。");
+      else if (result.hooksAdded) parts.push("Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。");
       state.notice = `${prepared.name || repo} ${prepared.tag || String(prepared.sha || "").slice(0, 7)}：${parts.join("")}`;
       await reloadUserScriptsAfterChange();
       await loadCodexPlusCommunity(false);
@@ -17524,7 +17099,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
   }
 
   function codexPlusEngineWarning(engine) {
-    return typeof engine === "number" ? `需要拓展 API v${engine}，请先更新 Codex++` : `需要 Codex++ ${engine}，当前版本不兼容`;
+    return typeof engine === "number" ? `需要拓展 API v${engine}，请先更新 Acron++` : `需要 Acron++ ${engine}，当前版本不兼容`;
   }
 
   function codexPlusCommunitySortValue() {
@@ -17546,7 +17121,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     if (sort === "updated") sorted.sort((a, b) => String(b.pushedAt || "").localeCompare(String(a.pushedAt || "")));
     else if (sort === "name") sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
     else sorted.sort((a, b) => (b.stars || 0) - (a.stars || 0));
-    // 需要更新 Codex++ 的排到最后。
+    // 需要更新 Acron++ 的排到最后。
     return sorted.sort((a, b) => Number(!!b.compatible) - Number(!!a.compatible));
   }
 
@@ -17570,10 +17145,10 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       !entry.compatible ? codexPlusEngineWarning(entry.engine) : "",
     ].filter(Boolean).join(" · ");
     const badges = [
-      codexPlusExtensionBadge("社区", "neutral", "来自 GitHub 社区，未经 Codex++ 审核"),
+      codexPlusExtensionBadge("社区", "neutral", "来自 GitHub 社区，未经 Acron++ 审核"),
       `<span class="codex-plus-extension-badge" data-tone="neutral" title="GitHub 星数">${codexPlusExtensionSourceIcons.star}${escapeHtml(String(entry.stars || 0))}</span>`,
       entry.warnings?.length ? codexPlusExtensionBadge("可疑", "danger", entry.warnings.join("\n")) : "",
-      !entry.compatible ? codexPlusExtensionBadge("需要更新 Codex++", "warn", facts) : "",
+      !entry.compatible ? codexPlusExtensionBadge("需要更新 Acron++", "warn", facts) : "",
       local ? codexPlusExtensionBadge("本机源码") : "",
     ].join("");
     const safetyLevel = entry.safetyProfile?.level || "";
@@ -17607,7 +17182,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     return `
       <div class="codex-plus-community-safety-box">
         <h3>安全体检 · ${escapeHtml(safety?.label || "社区拓展")}</h3>
-        <p>${escapeHtml(safety?.summary || "社区拓展未经 Codex++ 审核，安装前会列出它声明的全部权限。")}</p>
+        <p>${escapeHtml(safety?.summary || "社区拓展未经 Acron++ 审核，安装前会列出它声明的全部权限。")}</p>
         <div class="codex-plus-community-risk-list">
           ${risks.length ? risks.map((item) => codexPlusExtensionBadge(item, "warn")).join("") : codexPlusExtensionBadge("未声明敏感后台或网关权限", "ok")}
         </div>
@@ -17624,7 +17199,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const banner = `
       <div class="codex-plus-extensions-banner" data-tone="warn">
         <div class="codex-plus-extensions-banner-text">
-          <strong>社区拓展未经 Codex++ 审核</strong>
+          <strong>社区拓展未经 Acron++ 审核</strong>
           <span title="这里列出 GitHub 上打了 codexpp-extension 标签的拓展包仓库。作者可以在新版本里加入任意代码，只安装你信任的作者的拓展。安装时锁定到作者发布的版本，并在安装前列出它要的权限。">只安装你信任的作者的拓展；安装前会列出它要的权限。</span>
         </div>
         <label class="codex-plus-extensions-banner-switch"><span>显示社区拓展</span><button type="button" class="codex-plus-toggle" data-codex-community-enabled="${String(enabled)}" data-enabled="${String(enabled)}" role="switch" aria-checked="${String(enabled)}" aria-label="显示社区拓展"><span></span></button></label>
@@ -17843,7 +17418,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const answer = await codexPlusAsk({
       title: "移除 dsh 插件",
       message: plugin.managed
-        ? `移除 ${plugin.name}？下载的包会移入 Codex++ 的备份目录。`
+        ? `移除 ${plugin.name}？下载的包会移入 Acron++ 的备份目录。`
         : `移除 ${plugin.name}？只解除登记，不会删除你的本地目录。`,
       options: [{ value: "remove", label: "移除" }],
     });
@@ -17910,8 +17485,8 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
       : !companion.scriptsEnabled ? "拓展总开关已关闭，配套拓展包不会运行。"
       : !companion.enabled ? "配套拓展包已停用。" : "";
     const notes = [
-      companion.instructions ? "提示词只对经 Codex++ 本地代理 / 网关发出的请求生效。" : "",
-      companion.hooks?.length ? "钩子需在 Codex 的 Hooks 设置里信任「Codex++ 拓展钩子」；插件在常驻进程里运行，内存状态跨事件保留。" : "",
+      companion.instructions ? "提示词只对经 Acron++ 本地代理 / 网关发出的请求生效。" : "",
+      companion.hooks?.length ? "钩子需在 Codex 的 Hooks 设置里信任「Acron++ 拓展钩子」；插件在常驻进程里运行，内存状态跨事件保留。" : "",
     ].join("");
     return `<div class="codex-plus-dsh-companion">配套拓展「${escapeHtml(companion.id)}」：${escapeHtml(parts.join("；"))}。${escapeHtml(notes)}${state ? `<div class="codex-plus-dsh-warning">${escapeHtml(state)}</div>` : ""}</div>`;
   }
@@ -18012,7 +17587,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     if (snapshot && !snapshot.toolchain?.node) {
       banner = '<div class="codex-plus-extensions-banner" data-tone="warn"><div class="codex-plus-extensions-banner-text"><strong>没有找到 Node 运行时</strong><span>请安装 Codex App（自带 Node）或 Node.js 后再导入。</span></div></div>';
     } else if (integration && !integration.registered) {
-      banner = `<div class="codex-plus-extensions-banner" data-tone="warn"><div class="codex-plus-extensions-banner-text"><strong>dsh 插件 MCP 未接入 Codex</strong><span>${escapeHtml(integration.status === "conflict" ? integration.message : "工具插件需要先把 dsh 插件 MCP 接入 Codex（只写入 Codex++ 托管的一条 MCP 配置）。")}</span></div><button type="button" class="codex-plus-extensions-detail-button" data-codex-dsh-action="connect_codex"${busy || integration.status === "conflict" ? " disabled" : ""}>${state.busy === "connect_codex" ? "正在接入…" : "接入 Codex"}</button></div>`;
+      banner = `<div class="codex-plus-extensions-banner" data-tone="warn"><div class="codex-plus-extensions-banner-text"><strong>dsh 插件 MCP 未接入 Codex</strong><span>${escapeHtml(integration.status === "conflict" ? integration.message : "工具插件需要先把 dsh 插件 MCP 接入 Codex（只写入 Acron++ 托管的一条 MCP 配置）。")}</span></div><button type="button" class="codex-plus-extensions-detail-button" data-codex-dsh-action="connect_codex"${busy || integration.status === "conflict" ? " disabled" : ""}>${state.busy === "connect_codex" ? "正在接入…" : "接入 Codex"}</button></div>`;
     }
     const shown = plugins.filter((plugin) => codexPlusExtensionSourceMatches([plugin.name, plugin.id, plugin.report?.title, plugin.report?.description]));
     const toolTotal = plugins.filter((plugin) => plugin.enabled).reduce((sum, plugin) => sum + (plugin.toolCount || 0), 0);
@@ -18020,7 +17595,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     const list = shown.length
       ? `<div class="codex-plus-dsh-list">${shown.map(renderCodexPlusDshPlugin).join("")}</div>`
       : renderCodexPlusExtensionSourceEmpty(state.loading || !state.loaded ? "正在读取 dsh 插件…" : plugins.length ? "没有匹配的插件。" : "还没有导入 dsh 插件。在下面填 npm 包名、git 地址或本地目录。");
-    const intro = "导入 dsh（deepseek-harness）插件：工具插件经 Codex++ 托管的 MCP 在 Codex 里调用，skill 导入 Codex Skills，MCP 配置可一键复制导入；系统提示词与工具前后、回合前后的事件经自动生成的配套拓展转成网关 instructions 与 Codex 钩子。依赖 dsh agent 循环、会话或模型服务的插件无法在 Codex 里运行，会逐项说明原因。";
+    const intro = "导入 dsh（deepseek-harness）插件：工具插件经 Acron++ 托管的 MCP 在 Codex 里调用，skill 导入 Codex Skills，MCP 配置可一键复制导入；系统提示词与工具前后、回合前后的事件经自动生成的配套拓展转成网关 instructions 与 Codex 钩子。依赖 dsh agent 循环、会话或模型服务的插件无法在 Codex 里运行，会逐项说明原因。";
     const market = state.market?.length
       ? `<ul class="codex-plus-dsh-tools codex-plus-dsh-market">${state.market.map((entry, index) => `<li><code>${escapeHtml(entry.title || entry.name)}${entry.version ? ` ${escapeHtml(entry.version)}` : ""}</code><span>${escapeHtml(entry.description || "")}${entry.note ? `（${escapeHtml(entry.note)}）` : ""}</span><button type="button" class="codex-plus-extensions-text-button" data-codex-dsh-import-index="${index}"${busy}>导入</button></li>`).join("")}</ul>`
       : "";
@@ -18143,7 +17718,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
           params.set("channel", pinned.official ? "official" : "curated");
         }
         params.set("source", "codex");
-        const url = `codexplusplus://v1/extension/install?${params}`;
+        const url = `acronplusplus://v1/extension/install?${params}`;
         Promise.resolve().then(() => navigator.clipboard.writeText(url))
           .then(() => showToast("一键安装链接已复制", null), () => showToast("复制失败", { type: "error" }));
       }
@@ -20534,7 +20109,7 @@ ${key} = ${value}`]);
       modelList: ["LongCat-Flash-Chat"],
       websiteUrl: "https://longcat.chat/platform"
     },
-    // ── 聚合/中转（赞助商不在这里，见 sponsorPresets）──
+    // ── 聚合/中转──
     {
       id: "siliconflow",
       name: "SiliconFlow",
@@ -21548,13 +21123,11 @@ ${count + 1}`;
       apiKeyUrl: preset.apiKeyUrl || preset.websiteUrl
     };
   }
-  function gatewayPresets(sponsors = []) {
-    const sponsorIds = new Set(sponsors.map((preset) => preset.id));
-    const shared = PRESETS.filter((preset) => !sponsorIds.has(preset.id)).map((preset) => toGatewayPreset(preset, preset.category === "official" || preset.category === "cn_official" ? "vendor" : "relay"));
+  function gatewayPresets() {
+    const shared = PRESETS.map((preset) => toGatewayPreset(preset, preset.category === "official" || preset.category === "cn_official" ? "vendor" : "relay"));
     const vendors = [...GATEWAY_EXTRA_PRESETS.filter((preset) => preset.section === "vendor"), ...shared.filter((preset) => preset.section === "vendor")];
     const relays = [...GATEWAY_EXTRA_PRESETS.filter((preset) => preset.section === "relay"), ...shared.filter((preset) => preset.section === "relay")];
     return [
-      ...sponsors.map((preset) => toGatewayPreset(preset, "sponsor")),
       ...vendors,
       ...relays,
       ...GATEWAY_EXTRA_PRESETS.filter((preset) => preset.section === "local")
@@ -22395,7 +21968,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    *
    * 本页编辑直连供应商（官方 / 官方+API / 纯 API）与聚合供应商（故障转移 / 模型聚合：成员、权重、
    * 策略、路由、默认成员、审批成员，同样用共用函数归一化与校验）；本地服务接管条目只能「使用」。
-   * 直连供应商的模型路由、请求头、兼容选项仍在管理器里编辑（「在 Codex++ 中打开」）。
+   * 直连供应商的模型路由、请求头、兼容选项仍在管理器里编辑（「在 Acron++ 中打开」）。
    *
    * 页面 DOM 每次打开重建，状态只放在 codexPlusProviderPageState 里（见 01-registry 的生命周期约定）。
    */
@@ -23190,8 +22763,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       `<button type="button" class="codex-plus-action-button" data-codex-provider-action="delete" data-danger="true" ${busy || isActive ? "disabled" : ""}>删除</button>`));
     if (!canEdit) {
       return `${header}${statusBanner}${codexPlusProviderCard("编辑", codexPlusProviderActionLine("由本地服务维护",
-        "这是 Codex++ 本地服务接管 Codex 时生成的条目，由本地服务维护，这里只能切换。",
-        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Codex++ 中打开</button>'))}`;
+        "这是 Acron++ 本地服务接管 Codex 时生成的条目，由本地服务维护，这里只能切换。",
+        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Acron++ 中打开</button>'))}`;
     }
     if (!editable) return `${header}${statusBanner}${renderCodexPlusProviderAggregateDetail(draft)}${dangerCard}`;
     const mode = codexPlusProviderModeKey(draft);
@@ -23239,8 +22812,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           ${codexPlusProviderLine("auth.json", `<textarea class="codex-plus-provider-input codex-plus-provider-code" rows="4" data-codex-provider-file="auth" spellcheck="false">${escapeHtml(draft.authContents || "")}</textarea>`, "", true)}
         </div>
       </details>
-      ${codexPlusProviderCard("更多设置", codexPlusProviderActionLine("模型路由、请求头、兼容选项", "这些高级项在 Codex++ 管理器里编辑。",
-        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Codex++ 中打开</button>'))}
+      ${codexPlusProviderCard("更多设置", codexPlusProviderActionLine("模型路由、请求头、兼容选项", "这些高级项在 Acron++ 管理器里编辑。",
+        '<button type="button" class="codex-plus-action-button" data-codex-provider-action="open-manager">在 Acron++ 中打开</button>'))}
       ${dangerCard}`;
   }
 
@@ -23380,7 +22953,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       ].join("") : "";
       memory = codexPlusProviderCard("记忆", [
         codexPlusProviderActionLine("记忆成员",
-          "指定后，Codex++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。",
+          "指定后，Acron++ 会在 config.toml 的 [memories] 中管理 extract_model 与 consolidation_model，并固定发给该成员；若该成员不可用会直接报错，避免静默转给其他成员。",
           codexPlusProviderMenu("agg-memory", memRelayId, [["", "不单独指定"], ...memberOptions], "记忆成员")),
         stageLines,
       ].join(""));
@@ -23455,7 +23028,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     // 和管理器「连接与供应商」一样：连接方式（聚合 / 直连）+ 一份供应商列表。
     // 聚合时列共享供应商，每家一个开关（打开的合在一起给 Codex 用）；直连时列 Codex 自己的直连供应商，点「使用」换一家。
     // 看哪一类跟着连接方式走（state.tab），别处改了连接方式，轮询重读后这里也跟着换。
-    // 页面在 Codex++ 里面打开（左边是 Codex++ 的分组栏），这里照原生设置的子页做两层：
+    // 页面在 Acron++ 里面打开（左边是 Acron++ 的分组栏），这里照原生设置的子页做两层：
     // 先是列表页（连接方式、默认模型、登录身份、供应商列表），点一家进它的详情页，「← 供应商」回列表。
     const gatewayMode = state.data?.gatewayMode === true;
     const view = state.view === "detail" && state.detailKind ? "detail" : "list";
@@ -23675,7 +23248,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       !enabled && (mode === "aggregate" || !isChatgpt) ? '<span class="codex-plus-provider-badge" data-tone="off">已停用</span>' : "",
       folded ? `<span class="codex-plus-provider-badge">${mode === "direct" ? "仅聚合" : "仅直连"}</span>` : "",
       !folded && mode === "direct" && profile && codexPlusProviderEditingApi.relayProviderView(profile) !== "direct"
-        ? '<span class="codex-plus-provider-badge" data-tone="warn" title="这一家需要 Codex++ 转发或转换协议，关掉 Codex++ 后无法直连">需 Codex++</span>' : "",
+        ? '<span class="codex-plus-provider-badge" data-tone="warn" title="这一家需要 Acron++ 转发或转换协议，关掉 Acron++ 后无法直连">需 Acron++</span>' : "",
       entry?.owner && entry.owner !== "codex" ? `<span class="codex-plus-provider-badge">来自 ${escapeHtml(entry.owner === "claude" ? "Claude" : entry.owner)}</span>` : "",
     ].join("");
     const muted = folded || (mode === "aggregate" ? !aggOn : (!isChatgpt && !enabled));
@@ -23805,7 +23378,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const aggregate = mode === "aggregate";
     // 「+ 新建」：聚合时加共享供应商；直连时加直连供应商，或直连专用的模型聚合 / 故障转移。
     const newOptions = [
-      ...(aggregate ? [["shared", "添加供应商"]] : [["direct", "添加供应商"], ["model", "新建模型聚合"], ["failover", "新建故障转移"]]),
+      ...(aggregate ? [["shared", "自定义配置"]] : [["direct", "自定义配置"], ["model", "新建模型聚合"], ["failover", "新建故障转移"]]),
       ["toggle-others", codexPlusGatewayPageState.showOthers ? "隐藏其他 Agent 的供应商" : "显示其他 Agent 的供应商"],
     ];
     const model = codexPlusGatewayPageState.payload?.gateway?.bindings?.codex?.model || "";
@@ -24298,7 +23871,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     overlay.addEventListener("change", codexPlusProviderHandleChange);
     overlay.addEventListener("click", (event) => { void codexPlusProviderHandleClick(event); });
     mountCodexPlusPage(overlay, "provider");
-    // 最左边保留 Codex++ 的分组栏：这一页是在 Codex++ 页面里面打开的（40-backend-settings.js）。
+    // 最左边保留 Acron++ 的分组栏：这一页是在 Acron++ 页面里面打开的（40-backend-settings.js）。
     installCodexPlusEmbeddedNav(overlay);
     setCodexPlusSidebarNavActive(true, "provider");
     const state = codexPlusProviderPageState;
@@ -24328,14 +23901,14 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     void codexPlusProviderLoad({ keepSelection: Boolean(state.selectedId) });
   }
   /**
-   * 「供应商」页的本地服务页签：在 Codex 里管理 Codex++ 本地服务的共享供应商，并在本地服务 / 直连之间切换。
+   * 「供应商」页的本地服务页签：在 Codex 里管理 Acron++ 本地服务的共享供应商，并在本地服务 / 直连之间切换。
    *
    * - 全部操作经 /providers/gateway 转给管理器自己的本地服务命令（core provider_page 做白名单与脱敏），
    *   所以生效方式与管理器完全一致：路由每次请求重读 gateway.json，模型变化由 refresh_agents 重写
    *   Codex 的本地服务目录、心跳指纹变化后页面自动重载 model/list；已打开的对话下一条请求就用新的池。
    * - 表单逻辑用与管理器共用的 gateway-model.ts（42 分片的 codexPlusProviderEditing.gateway）。
    * - Key 只有打码视图：编辑时 Key 留空表示不改，新增 / 替换 / 删除各走单独命令。
-   * - 账号 / 订阅类、Codex 原生登录、拓展提供的条目只读（管理器同样不给编辑），去 Codex++ 里管。
+   * - 账号 / 订阅类、Codex 原生登录、拓展提供的条目只读（管理器同样不给编辑），去 Acron++ 里管。
    */
   const codexPlusGatewayModel = codexPlusProviderEditing.gateway;
   const codexPlusGatewaySafety = codexPlusProviderEditing.gatewaySafety;
@@ -24566,7 +24139,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const draft = { ...codexPlusGatewayModel.draftFromBinding(previous), ...(model ? { model } : {}) };
     const issue = codexPlusGatewayModel.validateDraft(draft, payload);
     if (issue) {
-      codexPlusGatewaySetStatus(`${issue}（请先在共享供应商里添加可用的供应商，或在 Codex++「Agent 接入」里调整默认模型）`, "error");
+      codexPlusGatewaySetStatus(`${issue}（请先在共享供应商里添加可用的供应商，或在 Acron++「Agent 接入」里调整默认模型）`, "error");
       return renderCodexPlusProviderPage();
     }
     const binding = { ...codexPlusGatewayModel.bindingFromDraft(draft, previous), enabled: true };
@@ -24663,8 +24236,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const button = (mode, label, title, active, enabled) => `<button type="button" role="radio" aria-checked="${active}" aria-selected="${active}" data-codex-gateway-action="mode-${mode}" title="${escapeHtml(title)}" ${busy || !enabled ? "disabled" : ""}>${escapeHtml(label)}</button>`;
     return `<div class="codex-plus-provider-tabs codex-plus-provider-mode-switch">
       <div class="codex-plus-provider-tab-group" role="radiogroup" aria-label="Codex 的连接方式">
-        ${button("aggregate", "聚合", canSwitch ? "聚合：Codex 经 Codex++ 本地服务，下面打开的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；需要 Codex++ 在后台运行" : "先在 Codex++「连接与供应商」的「更多设置」里打开供应商配置切换", aggregate, canSwitch)}
-        ${button("direct", "直连", gatewayMode ? "查看直连供应商列表，点任一家「使用」即可直接切换过去" : "直连：Codex 直接连一家供应商，关掉 Codex++ 也能用（需协议转换的除外）；换供应商点「使用」", !aggregate, true)}
+        ${button("aggregate", "聚合", canSwitch ? "聚合：Codex 经 Acron++ 本地服务，下面打开的供应商合在一起，模型都列进 Codex 的模型选择器，不用切换；需要 Acron++ 在后台运行" : "先在 Acron++「连接与供应商」的「更多设置」里打开供应商配置切换", aggregate, canSwitch)}
+        ${button("direct", "直连", gatewayMode ? "查看直连供应商列表，点任一家「使用」即可直接切换过去" : "直连：Codex 直接连一家供应商，关掉 Acron++ 也能用（需协议转换的除外）；换供应商点「使用」", !aggregate, true)}
       </div>
     </div>`;
   }
@@ -24675,8 +24248,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     return connecting
       ? "正在切换…"
       : gatewayMode
-        ? "打开的供应商合在一起给 Codex 用，模型都列进模型选择器。需要 Codex++ 在后台运行。"
-        : "Codex 直接连一家，关掉 Codex++ 也能用（需协议转换的除外）；换一家点「使用」。";
+        ? "打开的供应商合在一起给 Codex 用，模型都列进模型选择器。需要 Acron++ 在后台运行。"
+        : "Codex 直接连一家，关掉 Acron++ 也能用（需协议转换的除外）；换一家点「使用」。";
   }
 
   /** 当前连接方式的一句说明；聚合时上面再放「默认模型」。 */
@@ -24758,10 +24331,10 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const addLine = accounts
       ? codexPlusProviderActionLine("添加账号", codexPlusGatewayBrowserLogins[entry.account]
         ? "再登录一个账号加进这一家，轮着用各个账号的额度。会打开浏览器登录。"
-        : "这种账号要在 Codex++ 管理器里登录（验证码或选登录方式），登录后加进这一家。",
+        : "这种账号要在 Acron++ 管理器里登录（验证码或选登录方式），登录后加进这一家。",
         loggingIn
           ? '<button type="button" class="codex-plus-action-button" data-codex-gateway-action="cancel-login">取消登录</button>'
-          : `<button type="button" class="codex-plus-action-button" data-codex-gateway-action="add-account" ${busy ? "disabled" : ""}>${codexPlusGatewayBrowserLogins[entry.account] ? "添加账号" : "在 Codex++ 中添加"}</button>`)
+          : `<button type="button" class="codex-plus-action-button" data-codex-gateway-action="add-account" ${busy ? "disabled" : ""}>${codexPlusGatewayBrowserLogins[entry.account] ? "添加账号" : "在 Acron++ 中添加"}</button>`)
       : "";
     const rotationLine = credentials.length > 1
       ? codexPlusProviderActionLine("分配方式", model.credentialRotationDescription(rotation || globalRotation) + "；同一个对话固定用一个，它答不了才换。",
@@ -24769,8 +24342,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       : "";
     return codexPlusProviderCard(accounts ? "账号" : "Key 分配", `${rotationLine}${rows}${addLine}`,
       credentials.length < 2 ? "" : accounts
-        ? "权重、只给哪些模型、额度用到多少先不用，在 Codex++ 管理器的「分配方式」里设。"
-        : "权重、只给哪些模型，在 Codex++ 管理器的「分配方式」里设。");
+        ? "权重、只给哪些模型、额度用到多少先不用，在 Acron++ 管理器的「分配方式」里设。"
+        : "权重、只给哪些模型，在 Acron++ 管理器的「分配方式」里设。");
   }
 
   async function codexPlusGatewayAddAccount(entry) {
@@ -24812,7 +24385,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         codexPlusProviderMenu("gw-test-model", "", [["", "默认"], ...(entry.models || []).map((model) => [model, model])], "测试用模型", 'data-codex-gateway-test-model="true"'))
       : "";
     const managerRow = (title, help) => codexPlusProviderCard("更多设置", codexPlusProviderActionLine(title, help,
-      '<button type="button" class="codex-plus-action-button" data-codex-gateway-action="open-manager">在 Codex++ 中打开</button>'));
+      '<button type="button" class="codex-plus-action-button" data-codex-gateway-action="open-manager">在 Acron++ 中打开</button>'));
     if (!editable) {
       return `${header}${statusBanner}
         ${codexPlusGatewayCredentialsCard(entry)}
@@ -24820,9 +24393,9 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           codexPlusProviderActionLine("模型列表", (entry.models || []).join("、") || "（无）", ""),
           testRow,
         ].join(""), entry.account
-          ? "登录得到的账号（订阅额度、Token 刷新都由本地服务维护）；模型列表在 Codex++ 管理器里改。"
+          ? "登录得到的账号（订阅额度、Token 刷新都由本地服务维护）；模型列表在 Acron++ 管理器里改。"
           : "这一项由 Codex 原生登录或拓展提供，在 Codex 里只能启停、排序和测试。")}
-        ${managerRow("账号与订阅", "登录、额度和刷新在 Codex++ 管理器里管理。")}
+        ${managerRow("账号与订阅", "登录、额度和刷新在 Acron++ 管理器里管理。")}
         ${dangerCard}`;
     }
     const draft = state.draft;
@@ -24860,7 +24433,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
             `<button type="button" class="codex-plus-action-button" aria-label="${escapeHtml(`编辑 ${model} 的上下文窗口`)}"
                  data-codex-gateway-action="edit-window" data-model="${escapeHtml(model)}" ${busy ? "disabled" : ""}>编辑</button>`);
         }).join("")}</details>` : ""}
-      ${managerRow("价格、代理、限速、模型组", "这些高级项和订阅登录在 Codex++ 管理器里设置。")}
+      ${managerRow("价格、代理、限速、模型组", "这些高级项和订阅登录在 Acron++ 管理器里设置。")}
       ${dangerCard}`;
   }
 
@@ -25073,7 +24646,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       ["none", "不登录"],
     ];
     const help = value === "local"
-      ? `代码审查、图像、资料库等入口已解锁，模型仍走所选供应商。${login.localLoginLaunchHint ? "直接打开 Codex 前，先在 Codex++ 首页打开「自动接管官方 App」。" : ""}<button type="button" class="codex-plus-provider-link" data-codex-gateway-action="edit-local-profile">编辑资料</button>`
+      ? `代码审查、图像、资料库等入口已解锁，模型仍走所选供应商。${login.localLoginLaunchHint ? "直接打开 Codex 前，先在 Acron++ 首页打开「自动接管官方 App」。" : ""}<button type="button" class="codex-plus-provider-link" data-codex-gateway-action="edit-local-profile">编辑资料</button>`
       : escapeHtml(login.drift || login.restartBlockedReason || (blocked ? `虚拟账号暂不可用：${blocked}` : "选「虚拟账号」可以用 API Key 解锁 ChatGPT 专属入口。"));
     return `<div class="codex-plus-provider-login">
       <div class="codex-plus-provider-sidebar-header"><span>Codex 登录身份</span></div>
@@ -25310,7 +24883,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       .map(([id, label]) => `<button type="button" role="radio" aria-checked="${String(id === edit.network)}" data-codex-remote-robot-network="${id}" ${busy ? "disabled" : ""}>${label}</button>`)
       .join("")}</div>`;
     return `${head}
-      ${codexPlusRemoteRow("机器人 Webhook", "在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Codex++。",
+      ${codexPlusRemoteRow("机器人 Webhook", "在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Acron++。",
         input("webhook", `${name} Webhook`, robot.hasWebhook ? "已保存，留空保留" : "https://…"))}
       ${codexPlusRemoteRow("机器人签名密钥", "使用加签的机器人请填写密钥。更换 Webhook 时同时填写新机器人的密钥。",
         `${input("secret", `${name} 机器人签名密钥`, robot.hasSecret ? "已保存，留空保留" : "可选", edit.clearSecret)}${clearSecret}`)}
@@ -25343,7 +24916,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const state = codexPlusRemotePageState;
     const data = state.data;
     const busy = Boolean(state.busy);
-    // 页面名在 Codex++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
+    // 页面名在 Acron++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
     const banner = [
       state.error || data?.error || data?.lan?.error ? `<div class="codex-plus-remote-banner" data-tone="warn" role="alert">${escapeHtml(state.error || data?.error || data?.lan?.error)}</div>` : "",
       state.notice ? `<div class="codex-plus-remote-banner" data-tone="ok" role="status">${escapeHtml(state.notice)}</div>` : "",
@@ -25403,7 +24976,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       <div class="codex-plus-settings-card">
         ${codexPlusRemoteRow("会话在哪里运行", "远程操作在这台电脑上执行。桌面未连接时，可用的会话由后台进程处理。")}
         ${codexPlusRemoteRow("审批与提问", "命令审批、模型提问会同时出现在这里和手机上，任一端处理即可。")}
-        ${codexPlusRemoteRow("不在同一网络时", "两台设备可加入同一个 Tailscale 网络，或在 Codex++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。")}
+        ${codexPlusRemoteRow("不在同一网络时", "两台设备可加入同一个 Tailscale 网络，或在 Acron++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。")}
         ${codexPlusRemoteRow("提醒", "手机页面开着时，需要审批、模型提问或一轮跑完会用标题、振动和系统通知提醒；页面关掉后收不到。")}
       </div>
     </section>`;
@@ -25545,7 +25118,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         return;
       }
       case "openBrowser":
-        // Electron 里 <a target=_blank> 不会交给系统浏览器，统一走 window.open（同 40 分片的推荐卡片）。
+        // Electron 里 <a target=_blank> 不会交给系统浏览器，统一走 window.open。
         if (state.data?.url) window.open(state.data.url, "_blank", "noopener,noreferrer");
         return;
       case "startPairing":
@@ -25657,8 +25230,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     overlay.addEventListener("click", (event) => { void codexPlusRemoteHandleClick(event); });
     overlay.addEventListener("input", codexPlusRemoteHandleInput);
     mountCodexPlusPage(overlay, "remote");
-    // 最左边保留 Codex++ 的分组栏：这一页是在 Codex++ 页面里面打开的（40-backend-settings.js）。
-    // 这一页的分组挂在 Codex++ 左栏「远程控制」下面，右边只显示选中的一组。
+    // 最左边保留 Acron++ 的分组栏：这一页是在 Acron++ 页面里面打开的（40-backend-settings.js）。
+    // 这一页的分组挂在 Acron++ 左栏「远程控制」下面，右边只显示选中的一组。
     installCodexPlusEmbeddedNav(overlay, codexPlusRemoteSectionNav);
     setCodexPlusSidebarNavActive(true, "remote");
     const state = codexPlusRemotePageState;
@@ -26066,7 +25639,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   function codexPlusWeixinPageHtml(state) {
     const data = state.data;
     const busy = Boolean(state.busy);
-    // 页面名在 Codex++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
+    // 页面名在 Acron++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
     const bannerText = state.error || (data?.connection?.state === "error" ? data.connection.message : "");
     const banner = [
       bannerText ? `<div class="codex-plus-remote-banner" data-tone="warn" role="alert">${escapeHtml(bannerText)}</div>` : "",
@@ -26099,7 +25672,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           `<span class="codex-plus-weixin-ellipsis codex-plus-weixin-status-message" title="${escapeHtml(message)}">${escapeHtml(message)}</span>
           <span class="codex-plus-weixin-meta-line">${ellipsis("账号", account)}<span class="codex-plus-weixin-meta">已处理消息 <b>${Number(connection.processedMessages) || 0}</b></span>${ellipsis("最近联系人", peer)}</span>`,
           `<span class="codex-plus-provider-badge" data-tone="${tone}" data-codex-weixin-state="${escapeHtml(runtime)}">${escapeHtml(codexPlusWeixinStateLabels[runtime] || runtime)}</span>${primary}${relogin}`)}
-        ${codexPlusWeixinRow("在手机上用", "微信连接由 Codex++ 管理工具托管：Codex 没开着也能在微信里发消息给 Codex。")}
+        ${codexPlusWeixinRow("在手机上用", "微信连接由 Acron++ 管理工具托管：Codex 没开着也能在微信里发消息给 Codex。")}
       </div>
     </section>`;
     const qr = state.qr;
@@ -26164,7 +25737,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const moreSection = `<section class="codex-plus-settings-section" aria-label="更多设置">
       <h2 class="codex-plus-settings-section-title">更多设置</h2>
       <div class="codex-plus-settings-card">
-        ${codexPlusWeixinRow("登录凭据、连接参数、Codex CLI 路径", "登录凭据和账号扫码后自动填好，一般不用改；要手动改它们、iLink 地址或 Codex CLI 路径，到 Codex++ 管理工具的微信连接页。",
+        ${codexPlusWeixinRow("登录凭据、连接参数、Codex CLI 路径", "登录凭据和账号扫码后自动填好，一般不用改；要手动改它们、iLink 地址或 Codex CLI 路径，到 Acron++ 管理工具的微信连接页。",
           '<button type="button" class="codex-plus-action-button" data-codex-weixin-action="openManager">打开管理工具</button>')}
       </div>
     </section>`;
@@ -26298,11 +25871,11 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         try {
           const result = await postJson("/manager/open", { page: "weixin" });
           if (result?.status !== "ok") {
-            state.error = result?.message || "打开 Codex++ 管理工具失败";
+            state.error = result?.message || "打开 Acron++ 管理工具失败";
             renderCodexPlusWeixinPage();
           }
         } catch (error) {
-          state.error = error?.message || "打开 Codex++ 管理工具失败";
+          state.error = error?.message || "打开 Acron++ 管理工具失败";
           renderCodexPlusWeixinPage();
         }
         return;
@@ -26357,8 +25930,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       if (panel && codexPlusWeixinPageState.renderPending && !codexPlusWeixinEditing(panel)) renderCodexPlusWeixinPage();
     }, 0));
     mountCodexPlusPage(overlay, "weixin");
-    // 最左边保留 Codex++ 的分组栏：这一页是在 Codex++ 页面里面打开的（40-backend-settings.js）。
-    // 这一页的分组挂在 Codex++ 左栏「微信连接」下面，右边只显示选中的一组。
+    // 最左边保留 Acron++ 的分组栏：这一页是在 Acron++ 页面里面打开的（40-backend-settings.js）。
+    // 这一页的分组挂在 Acron++ 左栏「微信连接」下面，右边只显示选中的一组。
     installCodexPlusEmbeddedNav(overlay, codexPlusWeixinSectionNav);
     setCodexPlusSidebarNavActive(true, "weixin");
     const state = codexPlusWeixinPageState;
@@ -26386,11 +25959,11 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     void codexPlusWeixinLoadCatalog();
   }
   /**
-   * Codex++ 设置页里「语音输入」「下一步建议」两个内置拓展的服务配置：地址、模型、Key、超时等。
+   * Acron++ 设置页里「语音输入」「下一步建议」两个内置拓展的服务配置：地址、模型、Key、超时等。
    * 以前只在管理器的增强页里能改；现在管理器只留增强总开关，这些都只在这里改。
    *
    * 分工：
-   *   - 值存在 Codex++ 后端设置，经 /settings/set 合并写入（dictation 是嵌套对象，只发这次改的字段）。
+   *   - 值存在 Acron++ 后端设置，经 /settings/set 合并写入（dictation 是嵌套对象，只发这次改的字段）。
    *   - Key 不回页面（/settings/get 只给 dictation.apiKeyConfigured / codexAppStepwiseApiKeyConfigured）：
    *     输入框留空表示不改，填了失焦才写；「清除」写空串。
    *   - 本地模型下载、全局热键经 /dictation/local-model/*、/dictation/global-hotkey* 走管理器，
@@ -26753,14 +26326,14 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   function codexPlusNativeBrowserPatchLabel(state) {
     switch (state) {
       case "disabled": return "兼容选项未启用";
-      case "not_started": return "等待下次启动 Codex++；保存设置不会自动重启";
+      case "not_started": return "等待下次启动 Acron++；保存设置不会自动重启";
       case "waiting_for_runtime": return "等待原生插件生成运行时";
       case "prepared": return "兼容服务文件已准备，等待原生工作进程加载";
       case "restored": return "服务文件已恢复；扩展保留的请求标识不受此操作影响";
       case "runtime_unverified": return "未应用旧版兼容补丁：当前运行时版本不匹配";
       case "blocked": return "兼容补丁文件检查或恢复受阻，已保留文件";
       case "unsupported": return "此平台未提供 Edge / Chrome 请求标识兼容补丁";
-      case "stale": return "状态已过期；需启动本版本 Codex++ 后重新检查";
+      case "stale": return "状态已过期；需启动本版本 Acron++ 后重新检查";
       default: return "无法读取兼容补丁状态";
     }
   }
@@ -27261,7 +26834,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   /**
-   * 打开 Codex++ 设置页并滚到某一节（悬浮球的「配置」用它，不再打开管理器）。
+   * 打开 Acron++ 设置页并滚到某一节（悬浮球的「配置」用它，不再打开管理器）。
    * 清单可能还在读，节要等它渲染出来，所以短时间内重试几次。
    */
   function openCodexPlusServiceSettings(section) {
@@ -28245,19 +27818,19 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   function displayNameForPluginMarketplaceName(name, fallback) {
-    if (name === "openai-bundled") return "OpenAI插件1(Codex++)";
-    if (name === "openai-curated") return "OpenAI插件2(Codex++)";
-    if (name === "openai-primary-runtime") return "OpenAI插件3(Codex++)";
-    if (name === "openai-api-curated") return "OpenAI插件4(Codex++)";
+    if (name === "openai-bundled") return "OpenAI插件1(Acron++)";
+    if (name === "openai-curated") return "OpenAI插件2(Acron++)";
+    if (name === "openai-primary-runtime") return "OpenAI插件3(Acron++)";
+    if (name === "openai-api-curated") return "OpenAI插件4(Acron++)";
     // 兼容原生返回的既有旧配置名称；这里不会注入、缓存或注册插件市场。
-    if (name === "codex-plus-curated" || name === "openai-curated-remote") return "OpenAI插件5(Codex++)";
+    if (name === "codex-plus-curated" || name === "openai-curated-remote") return "OpenAI插件5(Acron++)";
     return fallback;
   }
 
   function patchPluginMarketplaceObject(marketplace) {
     if (!marketplace || typeof marketplace !== "object" || marketplace.__codexPlusMarketplaceUnlockPatched) return false;
     // 上游已经给了显示名就用上游的（issue #692：此前无条件用上面的中文编号覆盖，
-    // 用户看到的是「OpenAI插件1(Codex++)」而不是市场真实名字）。
+    // 用户看到的是「OpenAI插件1(Acron++)」而不是市场真实名字）。
     // 编号映射只在市场上游确实没给显示名时兜底；去重仍走 restorePluginMarketplaceName，
     // 与显示名无关，所以不会因此退回重复条目。
     const upstreamDisplayName = marketplace.displayName || marketplace.title || marketplace.label || "";
@@ -33541,7 +33114,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   const codexPlusModelPickerNativeLabelClass = "codex-plus-model-group-native-label";
   /** 我们自己插入的模型标签类名。 */
   const codexPlusModelPickerOwnLabelClass = "codex-plus-model-group-own-label";
-  /** 在 Codex++ 里收藏过的模型，行尾的星标。 */
+  /** 在 Acron++ 里收藏过的模型，行尾的星标。 */
   const codexPlusModelPickerFavoriteClass = "codex-plus-model-group-favorite";
   /** 行上的分组标记属性。 */
   const codexPlusModelPickerGroupAttr = "data-codex-plus-model-group";
@@ -33630,7 +33203,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           modelCount: (count, members) => `${count} 个${members ? "成员" : "模型"}`,
           groupAria: (name, countText, current, isDefault) => `${name}${isDefault ? "（默认供应商）" : ""}，${countText}${current ? "，当前使用" : ""}`,
           groupTitle: (name, count) => `${name} · ${count}`,
-          favorite: "已收藏（在 Codex++ 里收藏的模型）",
+          favorite: "已收藏（在 Acron++ 里收藏的模型）",
           listView: "切换为列表视图",
           iconsView: "切换为图标视图",
           expandAll: "全部展开",
@@ -33667,7 +33240,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           modelCount: (count, members) => `${count} ${members ? "members" : "models"}`,
           groupAria: (name, countText, current, isDefault) => `${name}${isDefault ? " (default provider)" : ""}, ${countText}${current ? ", currently selected" : ""}`,
           groupTitle: (name, count) => `${name} · ${count}`,
-          favorite: "Favorite (starred in Codex++)",
+          favorite: "Favorite (starred in Acron++)",
           listView: "Switch to list view",
           iconsView: "Switch to icon view",
           expandAll: "Expand all",
@@ -34369,7 +33942,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       const groupId =
         typeof entry.codex_plus_group_id === "string" ? entry.codex_plus_group_id.trim() : "";
       if (!provider || !groupId) return;
-      // 在 Codex++ 里收藏过的模型（网关写的 `codex_plus_favorite`）：行尾画星标。
+      // 在 Acron++ 里收藏过的模型（网关写的 `codex_plus_favorite`）：行尾画星标。
       // slug 留给图标识别：原生行会去掉 `GPT-` 前缀，只看行文本认不出 OpenAI。
       const value = {
         provider, groupId, favorite: entry.codex_plus_favorite === true, price: codexPlusModelPickerPrice(entry),
@@ -34806,7 +34379,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   /**
    * 供应商图标只按组名认家族（"ChatGPT Pro" → OpenAI、"SuperGrok" → Grok）。
    * 不拿组内模型名兜底：中转账号里装的什么模型都有，按模型打品牌会把
-   * 「jojocodemax / a哥」这类中转错标成 OpenAI / Claude。认不出返回 null，用字母头像。
+   * 「relaydemo / a哥」这类中转错标成 OpenAI / Claude。认不出返回 null，用字母头像。
    */
   function codexPlusModelPickerProviderGlyph(group) {
     return codexPlusModelPickerGlyphHit(group?.name || "");
@@ -36908,7 +36481,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   /**
    * 侧栏重建时过滤已删会话（#2671）。
    *
-   * 根因：本地删除走 Codex++ 后端直接删库/删文件，Codex 自己的会话列表缓存并不知道；
+   * 根因：本地删除走 Acron++ 后端直接删库/删文件，Codex 自己的会话列表缓存并不知道；
    * 以前靠 refresh-recent-conversations-for-host 让 Codex 重读列表，新版 Codex 已没有
    * 这个请求，于是折叠再展开项目分组时，Codex 按缓存把这条会话重新渲染出来。
    * 样式表只能按行属性匹配，这里再用与删除按钮同一套 sessionRefFromRow 解析行身份
@@ -37420,7 +36993,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    *
    *   本分片补上的就是这一段：横幅还在、原生又不再自动重试时，替用户点按钮。
    *   节奏默认与手动点击一致——上一轮失败后立刻重试（0 秒间隔，内部有 1 秒地板值
-   *   防热循环），间隔和次数上限都可以在 Codex++ 设置里改。
+   *   防热循环），间隔和次数上限都可以在 Acron++ 设置里改。
    *
    *   原生那 4 档阶梯（10/30/120/300 秒）不是我们复刻的对象，也不等待：倒计时显示
    *   「10 秒后重试」时本功能同样在下一秒就把按钮点掉，等于把原生那 4 次也压成 0 秒。
@@ -38800,7 +38373,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   });
 
   function turnRewindAvailability(branch, identityOnly = false) {
-    if (!codexPlusTurnRewindEnabled()) return { reason: "请先在 Codex++ 设置中开启轮次回退。" };
+    if (!codexPlusTurnRewindEnabled()) return { reason: "请先在 Acron++ 设置中开启轮次回退。" };
     const details = {};
     const target = turnRewindContextFromNode(branch, details, identityOnly);
     if (!target) {
@@ -38808,7 +38381,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         ? "消息结构超出当前支持的安全识别范围，未执行回退。"
         : details.identityCount !== 1
         ? "无法唯一识别此消息的聊天和轮次，未执行回退。请重新打开此聊天后重试。"
-        : "无法获取此聊天的原生回退接口，未执行回退。请确认通过最新 Codex++ 测试版启动客户端。";
+        : "无法获取此聊天的原生回退接口，未执行回退。请确认通过最新 Acron++ 测试版启动客户端。";
       return { reason, details };
     }
     if (identityOnly) return codexPlusTurnRewind.getActive(target.threadId)
@@ -38835,7 +38408,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         button.className = `${branch.className || ""} codex-plus-turn-rewind-item`;
         button.setAttribute("data-codex-plus-ext", turnRewindMenuMark);
         button.setAttribute("role", "menuitem");
-        button.textContent = "回退到本轮之前 · Codex++";
+        button.textContent = "回退到本轮之前 · Acron++";
         button.style.cssText = "width:100%;text-align:start;cursor:pointer;";
         button.addEventListener("click", async (event) => {
           event.preventDefault();
@@ -40059,7 +39632,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     return `<span class="codex-session-action-glyph">${glyph}</span>`;
   }
 
-  /** 拓展行操作的回调参数。归档页的行未必读得到会话 id，resolve() 必要时问 Codex++ 按标题找。 */
+  /** 拓展行操作的回调参数。归档页的行未必读得到会话 id，resolve() 必要时问 Acron++ 按标题找。 */
   function sessionRowActionContext(row, extra = {}) {
     const archived = extra.archived === true;
     const ref = archived ? archivedRefFromRow(row) : sessionRefFromRow(row);
@@ -40829,7 +40402,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   /**
    * 对外接口层：window.codexPlus
    *
-   * 第三方用户脚本不认识 Codex++ 内部的闭包函数，只能通过这个对象调用能力。
+   * 第三方用户脚本不认识 Acron++ 内部的闭包函数，只能通过这个对象调用能力。
    * 设计要点：
    *
    *   1. 只挂一个全局名。之前 42 个 window.__codexPlus* 里绝大多数是补丁哨兵，
@@ -40837,7 +40410,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    *   2. 注册表持久、DOM 瞬态。每个 register* 只把数据写进注册中心，渲染由消费方
    *      负责。第三方不需要关心宿主何时重建（overlay 重开、会话行重建）。
    *   3. 失败隔离。第三方回调一律经 runCodexPlusExtensionCallback 包一层，抛错
-   *      记进该脚本的状态通道，不会让 Codex++ 自己的 UI 白屏。
+   *      记进该脚本的状态通道，不会让 Acron++ 自己的 UI 白屏。
    *
    * 这个分片必须在 renderer-inject 内部的所有 UI 消费方之前执行，因为它只做定义、
    * 不读 DOM；实际挂载发生在 99-tail 之前，那时所有依赖函数都已可用。
@@ -40887,7 +40460,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     "/proxy-status",
     // 只读：当前会话最近的 token 事件（读 rollout 尾部，可秒级轮询），与内置用量状态栏同源。
     "/thread-usage-live",
-    // 只读：Codex++ 版本与连接状态。
+    // 只读：Acron++ 版本与连接状态。
     "/backend/status",
     // 只读：设置的公开子集（当前供应商的名称、模式、模型、上下文窗口），不含地址、Key 与配置内容。
     "/settings/public",
@@ -40896,7 +40469,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     // 只读：模型目录（模型列表与每模型元数据，含上下文窗口），去掉了来源地址与本机路径。
     "/model-catalog/public",
     // Agent 桌宠（官方拓展包）的数据服务：图片 / 音效下载、大肥鱼的素材、挂件数据、本机用量。
-    // 只有启用中的拓展在清单里声明了才干活；供应商 Key 只在 Codex++ 里用。
+    // 只有启用中的拓展在清单里声明了才干活；供应商 Key 只在 Acron++ 里用。
     "/agent-pet/catalog",
     "/agent-pet/image",
     "/agent-pet/sound",
@@ -41174,7 +40747,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   /**
    * 注册一个整页视图，并自动配一个图标栏入口。
    *
-   * 内置的三个页面（Codex++ / 拓展 / 推荐内容）都是「rail 入口 + 整页」的形态，
+   * 内置的两个页面（Acron++ / 拓展）都是「rail 入口 + 整页」的形态，
    * 第三方页面沿用同一种形态，用户才不会在弹窗里找入口。抽成独立函数是因为
    * codexPlus.registerPage 与插件内核的 ctx.registerPage 共用这一套逻辑。
    */
@@ -41251,8 +40824,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       },
 
       /**
-       * 在拓展实例里运行 dsh 前端插件（由 Codex++ 生成的 dsh 配套拓展包调用）：modules 是截住的
-       * __ModuleLoader__.load 参数，dsh 插槽映射到 Codex++ 的插槽，见 96-dsh-client.js。
+       * 在拓展实例里运行 dsh 前端插件（由 Acron++ 生成的 dsh 配套拓展包调用）：modules 是截住的
+       * __ModuleLoader__.load 参数，dsh 插槽映射到 Acron++ 的插槽，见 96-dsh-client.js。
        */
       dshClient(ctx, modules, options) {
         return codexPlusRunDshClient(ctx, modules, options);
@@ -41359,7 +40932,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       registerToolView(definition, options = {}) {
         return codexPlusRegisterToolView(definition, options);
       },
-      /** Codex++ 设置页左栏加一组，选中时 render({ container, close }) 画右边内容，可返回清理函数（切走或关页时调用）。 */
+      /** Acron++ 设置页左栏加一组，选中时 render({ container, close }) 画右边内容，可返回清理函数（切走或关页时调用）。 */
       registerSettingsSection(definition, options = {}) {
         return codexPlusRegisterSettingsSection(definition, options);
       },
@@ -41383,13 +40956,13 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       },
 
       /**
-       * 在 Codex++ 菜单的「主页」面板里加一行。
+       * 在 Acron++ 菜单的「主页」面板里加一行。
        *
        * 两种形态，按 definition 里给的字段决定：
        *   - 开关：给 `onChange(next)`，可选 `toggleValue()` 提供当前值
        *   - 按钮：给 `onActivate({ close })`
        *
-       * 这些是 Codex++ 自己的设置面板，改动会立刻反映到当前打开的菜单上；
+       * 这些是 Acron++ 自己的设置面板，改动会立刻反映到当前打开的菜单上；
        * 菜单重新打开时会从 `toggleValue()` 重新读一次状态。
        */
       registerMenuItem(definition, options = {}) {
@@ -41399,7 +40972,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       /**
        * 注册一个整页视图。
        *
-       * 同时自动配一个图标栏入口——内置的三个页面（Codex++ / 拓展 / 推荐内容）
+       * 同时自动配一个图标栏入口——内置的两个页面（Acron++ / 拓展）
        * 都是「rail 入口 + 整页」的形态，第三方页面沿用同一种形态，用户才不会
        * 在弹窗里找入口。`options.navLabel` / `options.icon` 控制入口外观。
        *
@@ -41477,7 +41050,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   /**
    * 拓展间服务。名字是一个扁平命名空间：ctx.provide(name, value) 提供，声明了 inject 的拓展
    * 在依赖齐全时才应用；提供者卸载或被替换时，依赖方先卸载、回到挂起，提供者回来后自动
-   * 重新应用。内置服务（如 sessionQuery）由 Codex++ 提供，归属为 "builtin"。
+   * 重新应用。内置服务（如 sessionQuery）由 Acron++ 提供，归属为 "builtin"。
    */
   const codexPlusServices = new Map();
   let codexPlusServiceSeq = 0;
@@ -41540,7 +41113,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     };
   }
 
-  /** 内置的只读会话查询服务：方法名与参数对齐会话查询接口，经桥接转到 Codex++。 */
+  /** 内置的只读会话查询服务：方法名与参数对齐会话查询接口，经桥接转到 Acron++。 */
   function codexPlusSessionQueryService() {
     const invoke = (method, params) => {
       const bridge = window.__codexSessionDeleteBridge;
@@ -41942,7 +41515,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     return { type: "message", role, content: [{ type: role === "assistant" ? "output_text" : "input_text", text: String(entry?.text ?? "") }] };
   }
 
-  /** 按方法名调用会话写入；params 形状见 codexPlusSessionsService。也给 Codex++ 进程经 CDP 调（后台、工具）。 */
+  /** 按方法名调用会话写入；params 形状见 codexPlusSessionsService。也给 Acron++ 进程经 CDP 调（后台、工具）。 */
   async function codexPlusSessionsCall(name, params = {}) {
     const method = codexPlusSessionMethods[name];
     if (!method) throw new Error(`会话服务没有方法 ${name}`);
@@ -42064,7 +41637,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    * 交给某个拓展实例的内置服务：建立订阅的那几个方法（返回撤销函数的 observeAll / observeSession / register）
    * 包一层，把撤销函数登记进该实例的副作用表（track），实例卸载、热重载时自动撤销；拓展没把订阅包进
    * ctx.effect 也不会留下监听和会话轮询。返回的撤销函数照旧可以提前调，重复调无害。
-   * 只认 Codex++ 自己提供的 sessionQuery / locale；其它拓展 ctx.provide 的服务原样交出去。
+   * 只认 Acron++ 自己提供的 sessionQuery / locale；其它拓展 ctx.provide 的服务原样交出去。
    */
   function codexPlusScopeServiceToInstance(name, entry, track) {
     let methods = null;
@@ -42360,7 +41933,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   /**
-   * Codex++ 后台经 CDP 发给拓展的公开事件（只认 codexpp/ 前缀），例如会话索引修复结束的
+   * Acron++ 后台经 CDP 发给拓展的公开事件（只认 codexpp/ 前缀），例如会话索引修复结束的
    * `codexpp/session-index-repaired`。拓展用 ctx.on 订阅。
    */
   window.__codexPlusEmitHostEvent = (event, payload) => {
@@ -42748,9 +42321,9 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     // 生效配置（清单 config 默认值叠加用户在管理器 / 对话里设置的值）。改配置会热重载拓展，这里是只读快照。
     let config = Object.freeze({ ...(manifest?.config && typeof manifest.config === "object" ? manifest.config : {}) });
     const configHandlers = new Set();
-    // 常驻后台：call 调方法（首次调用时 Codex++ 启动后台进程），on 订阅后台 emit 的事件（长轮询，
+    // 常驻后台：call 调方法（首次调用时 Acron++ 启动后台进程），on 订阅后台 emit 的事件（长轮询，
     // 随实例卸载停止；on 本身不启动后台）。走内部桥接路由，不经拓展路由白名单，key 固定为本脚本。
-    // 用过后台的实例卸载时通知 Codex++ 停掉它；带实例标识，热重载时不会误停新实例拉起的后台。
+    // 用过后台的实例卸载时通知 Acron++ 停掉它；带实例标识，热重载时不会误停新实例拉起的后台。
     const backendHandlers = new Map();
     const backendInstance = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     let backendPolling = false;
@@ -42799,7 +42372,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         backendPolling = false;
       }
     };
-    // 调模型：经 Codex++ 协议代理用当前供应商（不跑拓展网关中间件）。
+    // 调模型：经 Acron++ 协议代理用当前供应商（不跑拓展网关中间件）。
     const llm = Object.freeze({
       complete(options) {
         const payload = typeof options === "string" ? { input: options } : options ?? {};
@@ -43056,7 +42629,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         return track(() => window.clearInterval(timer));
       },
       /**
-       * 跟着 Codex++ 的页面扫描跑：Codex 的界面变了（会话切换、侧栏重建、输入框重建……）时调用 handler，
+       * 跟着 Acron++ 的页面扫描跑：Codex 的界面变了（会话切换、侧栏重建、输入框重建……）时调用 handler，
        * 按帧合并、页面隐藏时不跑。phase：deferred（默认，完整扫描）或 light（每次变化都跑的轻量扫描，handler 要便宜）。
        * handler 插进页面的节点必须带 data-codex-plus-ext 属性，否则会触发自喂扫描循环。返回的撤销函数带 run()：立即跑一次。
        */
@@ -43147,7 +42720,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   /**
    * 同一个文档里重复注入之后，把用户脚本搬到这一代内核上。99-startup 在 window.codexPlus 挂好后调一次。
    *
-   * Codex++ 重启 / 升级而 Codex 没重启、或看门狗补注入时，注入脚本在同一个页面里再执行一遍：注册表、监听表、
+   * Acron++ 重启 / 升级而 Codex 没重启、或看门狗补注入时，注入脚本在同一个页面里再执行一遍：注册表、监听表、
    * 中间件表都是新闭包，用户脚本（含随包发布的官方拓展）却不会重跑——页面已经初始化过，/user-scripts/load
    * 对它什么都不执行。它们的实例还挂在上一代内核上：codex/request、agent/pre-step 这类拦截静默失效，
    * 定时器、监听、扫描步骤却还在跑。这里请求一次显式重载：后端让页面先跑各脚本登记的清理函数
@@ -44141,7 +43714,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         if (typeof config.model === "string" && config.model && config.model !== seed.model) {
           result.model = config.model;
         } else if (typeof config.provider === "string" && config.provider && config.provider !== provider && base) {
-          // 只换了供应商：沿用 Codex++ 的「供应商/模型」写法拼回去。
+          // 只换了供应商：沿用 Acron++ 的「供应商/模型」写法拼回去。
           result.model = `${config.provider}/${base}`;
         }
         if (typeof config.reasoningEffort === "string" && config.reasoningEffort !== seed.reasoningEffort) {
@@ -44257,7 +43830,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const entry = { ordinal, handler, at: now };
     if (handler.answer) {
       // 拒绝理由会原样出现在对端的 reject 里，用它认回包，不依赖序号。
-      entry.marker = `Codex++ answers ${expr[3][0]} itself (#${++codexPlusRpcAnswers.seq})`;
+      entry.marker = `Acron++ answers ${expr[3][0]} itself (#${++codexPlusRpcAnswers.seq})`;
       entry.outcome = Promise.resolve().then(handler.answer).then((result) => ({ result }), (error) => ({ error }));
       tracker.markers.set(entry.marker, entry);
       codexPlusRpcAnswers.frames.set(frame, entry.marker);
@@ -44736,7 +44309,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         new Promise((resolve) => {
           timer = setTimeout(() => {
             timedOut = true;
-            controller.abort(new Error("Codex++ 拓展中间件超时"));
+            controller.abort(new Error("Acron++ 拓展中间件超时"));
             resolve(null);
           }, codexPlusRpcMiddlewareTimeoutMs);
         }),
@@ -45205,7 +44778,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       try {
         callback?.();
       } catch (error) {
-        console.error("Codex++ page cleanup failed", error);
+        console.error("Acron++ page cleanup failed", error);
       }
     }
     window.removeEventListener("resize", window.__codexPlusPageResizeHandler);
@@ -45235,7 +44808,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     return `codex-plus-ext-rail-${String(entry.id).replace(/[^\w-]/g, "_")}`;
   }
 
-  /** 两种原生布局都按注册表顺序补画拓展入口；宽侧栏入口嵌在 Codex++ 容器内，避免原生点击处理误关页面。 */
+  /** 两种原生布局都按注册表顺序补画拓展入口；宽侧栏入口嵌在 Acron++ 容器内，避免原生点击处理误关页面。 */
   function refreshCodexPlusRailNavigation() {
     if (!codexPlusInjectionStillCurrent()) return false;
     const rail = document.querySelector(codexPlusRailSelector);
@@ -46838,7 +46411,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    *   悬浮球是单独注入的脚本，这里把注册项同步到 window.__codexPlusFloatingTabs，再请它重画。
    * - registerToolView：对话里的工具调用 / 命令条目末尾挂一块自己的内容（在 activity.after 插槽上），
    *   按工具名或条目类型匹配；render 收到的 call 带工具名、参数、结果（从会话日志里按调用 id 找）。
-   * - registerSettingsSection：Codex++ 设置页左栏加一组（排在内置分组之后、「工具与关于」之前），选中时画拓展自己的内容。
+   * - registerSettingsSection：Acron++ 设置页左栏加一组（排在内置分组之后、「工具与关于」之前），选中时画拓展自己的内容。
    * - registerSettingsPanel：「拓展」页面里本拓展详情下方的设置面板，由 40-backend-settings.js 挂载。
    */
 
@@ -46952,11 +46525,11 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     }, options);
   }
 
-  // ---------------------------------------------------------------- Codex++ 设置页分区
+  // ---------------------------------------------------------------- Acron++ 设置页分区
   /**
-   * 只登记数据：Codex++ 设置页左栏按注册表画出「一个分区一组」，选中时才调 render 画右边
+   * 只登记数据：Acron++ 设置页左栏按注册表画出「一个分区一组」，选中时才调 render 画右边
    * （40-backend-settings.js 的「拓展注册的设置分区」一段）。以前挂在 Codex 原生设置页左栏最底下，
-   * 在列表外面、不显眼，现在和 Codex++ 自己的设置分组并排。
+   * 在列表外面、不显眼，现在和 Acron++ 自己的设置分组并排。
    */
   function codexPlusRegisterSettingsSection(definition, options = {}) {
     if (typeof definition?.render !== "function") throw new Error("设置分区需要 render({ container, close })");
@@ -46994,7 +46567,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     const instanceId = options.instanceId ? String(options.instanceId) : "";
     const owner = instanceId ? codexPlusRegistry.settingsPanels.get(id)?.instanceId : "";
     if (owner && owner !== instanceId) {
-      console.info(`[Codex++] 拓展 ${scriptKey} 的设置面板每个拓展一个：已由实例 ${owner} 注册，实例 ${instanceId} 的 registerSettingsPanel 已忽略`);
+      console.info(`[Acron++] 拓展 ${scriptKey} 的设置面板每个拓展一个：已由实例 ${owner} 注册，实例 ${instanceId} 的 registerSettingsPanel 已忽略`);
       return () => {};
     }
     const dispose = registerCodexPlusExtension("settingsPanel", codexPlusRegistry.settingsPanels, id, instanceId ? { ...definition, instanceId } : definition, scriptKey);
@@ -47652,7 +47225,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     document.addEventListener("compositionend", onConversationViewCompositionEnd, true);
     conversationViewState.ro = conversationViewState.ro || new ResizeObserver(() => scheduleConversationViewAlign());
     conversationViewState.mo = conversationViewState.mo || new MutationObserver((records) => {
-      // 跳过只发生在 Codex++ 自身节点内的变更，避免自喂排程。
+      // 跳过只发生在 Acron++ 自身节点内的变更，避免自喂排程。
       const touchesHost = records.some((record) => {
         const el = record.target?.nodeType === Node.ELEMENT_NODE ? record.target : record.target?.parentElement;
         return !el?.closest?.("[data-codex-plus-ext]");
@@ -49406,13 +48979,13 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     });
   }
 
-  // 配色、圆角、开关全部复用 Codex++ 设置页（10-style.js :root）的变量，
+  // 配色、圆角、开关全部复用 Acron++ 设置页（10-style.js :root）的变量，
   // 而它们又落到 Codex 原生 token 上——这样分区和左栏其它分组看起来是同一套。
   function codexPlusFeatureLabStyles() {
     return `
       .codex-plus-feature-lab {
         display: flex; flex-direction: column; gap: 12px;
-        /* 标题与外边距由 Codex++ 设置页的分组外壳给（registerSettingsSection）。 */
+        /* 标题与外边距由 Acron++ 设置页的分组外壳给（registerSettingsSection）。 */
         box-sizing: border-box; width: 100%;
         padding: 0;
         color: var(--codex-plus-text);
@@ -49564,7 +49137,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       </div>
       <div class="cpl-status" role="status"></div>
       <div class="cpl-list"></div>
-      <div class="cpl-note">开发中 / 已弃用的 feature 可能让会话异常或丢失数据；已移除的写入后不一定生效，面板会回读并如实提示。中文说明由 Codex++ 补充，服务端带了说明时以服务端为准。服务端校验的能力（云端任务、真实配额）不受这里影响。</div>
+      <div class="cpl-note">开发中 / 已弃用的 feature 可能让会话异常或丢失数据；已移除的写入后不一定生效，面板会回读并如实提示。中文说明由 Acron++ 补充，服务端带了说明时以服务端为准。服务端校验的能力（云端任务、真实配额）不受这里影响。</div>
     `;
     container.replaceChildren(root);
 
@@ -49815,7 +49388,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   async function codexPlusStatsigLabSave(key, value) {
-    if (typeof setBackendSetting !== "function") throw new Error("Codex++ 设置还没就绪");
+    if (typeof setBackendSetting !== "function") throw new Error("Acron++ 设置还没就绪");
     await setBackendSetting(key, value);
   }
 
@@ -49826,7 +49399,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     root.className = "cpl-panel";
     root.setAttribute("data-codex-plus-ext", "feature-lab");
     root.innerHTML = `
-      <p class="cpl-sub">Codex 界面与内置插件的可用性大多由 Statsig 远程开关决定。这里可逐项覆盖，只改本机界面与本地插件能力，服务端能力（云端任务、真实配额）不变。选择保存在 Codex++ 设置里，<b>重新加载 Codex 页面后生效</b>。</p>
+      <p class="cpl-sub">Codex 界面与内置插件的可用性大多由 Statsig 远程开关决定。这里可逐项覆盖，只改本机界面与本地插件能力，服务端能力（云端任务、真实配额）不变。选择保存在 Acron++ 设置里，<b>重新加载 Codex 页面后生效</b>。</p>
       <div class="cpl-row cpl-master">
         <div class="cpl-main">
           <div class="cpl-title"><span>总开关：Statsig 界面增强</span></div>
@@ -49974,7 +49547,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       const entries = codexPlusStatsigLabFilterCatalog(allEntries, filterState.query, filterState.risk);
       knownCount.textContent = allEntries.length ? `${entries.length} / ${allEntries.length} 项` : "";
       if (!allEntries.length) {
-        knownList.innerHTML = '<div class="cpl-empty">没有拿到开关清单（Codex++ 注入配置缺失）。</div>';
+        knownList.innerHTML = '<div class="cpl-empty">没有拿到开关清单（Acron++ 注入配置缺失）。</div>';
         return;
       }
       if (!entries.length) {
@@ -51087,9 +50660,9 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   async function codexPlusHooksEditorBackend(path, payload) {
-    if (typeof postJson !== "function") throw new Error("Codex++ 后端还没就绪");
+    if (typeof postJson !== "function") throw new Error("Acron++ 后端还没就绪");
     const result = await postJson(path, payload || {});
-    if (!result || result.status !== "ok") throw new Error(result?.message || "Codex++ 后端没有响应");
+    if (!result || result.status !== "ok") throw new Error(result?.message || "Acron++ 后端没有响应");
     return result;
   }
 
@@ -51132,7 +50705,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
 
   /**
    * issue #3235：工作位置选 WSL 时 app-server 在 WSL 里运行，读的是 WSL 侧 ~/.codex；
-   * Codex++ 管理的用户层 hooks.json 在 Windows 侧 CODEX_HOME，hooks/list 因此一条都不回。
+   * Acron++ 管理的用户层 hooks.json 在 Windows 侧 CODEX_HOME，hooks/list 因此一条都不回。
    * 这不是 hook 丢了，不能静默空列表：Windows 侧用户层有 hook 而 app-server 一条都看不到时，
    * 判定为两份 CODEX_HOME，返回用户层 hook 条数供提示。app-server 只要回出任何指向用户层
    * 文件的 hook（sourcePath 与用户层文件路径一致），就证明两边同源，不提示。
@@ -51166,7 +50739,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
 
   /**
    * 当前工作位置是否真的在 WSL（纯函数，不凭猜）：平台是 Windows，且
-   *   - 用户层文件是 Windows 路径（Codex++ 管理的 Windows 侧 CODEX_HOME），并且
+   *   - 用户层文件是 Windows 路径（Acron++ 管理的 Windows 侧 CODEX_HOME），并且
    *   - app-server 回出的某个 sourcePath 是 POSIX 路径（Windows 宿主上 app-server
    *     用的是 Windows 路径；只有跑在 WSL 里才会回 POSIX 路径），或者
    *   - 某个项目层 root 本身是 POSIX 路径或 WSL UNC（\wsl.localhost\…、//wsl$/…），
@@ -51195,11 +50768,11 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    */
   function codexPlusHooksEditorHomeMismatchMessage(helperHome, count, wsl = false) {
     if (!wsl) {
-      return `Codex++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到（app-server 没有读到这份用户层文件）。`
+      return `Acron++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到（app-server 没有读到这份用户层文件）。`
         + ` 请检查 hook 配置是否合法、app-server 是否加载成功；app-server 若在使用另一份 CODEX_HOME，请直接在它使用的 CODEX_HOME 里配置 hooks。`;
     }
-    return `Codex++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到。`
-      + ` 工作位置为 WSL 时 app-server 使用 WSL 内的 ~/.codex，与 Codex++ 管理的 ${helperHome || "Windows 侧 CODEX_HOME"} 不是同一份 CODEX_HOME。`
+    return `Acron++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到。`
+      + ` 工作位置为 WSL 时 app-server 使用 WSL 内的 ~/.codex，与 Acron++ 管理的 ${helperHome || "Windows 侧 CODEX_HOME"} 不是同一份 CODEX_HOME。`
       + ` 可在 WSL 中把 ~/.codex 软链到共享目录（例如 /mnt/<盘>/Codex），或在此工作位置单独配置 hooks。`;
   }
 
@@ -51226,12 +50799,12 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     }
   }
 
-  // 配色、圆角、开关复用 Codex++ 设置页（10-style.js :root）的变量，与左栏其它分组一致。
+  // 配色、圆角、开关复用 Acron++ 设置页（10-style.js :root）的变量，与左栏其它分组一致。
   function codexPlusHooksEditorStyles() {
     return `
       .codex-plus-hooks-editor {
         display: flex; flex-direction: column; gap: 12px;
-        /* 标题与外边距由 Codex++ 设置页的分组外壳给（registerSettingsSection）。 */
+        /* 标题与外边距由 Acron++ 设置页的分组外壳给（registerSettingsSection）。 */
         box-sizing: border-box; width: 100%;
         padding: 0;
         color: var(--codex-plus-text);
@@ -52381,7 +51954,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    * 1. 经 Codex 的 `config/batchWrite` 写 live config.toml，再 `config/read` 回读。batchWrite 只查类型，
    *    超范围的值（阈值 150）照样写进去，之后每次 `thread/start` 都失败——所以先在这里校验范围，
    *    回读失败或值对不上就把改过的键写回原值。
-   * 2. 同步进 Codex++ 的通用配置（`/session-tuning/write`）。否则切换供应商重写 config.toml 时，
+   * 2. 同步进 Acron++ 的通用配置（`/session-tuning/write`）。否则切换供应商重写 config.toml 时，
    *    这些键会被回存进旧供应商的快照、换到别的供应商就没了。
    */
   const codexPlusContextTuningFields = [
@@ -52516,9 +52089,9 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   async function codexPlusContextTuningBackend(path, payload) {
-    if (typeof postJson !== "function") throw new Error("Codex++ 后端还没就绪");
+    if (typeof postJson !== "function") throw new Error("Acron++ 后端还没就绪");
     const result = await postJson(path, payload || {});
-    if (!result || result.status !== "ok") throw new Error(result?.message || "Codex++ 后端没有响应");
+    if (!result || result.status !== "ok") throw new Error(result?.message || "Acron++ 后端没有响应");
     return result;
   }
 
@@ -52716,7 +52289,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       { className: "codex-plus-context-tuning" },
       el("p", {
         className: "cct-sub",
-        text: "Codex 自带、但设置里没有入口的几项。保存后新会话立即生效，已打开的会话保持原样；同时写进 Codex++ 通用配置，切换供应商不会丢。",
+        text: "Codex 自带、但设置里没有入口的几项。保存后新会话立即生效，已打开的会话保持原样；同时写进 Acron++ 通用配置，切换供应商不会丢。",
       }),
       scopeNote,
       el("h3", { text: "压缩" }),
@@ -52793,7 +52366,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         try {
           showScope(await codexPlusContextTuningBackend("/session-tuning/read", {}));
         } catch (error) {
-          scopeNote.textContent = `读不到 Codex++ 通用配置（${error?.message || error}），保存后切换供应商可能丢失这些设置。`;
+          scopeNote.textContent = `读不到 Acron++ 通用配置（${error?.message || error}），保存后切换供应商可能丢失这些设置。`;
         }
       } catch (error) {
         setStatus(`读取 Codex 配置失败：${error?.message || error}`, "error");
@@ -52818,7 +52391,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           showScope(await codexPlusContextTuningBackend("/session-tuning/write", { edits }));
           setStatus("已保存。新会话立即生效，已打开的会话保持原样。", "ok");
         } catch (error) {
-          setStatus(`已对 Codex 生效，但没能同步进 Codex++ 通用配置（${error?.message || error}）：切换供应商后可能丢失。`, "warn");
+          setStatus(`已对 Codex 生效，但没能同步进 Acron++ 通用配置（${error?.message || error}）：切换供应商后可能丢失。`, "warn");
         }
       } catch (error) {
         setStatus(`没有保存：${error?.message || error}`, "error");
@@ -53368,7 +52941,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       el.draggable = Boolean(key);
       el.addEventListener("dragstart", e => {
         e.stopPropagation(); dragged = { key, group }; e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", "Codex++");
+        e.dataTransfer.setData("text/plain", "Acron++");
       });
       el.addEventListener("dragend", () => { dragged = null; });
       el.addEventListener("dragover", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); } });
@@ -53686,7 +53259,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     ctx.effect(() => { syncSidebar(); syncActions(); plan(); quota.sync(); projects.sync(); return () => { quota.dispose(); projects.dispose(); sidebarStyle.remove(); pendingJump?.(); clearAllPendingPlans(); }; });
   }
   /**
-   * Codex++ 设置页里的「皮肤」分区（内置拓展「梦皮主题」注册，见 96-builtin-extensions.js）。
+   * Acron++ 设置页里的「皮肤」分区（内置拓展「梦皮主题」注册，见 96-builtin-extensions.js）。
    *
    * 皮肤只在 Codex App 里有意义，所以界面只放这里；管理器只留「恢复默认皮肤」急救入口。
    * 数据与动作经 bridge 路由 /dream-skin（管理器 dream_skin_bridge.rs），跑的是管理器原来那组命令函数：
@@ -53696,7 +53269,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    * 换素材都是把选中的文件内容传过去，由服务端落到自己的上传目录再交给核心函数校验。
    * 换成不同主题时皮肤样式要重启 Codex 才完整切换（与管理器一致），这时给出「重启 Codex」。
    *
-   * 「壁纸透出」（#3233）是本机偏好，存在 Codex++ 设置里、不写进主题包；服务端注入时作为
+   * 「壁纸透出」（#3233）是本机偏好，存在 Acron++ 设置里、不写进主题包；服务端注入时作为
    * userTransparency 并进主题配置交给上游渲染器，皮肤开着就当场实时重应用。
    */
   const codexPlusSkinState = {
@@ -54429,7 +54002,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     };
   }
   /**
-   * 内置拓展：Codex++ 自带的功能也挂在拓展内核上，和第三方拓展走同一套生命周期
+   * 内置拓展：Acron++ 自带的功能也挂在拓展内核上，和第三方拓展走同一套生命周期
    * （没有特权功能：自带的也能单独停用、被别的拓展顶替）。
    *
    *   - 每个内置功能是一个拓展实例（scriptKey = builtin:<id>）：实例在时功能可用，卸载时功能撤下；
@@ -54437,7 +54010,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    *   - 第三方拓展包在 codexpp.json 里声明 `replaces: ["<id>"]`，它启用时对应的内置拓展让位；
    *   - 功能自己的设置开关（如「Agent 桌宠」）照旧生效：内置拓展是外面一层，两者都开功能才出现。
    *
-   * 停用 / 顶替状态由 Codex++ 随用户脚本注入包下发（window.__codexPlusBuiltinExtensionState），
+   * 停用 / 顶替状态由 Acron++ 随用户脚本注入包下发（window.__codexPlusBuiltinExtensionState），
    * 热重载时更新。功能的开关检查在注入早期（本分片执行前）、以及只抽单个分片的测试里也会被调用，所以只记
    * 「停用的」：globalThis.__codexPlusBuiltinInactive 里没有的 id 都算启用，功能侧写成
    * `!globalThis.__codexPlusBuiltinInactive?.has("<id>")`。实例卸载时加进集合，装上时移出。
@@ -54459,7 +54032,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    */
   function codexPlusBuiltinExtensionCatalog() {
     return [
-      // Agent 桌宠（含大肥鱼）、用量状态栏、请求状态条已改成随 Codex++ 发布的官方拓展包（bundled:agent-pet、
+      // Agent 桌宠（含大肥鱼）、用量状态栏、请求状态条已改成随 Acron++ 发布的官方拓展包（bundled:agent-pet、
       // bundled:usage-statusline、bundled:proxy-request-status），不再是内置拓展。
       { id: "dictation", name: "语音听写", apply: codexPlusDictationExtension },
       { id: "feature-lab", name: "Feature Lab", apply: codexPlusFeatureLabExtension },
@@ -54619,7 +54192,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     codexPlusAlignWith(ctx, () => window.__codexPlusModelPickerGroupsRuntime?.sync?.());
   }
 
-  /** 梦皮主题：主界面重建时补皮肤，设置变了就重装或清理；Codex++ 设置页里的「皮肤」分区也由它登记。 */
+  /** 梦皮主题：主界面重建时补皮肤，设置变了就重装或清理；Acron++ 设置页里的「皮肤」分区也由它登记。 */
   function codexPlusDreamSkinExtension(ctx) {
     codexPlusAlignWith(ctx, refreshDreamSkin, { settings: "heartbeat", scan: "deferred" });
     ctx.registerSettingsSection({ id: "dream-skin", title: "皮肤", order: 40, render: codexPlusDreamSkinPageRender });
@@ -54758,7 +54331,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   /**
-   * 对话宽度：完整扫描、窗口缩放时对齐对话区宽度；Codex++ 设置变了（管理器里改、心跳同步过来）且开关有变化时立即重算。
+   * 对话宽度：完整扫描、窗口缩放时对齐对话区宽度；Acron++ 设置变了（管理器里改、心跳同步过来）且开关有变化时立即重算。
    */
   function codexPlusConversationViewExtension(ctx) {
     ctx.onScan(refreshConversationView);
@@ -54825,7 +54398,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         const node = document.createElement("div");
         node.id = "codex-plus-instance-identity";
         node.setAttribute("role", "status");
-        node.setAttribute("aria-label", `当前 Codex++ 多开身份：${label}`);
+        node.setAttribute("aria-label", `当前 Acron++ 多开身份：${label}`);
         node.style.cssText = [
           "position:fixed",
           "top:8px",
@@ -54847,7 +54420,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           "letter-spacing:.02em",
           "opacity:.86",
         ].join(";");
-        node.textContent = `Codex++ 多开 · ${label}`;
+        node.textContent = `Acron++ 多开 · ${label}`;
         container.appendChild(node);
       },
     });
@@ -55512,7 +55085,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    * dsh 的前端插件是懒 CJS 工厂（window.__ModuleLoader__.load({ id, factory })），factory(require) 返回
    * { inject, apply(ctx) }，apply 里用 ctx.slots.register(options, Component) 往 dsh Web 客户端的 React 插槽里放组件。
    * Codex 的页面也是 React（19），这里把 Codex 自己的 React / ReactDOM 交给插件的 require，再把 dsh 插槽一一对到
-   * Codex++ 的界面插槽：组件用 createRoot 渲染进插槽容器，随拓展实例卸载。对不上的插槽不显示，记一条失败说明。
+   * Acron++ 的界面插槽：组件用 createRoot 渲染进插槽容器，随拓展实例卸载。对不上的插槽不显示，记一条失败说明。
    *
    * 配套拓展包把插件的 client.js 夹在两段胶水之间：前一段截住 __ModuleLoader__.load 并给 fetch 换成经后台转给插件
    * 宿主半边（ctx.connection.fetch 注册的路由）的版本，后一段调这里。设计见 docs/plans/2026-10-30-dsh-plugin-import-design.md。
@@ -55580,7 +55153,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   /**
-   * dsh 插槽 → Codex++ 位置。kind：slot（界面插槽）、rowAction（会话行「更多」菜单的自绘项）、
+   * dsh 插槽 → Acron++ 位置。kind：slot（界面插槽）、rowAction（会话行「更多」菜单的自绘项）、
    * message（助手消息下方）、page（整页，带图标栏入口）。
    */
   const codexPlusDshSlotMap = {
@@ -55626,7 +55199,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     "tool.view.cordis": { kind: "toolView" },
   };
 
-  /** dsh 快捷键绑定（{ code, modifiers }）→ Codex++ 的 "Mod+Shift+K" 写法；认不出时返回空串。 */
+  /** dsh 快捷键绑定（{ code, modifiers }）→ Acron++ 的 "Mod+Shift+K" 写法；认不出时返回空串。 */
   function codexPlusDshShortcutKey(binding) {
     if (!binding || typeof binding.code !== "string" || binding.secondCode) return "";
     const names = { primary: "Mod", control: "Ctrl", alt: "Alt", shift: "Shift", meta: "Meta" };
@@ -55661,13 +55234,13 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   }
 
   /**
-   * 所有 dsh 前端插件的插槽登记（跨包共享）。对得上 Codex++ 位置的插槽直接渲染进去；对不上的作为「子插槽」，
+   * 所有 dsh 前端插件的插槽登记（跨包共享）。对得上 Acron++ 位置的插槽直接渲染进去；对不上的作为「子插槽」，
    * 由别的 dsh 组件经 renderSlot / renderSlotChain 渲染（dsh 的复合组件就是这样拼起来的）；factory 经 renderFactorySlot。
    */
   const codexPlusDshSlotEntries = new Map();
   const codexPlusDshFactories = new Map();
   const codexPlusDshSlotListeners = new Set();
-  /** 被 renderSlot / renderSlotChain 请求过的插槽名：对不上 Codex++ 位置、也没人渲染的才算「不会显示」。 */
+  /** 被 renderSlot / renderSlotChain 请求过的插槽名：对不上 Acron++ 位置、也没人渲染的才算「不会显示」。 */
   const codexPlusDshRequestedSlots = new Set();
   let codexPlusDshSlotRevision = 0;
 
@@ -55884,8 +55457,8 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       },
     };
 
-    // dsh 的快捷键命令 → Codex++ 快捷键：取默认绑定（macOS 优先按平台挑），按下时问命令的 resolve。
-    // 单键（加修饰键）的绑定交给 Codex++ 的快捷键；双键组合（secondCode：两个键同时按住）与固定序列的输入
+    // dsh 的快捷键命令 → Acron++ 快捷键：取默认绑定（macOS 优先按平台挑），按下时问命令的 resolve。
+    // 单键（加修饰键）的绑定交给 Acron++ 的快捷键；双键组合（secondCode：两个键同时按住）与固定序列的输入
     // （registerFixed / observeFixedInput，如 `g g`，插件自己按 stopSequenceMs 判断）由这里的键盘监听处理，同 dsh 的 installKeyboard。
     const mac = Boolean(codexPlusIsMacPlatform);
     const chordCommands = new Map();
@@ -55987,7 +55560,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
           refreshCatalog();
         };
         if (normalized?.secondCode) {
-          // 双键组合：Codex++ 的快捷键只认一个键，由这里的键盘监听匹配。
+          // 双键组合：Acron++ 的快捷键只认一个键，由这里的键盘监听匹配。
           const entry = { command, binding: normalized };
           chordCommands.set(id, entry);
           installKeyboard();
@@ -56040,7 +55613,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         const normalized = codexPlusDshNormalizeBinding(binding, mac);
         return { keys: codexPlusDshBindingKeys(normalized, mac), aria: normalized && !normalized.secondCode ? codexPlusDshShortcutKey(binding) : undefined };
       },
-      edit: async () => ({ ok: false, reason: "Codex++ 里快捷键在拓展里改" }),
+      edit: async () => ({ ok: false, reason: "Acron++ 里快捷键在拓展里改" }),
       recording: async () => {},
       closeWindow: async () => {},
     };
@@ -56085,7 +55658,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       dismiss() {},
       popupFor: () => undefined,
     };
-    // dsh 主题（tokens）→ Codex++ 主题：token 名写成 CSS 变量；切换走 codexPlus.themes。
+    // dsh 主题（tokens）→ Acron++ 主题：token 名写成 CSS 变量；切换走 codexPlus.themes。
     const themeService = {
       getTheme: () => ({ preference: "system", fontSize: 14, active: { id: codexPlusThemesService().current || "default", colorScheme: document.documentElement.classList.contains("dark") ? "dark" : "light", tokens: {} }, themes: [], revision: 0 }),
       exportInspectTokens: () => [],
@@ -56102,7 +55675,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     // dsh 的 / 与 @ 菜单在 Codex 里归 Codex 自己：输入触发源注册不进去，记一条说明但不挡插件加载。
     const inputTriggers = new Proxy({}, {
       get: (_target, key) => (key === "then" ? undefined : (...args) => {
-        if (key === "register" || key === "registerSource") fail(`输入触发源 ${args[0]?.trigger || ""}${args[0]?.name || ""} 用的是 Codex 自己的 / 或 @ 菜单，Codex++ 不接管，不会出现`);
+        if (key === "register" || key === "registerSource") fail(`输入触发源 ${args[0]?.trigger || ""}${args[0]?.name || ""} 用的是 Codex 自己的 / 或 @ 菜单，Acron++ 不接管，不会出现`);
         return () => {};
       }),
     });
@@ -56192,7 +55765,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       useProjection: () => undefined,
       renderFactorySlot,
     });
-    // 本包登记的、对不上 Codex++ 位置的插槽：全部 apply 后过一会儿还没有任何组件渲染它，才记「不会显示」。
+    // 本包登记的、对不上 Acron++ 位置的插槽：全部 apply 后过一会儿还没有任何组件渲染它，才记「不会显示」。
     const unmappedNames = new Set();
 
     let anonymous = 0;
@@ -56219,7 +55792,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
       const props = (extra) => ({ ...standardProps(extra.sessionId ?? (codexPlusCurrentSessionId() || undefined)), t, ...face, ...extra });
       const label = typeof options.label === "function" ? options.label() : String(options.label || options.id || packageName);
       const id = `dsh-${name}-${options.id || options.key || ++anonymous}`;
-      // 先登记进跨包登记表：父组件的 renderSlot 能渲染它；对得上 Codex++ 位置的再挂到那里。
+      // 先登记进跨包登记表：父组件的 renderSlot 能渲染它；对得上 Acron++ 位置的再挂到那里。
       const entry = {
         id,
         name,
@@ -56312,7 +55885,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     };
     const slots = {
       register,
-      // Codex++ 的插槽一开始就都在：立刻执行，回调返回的撤销函数随拓展卸载。
+      // Acron++ 的插槽一开始就都在：立刻执行，回调返回的撤销函数随拓展卸载。
       inject(key, callback) {
         let result;
         try {
@@ -56442,7 +56015,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
         for (const descriptor of contribution?.descriptors || []) addRemoteDescriptor(descriptor);
         return async () => {};
       },
-      // 宿主转发的事件：对上 Codex++ 拓展内核的同名事件（agent/status 等）。
+      // 宿主转发的事件：对上 Acron++ 拓展内核的同名事件（agent/status 等）。
       $on: (event, listener) => ctx.on(String(event), listener),
     }, {
       get(target, key) {
@@ -56525,7 +56098,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     };
     const require = (name) => {
       if (name in builtinModules && builtinModules[name]) return builtinModules[name];
-      throw new Error(`dsh 前端插件 require 了 ${name}，Codex++ 只提供 React 与 ReactDOM`);
+      throw new Error(`dsh 前端插件 require 了 ${name}，Acron++ 只提供 React 与 ReactDOM`);
     };
     // 先求出各模块的插件对象：要用 remote 的话先向宿主半边要一次 typert 描述，remote.<namespace> 才能被 inject。
     const loaded = [];
@@ -56568,7 +56141,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
     }
     if (ctx.disposed) return;
     ready = true;
-    // 对不上 Codex++ 位置的插槽：给页面一点时间画出父组件，仍没人渲染才记一条说明。
+    // 对不上 Acron++ 位置的插槽：给页面一点时间画出父组件，仍没人渲染才记一条说明。
     if (unmappedNames.size) {
       ctx.setTimeout(() => {
         const orphaned = [...unmappedNames].filter((name) => !codexPlusDshRequestedSlots.has(name));
@@ -56592,7 +56165,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   window.__codexSessionDeleteDeferredPending = false;
 
   /**
-   * 这个节点是不是 Codex++ 自己（或拓展）的 UI。
+   * 这个节点是不是 Acron++ 自己（或拓展）的 UI。
    *
    * 内置选择器写在这里；拓展通过注册中心登记的选择器走 isCodexPlusExtensionNode，
    * 那边已把选择器合并成一个串并在 Set 变化时重建缓存，所以这里每次调用只多一次
@@ -56600,7 +56173,7 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
    */
   function isExtensionUiNode(node) {
     if (!node?.closest) return false;
-    if (node.closest(`[data-codex-plus-ext], .codex-delete-toast, .codex-delete-confirm-overlay, .codex-plus-modal-overlay, .${codexPlusPageClass}, #${codexPlusSidebarNavId}, #${codexPlusRailNavId}, #${codexPlusRailExtensionsId}, #${codexPlusRailSponsorId}, #${codexPlusRailProviderId}, #${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}, #${codexPlusRailNavId} > button, #${codexPlusRailExtensionsId} > button, #${codexPlusRailSponsorId} > button, #${codexPlusRailProviderId} > button, #${codexPlusRailRemoteId} > button, #${codexPlusRailWeixinId} > button, #${codexPlusRailTasksId} > button, .${codexServiceTierBadgeClass}, .${sessionShareButtonClass}, .codex-zed-remote-button, .codex-zed-remote-toast, #codex-plus-menu, #${capacityAutoRetryChipId}`)) {
+    if (node.closest(`[data-codex-plus-ext], .codex-delete-toast, .codex-delete-confirm-overlay, .codex-plus-modal-overlay, .${codexPlusPageClass}, #${codexPlusSidebarNavId}, #${codexPlusRailNavId}, #${codexPlusRailExtensionsId}, #${codexPlusRailProviderId}, #${codexPlusRailRemoteId}, #${codexPlusRailWeixinId}, #${codexPlusRailTasksId}, #${codexPlusRailNavId} > button, #${codexPlusRailExtensionsId} > button > button, #${codexPlusRailProviderId} > button, #${codexPlusRailRemoteId} > button, #${codexPlusRailWeixinId} > button, #${codexPlusRailTasksId} > button, .${codexServiceTierBadgeClass}, .${sessionShareButtonClass}, .codex-zed-remote-button, .codex-zed-remote-toast, #codex-plus-menu, #${capacityAutoRetryChipId}`)) {
       return true;
     }
     return isCodexPlusExtensionNode(node);
@@ -56937,4 +56510,4 @@ ${entry.proxy ?? ""}${access}${active}`)}`;
   syncCodexPlusBuiltinExtensions();
 })();
 
-// === 粘贴修复 (CodexPlusPlus 页面增强) ===
+// === 粘贴修复 (AcronPlusPlus 页面增强) ===

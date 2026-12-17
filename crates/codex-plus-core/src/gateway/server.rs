@@ -157,7 +157,7 @@ pub(crate) async fn handle(
         .into_agent_scope(&agent);
     let Some(binding) = gateway.active_binding(&agent) else {
         let message = format!(
-            "Codex++ 本地服务模式没有为 {} 开启，请在 Codex++ 里打开本地服务模式或切回直连供应商",
+            "Acron++ 本地服务模式没有为 {} 开启，请在 Acron++ 里打开本地服务模式或切回直连供应商",
             crate::tools::tool_display_name(&agent)
         );
         return write_error(stream, &agent, 503, &message).await;
@@ -195,7 +195,7 @@ pub(crate) async fn handle(
             stream,
             &agent,
             401,
-            "本地服务 token 无效，请在 Codex++ 里重新应用本地服务模式",
+            "本地服务 token 无效，请在 Acron++ 里重新应用本地服务模式",
         )
         .await;
     }
@@ -435,7 +435,7 @@ async fn handle_images(
                 .map(|slot| (key, slot))
         }) else {
             last_error = format!(
-                "{} 的 Key 都在冷却、熔断中或达到了 Codex++ 本地限速上限",
+                "{} 的 Key 都在冷却、熔断中或达到了 Acron++ 本地限速上限",
                 target.relay.name
             );
             continue;
@@ -2009,7 +2009,7 @@ async fn handle_models(
                         "owned_by": "codex-plus"
                     });
                     if id != *model {
-                        row["description"] = json!("经 Codex++ 本地服务转发");
+                        row["description"] = json!("经 Acron++ 本地服务转发");
                     }
                     // #3107：报真实窗口；Desktop 只按 supports_1m 区分 200k / 1M，不到 1M 显式写 false。
                     if let Some((window, supports_1m)) = binding

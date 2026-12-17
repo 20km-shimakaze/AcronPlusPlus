@@ -28,7 +28,7 @@ test("共享供应商支持指针和键盘排序，松手只提交本组变动�
   ]);
 });
 
-test("点击供应商行展开详情，操作行内按钮不折叠，添加入口打开同一个目录", () => {
+test("点击供应商行展开详情，操作行内按钮不折叠，添加入口打开同一个表单", () => {
   const ui = gatewayUI();
   const view = ui.mount(ui.ProvidersView, { payload: gatewayData(entry("a")), busy: null });
   const row = () => ui.mount(find(view(), p => p.entry?.id === "a"))();
@@ -41,8 +41,8 @@ test("点击供应商行展开详情，操作行内按钮不折叠，添加入�
   assert.equal(action(row(), "详情")["aria-expanded"], true);
   action(row(), "详情").onClick();
   assert.equal(action(row(), "详情")["aria-expanded"], false);
-  action(view(), "添加供应商").onClick();
-  assert.equal(find(view(), p => p.startWith === "catalog").type, ui.ProviderAdder);
+  action(view(), "自定义配置").onClick();
+  assert.equal(find(view(), p => p.startWith === "custom").type, ui.ProviderAdder);
 });
 
 test("正式版样式下明细末行的标签自适应，操作列允许收缩", () => {

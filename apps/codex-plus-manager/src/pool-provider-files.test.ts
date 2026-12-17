@@ -109,7 +109,7 @@ test("不向账号开放导入或 Files，拒绝多 Key、空 Key、请求头与
   assert.equal(disabled({ baseUrl: "http://127.0.0.1:4321/v1" }), false);
 });
 
-const link = "codexplusplus://v1/import/provider?name=pool-id&baseUrl=https%3A%2F%2Fexample.test&apiKey=YOUR_API_KEY&wireApi=responses&target=pool&model=m&models=m";
+const link = "acronplusplus://v1/import/provider?name=pool-id&baseUrl=https%3A%2F%2Fexample.test&apiKey=YOUR_API_KEY&wireApi=responses&target=pool&model=m&models=m";
 test("聚合两类菜单只发送公开字段和占位符，剪贴板写入完成才提示成功", async () => {
   for (const linkedCodexRelay of [null, "direct-id"]) {
     const commands: unknown[] = [], writes: string[] = [];
@@ -152,7 +152,7 @@ test("直连行显示具体依赖，菜单可读完整原因，两类代理标�
   const { row } = list(ui, { ...saved, linkedCodexRelay: "direct-id" }, "direct");
   assert.match(row.props.detail, /协议转换 · 大图压缩/);
   assert.doesNotMatch(text(row), /Files API|复制导入链接/);
-  action(row, "为什么需要 Codex++？").onClick();
+  action(row, "为什么需要 Acron++？").onClick();
   assert.match(ui.mount(ui.AppDialogHost)().props.request.message, /协议转换 · 大图压缩/);
   const direct = ui.mount(ui.DirectProxyField, { proxy: { value: "", error: null, onChange() {} } })();
   assert.match(text(direct), /仅直连/);

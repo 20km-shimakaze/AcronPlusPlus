@@ -1377,7 +1377,7 @@ pub async fn install_bridge(
     let install_result: anyhow::Result<()> = async {
         // 必须先 Page.enable：下面用 Page.addScriptToEvaluateOnNewDocument 登记的脚本，只有本连接启用了 Page 域，
         // 页面刷新后才会真的执行（在 Codex 26.11 的 Chromium 158 上实测：不发就不执行）。以前只在开了原生 Fast /
-        // 输入预测时才发，默认设置下页面一刷新 Codex++ 的注入就整个没了，要等看门狗几秒后重新注入；
+        // 输入预测时才发，默认设置下页面一刷新 Acron++ 的注入就整个没了，要等看门狗几秒后重新注入；
         // 拓展的 preload（要赶在 Codex 自己的脚本之前）也因此根本跑不到。
         session
             .send_command(next_message_id(), "Page.enable", json!({}))

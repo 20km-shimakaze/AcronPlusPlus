@@ -1,4 +1,4 @@
-//! Codex++ 自带的生图 MCP（issue #3564）：把本地服务里配置的生图模型做成一个 stdio MCP 工具
+//! Acron++ 自带的生图 MCP（issue #3564）：把本地服务里配置的生图模型做成一个 stdio MCP 工具
 //! `generate_image`，交给 Claude Code、Grok 这类自己不会生图的 Agent 调用。
 //!
 //! - 写进 Agent 配置的条目里只有启动命令、`--state-dir` 和 `--agent`（写进哪个 Agent 就是哪个），
@@ -47,7 +47,7 @@ const PREVIEW_MAX_RAW_BYTES: usize = 2 * 1024 * 1024;
 /// Grok 等沿用 Codex 规范的客户端默认 60 秒工具超时，生图不够用。Claude Code 没有这个字段，写入时会丢掉。
 const TOOL_TIMEOUT_TOML: &str = "tool_timeout_sec = 600";
 
-const INSTRUCTIONS: &str = "Codex++ 提供的生图工具（generate_image）：用 Codex++ 本地服务里配置的生图模型，根据文字描述生成图片，保存到本机并返回文件路径和预览。用户要画图、做插图 / 图标 / 海报 / 配图时使用。用户要把图放进项目时，用 output_dir 指定项目里的目录。工具没出现时先用 tool search 搜 generate_image 加载。";
+const INSTRUCTIONS: &str = "Acron++ 提供的生图工具（generate_image）：用 Acron++ 本地服务里配置的生图模型，根据文字描述生成图片，保存到本机并返回文件路径和预览。用户要画图、做插图 / 图标 / 海报 / 配图时使用。用户要把图放进项目时，用 output_dir 指定项目里的目录。工具没出现时先用 tool search 搜 generate_image 加载。";
 
 // ---------------------------------------------------------------------------
 // MCP 条目
@@ -167,7 +167,7 @@ pub fn resolve_endpoint(gateway: &GatewaySettings, preferred: &ToolId, port: u16
         }
     }
     bail!(
-        "Codex++ 本地服务模式还没有开启：请在 Codex++ 的「Agent 接入」里为任一 Agent 打开本地服务模式，并在供应商里配好生图模型"
+        "Acron++ 本地服务模式还没有开启：请在 Acron++ 的「Agent 接入」里为任一 Agent 打开本地服务模式，并在供应商里配好生图模型"
     )
 }
 
@@ -181,11 +181,11 @@ fn model_hint(gateway: &GatewaySettings, agent: &ToolId) -> String {
     }
     let wanted = gateway.image_model_for(agent).trim();
     let current = if wanted.is_empty() {
-        "Codex++ 里当前为自动选择，可用 model 指定模型名".to_string()
+        "Acron++ 里当前为自动选择，可用 model 指定模型名".to_string()
     } else if wanted.eq_ignore_ascii_case(crate::gateway::images::IMAGE_OFF) {
-        "Codex++ 里这个 Agent 的生图已关闭".to_string()
+        "Acron++ 里这个 Agent 的生图已关闭".to_string()
     } else {
-        format!("Codex++ 里固定使用 {wanted}，model 参数不起作用")
+        format!("Acron++ 里固定使用 {wanted}，model 参数不起作用")
     };
     if models.is_empty() {
         format!("{current}；本地服务里暂时没有识别出生图模型。")
@@ -442,13 +442,13 @@ fn preview(image: &GeneratedImage) -> Option<(String, String)> {
     (image.bytes.len() <= PREVIEW_MAX_RAW_BYTES).then(|| (image.mime.to_string(), encode(&image.bytes)))
 }
 
-/// 默认保存位置：`~/Pictures/Codex++`。
+/// 默认保存位置：`~/Pictures/Acron++`。
 pub fn default_output_dir() -> PathBuf {
     crate::user_dirs::BaseDirs::new()
         .map(|dirs| dirs.home_dir().to_path_buf())
         .unwrap_or_else(std::env::temp_dir)
         .join("Pictures")
-        .join("Codex++")
+        .join("Acron++")
 }
 
 /// 解析生图设置的保存目录（#3620）：配置了自定义路径（支持 `~` 前缀）则用自定义目录，否则用默认目录。
@@ -493,7 +493,7 @@ pub struct ImageMcpServer {
 
 impl ImageMcpServer {
     pub fn new(agent: ToolId) -> anyhow::Result<Self> {
-        let user_agent = concat!("CodexPlusPlus/", env!("CARGO_PKG_VERSION"), " image-mcp");
+        let user_agent = concat!("AcronPlusPlus/", env!("CARGO_PKG_VERSION"), " image-mcp");
         let gateway_http = reqwest::Client::builder()
             .user_agent(user_agent)
             .no_proxy()
@@ -562,18 +562,18 @@ impl ImageMcpServer {
         };
         vec![json!({
             "name": TOOL_NAME,
-            "title": "生成图片（Codex++）",
+            "title": "生成图片（Acron++）",
             "description": format!(
-                "用 Codex++ 本地服务里配置的生图模型，根据文字描述生成图片。图片保存为本机文件，返回文件路径和预览。默认保存到 {}；用户要把图放进项目时用 output_dir 指定目录。{hint}",
+                "用 Acron++ 本地服务里配置的生图模型，根据文字描述生成图片。图片保存为本机文件，返回文件路径和预览。默认保存到 {}；用户要把图放进项目时用 output_dir 指定目录。{hint}",
                 default_dir.display()
             ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "prompt": { "type": "string", "description": "要画什么：主体、风格、构图、颜色、文字内容等，越具体越好。" },
-                    "size": { "type": "string", "description": "可选：尺寸，写成 宽x高（如 1024x1024、1536x1024、1024x1536）或 1K / 2K / 4K。不写使用 Codex++ 生图默认设置或由模型决定。" },
+                    "size": { "type": "string", "description": "可选：尺寸，写成 宽x高（如 1024x1024、1536x1024、1024x1536）或 1K / 2K / 4K。不写使用 Acron++ 生图默认设置或由模型决定。" },
                     "aspect_ratio": { "type": "string", "description": "可选：画面比例，写成 宽:高（如 1:1、16:9、9:16、4:3、3:4）。" },
-                    "model": { "type": "string", "description": "可选：生图模型名。不写用 Codex++ 里为这个 Agent 选的生图模型。" },
+                    "model": { "type": "string", "description": "可选：生图模型名。不写用 Acron++ 里为这个 Agent 选的生图模型。" },
                     "n": { "type": "integer", "minimum": 1, "maximum": MAX_IMAGES, "description": "可选：生成几张，默认 1。" },
                     "output_dir": { "type": "string", "description": "可选：保存目录。绝对路径，或相对当前工作目录的路径；不存在会自动创建。" },
                     "file_name": { "type": "string", "description": "可选：文件名（不含扩展名，扩展名按图片格式自动加）。同名文件不会被覆盖。" }
@@ -676,18 +676,18 @@ impl ImageMcpServer {
             .await
             .map_err(|error| {
                 if error.is_connect() {
-                    anyhow::anyhow!("连不上 Codex++ 本地服务（{}）：请确认 Codex++ 正在运行", endpoint.base_url)
+                    anyhow::anyhow!("连不上 Acron++ 本地服务（{}）：请确认 Acron++ 正在运行", endpoint.base_url)
                 } else if error.is_timeout() {
                     anyhow::anyhow!("生图超时（{} 秒）", REQUEST_TIMEOUT.as_secs())
                 } else {
-                    anyhow::Error::new(error).context("请求 Codex++ 本地服务失败")
+                    anyhow::Error::new(error).context("请求 Acron++ 本地服务失败")
                 }
             })?;
         let status = response.status();
         let mut bytes = Vec::new();
-        while let Some(chunk) = response.chunk().await.context("读取 Codex++ 本地服务的答复失败")? {
+        while let Some(chunk) = response.chunk().await.context("读取 Acron++ 本地服务的答复失败")? {
             bytes.extend_from_slice(&chunk);
-            ensure!(bytes.len() <= MAX_RESPONSE_BYTES, "Codex++ 本地服务的答复过大");
+            ensure!(bytes.len() <= MAX_RESPONSE_BYTES, "Acron++ 本地服务的答复过大");
         }
         if !status.is_success() {
             let message = serde_json::from_slice::<Value>(&bytes)
@@ -702,7 +702,7 @@ impl ImageMcpServer {
                 .unwrap_or_else(|| String::from_utf8_lossy(&bytes).chars().take(500).collect());
             bail!("生图失败（HTTP {}）：{message}", status.as_u16());
         }
-        serde_json::from_slice(&bytes).context("Codex++ 本地服务的答复不是 JSON")
+        serde_json::from_slice(&bytes).context("Acron++ 本地服务的答复不是 JSON")
     }
 }
 

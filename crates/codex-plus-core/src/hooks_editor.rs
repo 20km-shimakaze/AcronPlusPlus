@@ -282,7 +282,7 @@ fn test_shell(command: &str, command_windows: Option<&str>) -> (String, Vec<Stri
 
 /// `/hooks/test-run`：`{ command, commandWindows?, cwd?, stdin?, timeoutSec? }`。
 ///
-/// 和 Codex 一样起 `$SHELL -c <command>`，环境继承 Codex++ 进程并补上 `CODEX_HOME`，stdin 写入示例事件。
+/// 和 Codex 一样起 `$SHELL -c <command>`，环境继承 Acron++ 进程并补上 `CODEX_HOME`，stdin 写入示例事件。
 /// 超时后结束进程并标记 `timedOut`。输出各自最多 64 KiB。
 pub async fn test_run(codex_home: &Path, payload: &Value) -> anyhow::Result<Value> {
     let command = payload

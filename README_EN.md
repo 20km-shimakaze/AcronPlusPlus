@@ -1,7 +1,7 @@
-# Codex++
+# Acron++
 
 <p align="center">
-  <img src="docs/images/codex-plus-plus.png" alt="Codex++ icon" width="160">
+  <img src="docs/images/acron-plus-plus.png" alt="Acron++ icon" width="160">
 </p>
 
 <p align="center">
@@ -9,14 +9,14 @@
 </p>
 
 <p align="center">
-  <img alt="Release" src="https://img.shields.io/github/v/release/BigPizzaV3/CodexPlusPlus">
-  <img alt="Stars" src="https://img.shields.io/github/stars/BigPizzaV3/CodexPlusPlus">
-  <img alt="License" src="https://img.shields.io/github/license/BigPizzaV3/CodexPlusPlus">
+  <img alt="Release" src="https://img.shields.io/github/v/release/20km-shimakaze/AcronPlusPlus">
+  <img alt="Stars" src="https://img.shields.io/github/stars/20km-shimakaze/AcronPlusPlus">
+  <img alt="License" src="https://img.shields.io/github/license/20km-shimakaze/AcronPlusPlus">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Tauri" src="https://img.shields.io/badge/tauri-2.x-24C8DB">
 </p>
 
-Codex++ is a unified manager for AI coding agents, built on an everything-is-an-extension architecture: UI, commands, tools for the model, agent-loop hooks, and the requests and replies sent to models can all be taken over by extensions. No code required: say “turn the send button into a dog” in a Codex chat and the agent writes the extension, hot-reloads it, and confirms with a screenshot.
+Acron++ is a unified manager for AI coding agents, built on an everything-is-an-extension architecture: UI, commands, tools for the model, agent-loop hooks, and the requests and replies sent to models can all be taken over by extensions. No code required: say “turn the send button into a dog” in a Codex chat and the agent writes the extension, hot-reloads it, and confirms with a screenshot.
 
 It also ships a local service (a local gateway): Codex, Claude Code, Claude Desktop, Gemini CLI, OpenCode, Zed, and 50+ other agents share one provider list, requests are routed by model name, and traffic moves to the next provider automatically when a key cools down or a provider trips. ChatGPT, GitHub Copilot, Cursor, and other subscriptions can be signed in as well, and one provider can hold several accounts or keys. At the top of each agent's provider page you pick **Aggregate** or **Direct**: Aggregate goes through the local service and uses the providers you switch on together; Direct works as before (click **Use** on one provider), with official login, official login + API, and pure API all still there.
 
@@ -29,37 +29,37 @@ There is also session management, Codex UI enhancements, Claude Desktop enhancem
 
 ## Quick Start
 
-Download the latest installer from [GitHub Releases](https://github.com/BigPizzaV3/CodexPlusPlus/releases):
+Download the latest installer from [GitHub Releases](https://github.com/20km-shimakaze/AcronPlusPlus/releases):
 
-- Windows: `CodexPlusPlus-*-windows-x64-setup.exe`
-- Windows on ARM (from 2.9.1): `CodexPlusPlus-*-windows-arm64-setup.exe`
-- macOS Intel and Apple Silicon: `CodexPlusPlus-*-macos-universal.dmg`
+- Windows: `AcronPlusPlus-*-windows-x64-setup.exe`
+- Windows on ARM (from 2.9.1): `AcronPlusPlus-*-windows-arm64-setup.exe`
+- macOS Intel and Apple Silicon: `AcronPlusPlus-*-macos-universal.dmg`
 
-After installation, one `Codex++` entry is available. Double-click it to open the window, then:
+After installation, one `Acron++` entry is available. Double-click it to open the window, then:
 
 The first launch shows a two-step setup (connect a model, launch Codex). You can skip it and do this yourself:
 
-1. **Add providers** — open **Codex → Connection & providers** and click **Add provider**: paste an API key or sign in to a ChatGPT / GitHub Copilot / SuperGrok subscription; **Import from third party** adds several at once. Model lists and prices are filled in automatically.
+1. **Configure providers** — open **Codex → Connection & providers** and click **Connect with Oak** to authorize on the China site and import the key and models automatically. For other APIs, click **Custom configuration** and enter the details directly. **Import from third party** adds several at once.
 2. **Pick a connection** — choose **Aggregate** or **Direct** at the top of the page. With Aggregate, switch on the providers you want and pick the default model (a model group works too); with Direct, click **Use** on one provider. Claude Code works the same way on its own **Provider** page; Grok and other agents connect under **Local service → Service & Agents** and keep working in your terminal as usual.
-3. **Launch Codex** — click **Launch Codex** on the Codex page or the start button next to Codex in the sidebar. Settings that rely on injection (most enhancements, Fast unlock) take effect after restarting Codex from Codex++.
+3. **Launch Codex** — click **Launch Codex** on the Codex page or the start button next to Codex in the sidebar. Settings that rely on injection (most enhancements, Fast unlock) take effect after restarting Codex from Acron++.
 
-See the full [guide](https://codexpp.cc/guide.html) (Chinese) on the website.
+See the full [guide](./site/guide.html) (Chinese).
 
-The Windows installer creates Desktop and Start Menu shortcuts. On macOS, drag `Codex++.app` from the DMG into Applications.
+The Windows installer creates Desktop and Start Menu shortcuts. On macOS, drag `Acron++.app` from the DMG into Applications.
 
-**Upgrading an older macOS version:** The old two-app updater cannot install the new single-app package. Quit both old apps, then drag `Codex++.app` from the new DMG into Applications and replace the old app with the same name. Remove the old `Codex++ 管理工具.app`. Existing settings and session data are preserved.
+**Upgrading an older macOS version:** The old two-app updater cannot install the new single-app package. Quit both old apps, then drag `Acron++.app` from the new DMG into Applications and replace the old app with the same name. Remove the old `Acron++ 管理工具.app`. Existing settings and session data are preserved.
 
 ## Community and Support
 
-Join <a href="https://qm.qq.com/q/FFDPFRneA">Codex++ QQ group 5 (1140387985)</a> to report issues, share feedback, or suggest features. Groups 1–4 are full.
+Join <a href="https://qm.qq.com/q/FFDPFRneA">Acron++ QQ group 5 (1140387985)</a> to report issues, share feedback, or suggest features. Groups 1–4 are full.
 
-Telegram: <https://t.me/CodexPlusPlus>
+Telegram: <https://t.me/AcronPlusPlus>
 
 Friendly link: <a href="https://linux.do">LINUX DO</a>
 
 ## Current Features
 
-| Agent | What Codex++ does |
+| Agent | What Acron++ does |
 | --- | --- |
 | **Codex desktop** | Providers in Aggregate (through the local service) or Direct mode, protocol conversion, request shock absorption (off by default), session management, UI enhancements, Codex plugins, multi-launch, extensions, and the Agent pet |
 | **Claude Code** | In Aggregate mode, providers of any protocol through the local service (Anthropic requests are converted to Chat / Responses / Gemini); in Direct mode, Anthropic-protocol providers are written straight into its own settings; Computer Use connection |
@@ -72,7 +72,7 @@ Friendly link: <a href="https://linux.do">LINUX DO</a>
 | --- | --- |
 | Everything is an extension | An extension is a folder with a `codexpp.json`: UI slots and pages, slash commands and composer buttons, message actions and side panels, tools for the model over MCP, Codex hooks, a tool pipeline, request / response / retry middleware, background processes and services, session queries, config forms, and i18n. Registrations are undone automatically and edits hot-reload. Claude Desktop has its own extensions page too (manifest `claudeDesktop`, same `codexPlus` API). See the [extension guide](EXTENSIONS.md) (Chinese) |
 | Build by chatting | Click **Build by chat** under **Codex → Everything is an extension**, then describe what you want in a Codex chat; the agent inspects the page, writes the extension, hot-reloads, and takes a screenshot. Writes stay in your extensions folder and go through Codex tool approval |
-| Extension ecosystem | Featured and official extensions reviewed by Codex++ and pinned to the reviewed commit; community extensions from GitHub repos tagged `codexpp-extension` (capabilities shown before install, disabled by default); one-click publish to GitHub; import DeepSeek Harness (dsh) plugins |
+| Extension ecosystem | Featured and official extensions reviewed by Acron++ and pinned to the reviewed commit; community extensions from GitHub repos tagged `codexpp-extension` (capabilities shown before install, disabled by default); one-click publish to GitHub; import DeepSeek Harness (dsh) plugins |
 | Aggregate / Direct · new | Codex's **Connection & providers** and Claude Code's **Provider** page share one provider list with Aggregate / Direct at the top; in Aggregate each provider has a switch and model groups can be the default model |
 | Local service | One local service for Codex, Claude Code, Claude Desktop, Grok, and more; routing by bare model name, `<provider>/<model>`, or `group/<id>`; models offered by several providers form automatic groups; **Service & Agents** lists connected agents and lets you edit their config files |
 | Routing, accounts and keys | Groups run in order, rotate, by weight, quota first, speed first, or manually, with optional conversation stickiness, and you can see how each request was routed; several accounts or keys per provider (new) with their own assignment mode, 429 cooldown, quota cooldown, 401 disable, and 5xx circuit breaking; optional per-key RPM and concurrency limits |
@@ -85,19 +85,19 @@ Friendly link: <a href="https://linux.do">LINUX DO</a>
 | Session management | Codex, Claude Code, and Grok sessions in one list; bulk deletion with undo, Markdown export, project move, thread IDs, opt-in [turn rewind](docs/turn-rewind.md), and side chats saved as ordinary conversations |
 | Codex multi-launch | Start an isolated Codex instance per provider identity, each with its own config, sessions, and user data directory; restart or stop each one individually |
 | Sub-agent collaboration | Delegate in natural language from a Codex chat to Codex CLI, DeepSeek Harness (dsh), Claude Code, or Google Antigravity (`agy`) and receive results in the same chat; tasks for a busy agent run concurrently up to a limit, then queue |
-| Codex enhancements | Built-in extensions switched on Codex's own **Codex++** settings page: plugin marketplace and model whitelist handling, session actions, paste fix, dictation with a global hotkey, native composer predictions, conversation width and scroll restore, native Fast unlock, Goals, next-step suggestions, skins, and image overlays |
+| Codex enhancements | Built-in extensions switched on Codex's own **Acron++** settings page: plugin marketplace and model whitelist handling, session actions, paste fix, dictation with a global hotkey, native composer predictions, conversation width and scroll restore, native Fast unlock, Goals, next-step suggestions, skins, and image overlays |
 | Usage status line | Output throughput, cache hit rate, and context usage below the composer, read from local Codex session records |
 | Tray panel and WeChat | A tray quick panel to switch models and check usage and recent requests; QR login connects personal WeChat to local Codex sessions |
-| Maintenance | MCP and Skills per agent (Skills can be exported to another machine), Codex plugins without a ChatGPT login, user scripts, cache cleanup (Codex, Claude, Codex++), app detection, launch at login, settings export / import, logs, diagnostics, and Release updates downloaded in the background |
+| Maintenance | MCP and Skills per agent (Skills can be exported to another machine), Codex plugins without a ChatGPT login, user scripts, cache cleanup (Codex, Claude, Acron++), app detection, launch at login, settings export / import, logs, diagnostics, and Release updates downloaded in the background |
 
-Every UI enhancement is independently configurable. Turning off the **Enable built-in extensions** master switch still leaves Codex++ available as a provider and launch manager.
+Every UI enhancement is independently configurable. Turning off the **Enable built-in extensions** master switch still leaves Acron++ available as a provider and launch manager.
 
 ## Screenshots
 
 **Home** — how Codex and Claude are connected and whether they run, today's usage, and the main entries on one screen.
 
 <p align="center">
-  <img src="docs/images/readme-preview/home-en.webp" alt="Home: status, connection, and auto-takeover for Codex and Claude, then today's usage, the local service, extensions, and sessions" width="100%">
+  <a href="./site/manager-preview/index.html">Acron++ · Open preview</a>
 </p>
 
 **Extensions** — featured, community, local extensions, and dsh plugins on one page under **Codex → Everything is an extension**.
@@ -148,7 +148,7 @@ Every UI enhancement is independently configurable. Turning off the **Enable bui
 **Computer Use sharing** — under **Settings → Computer Use**, click **Connect** next to a client and restart it; tools appear as `mcp__codex-plus-cu__*` and `mcp__codex-plus-browser__*` (macOS).
 
 <p align="center">
-  <img src="docs/images/readme-preview/computer-use-en.webp" alt="Computer Use: Claude Code and DeepSeek Harness connected, reaching ChatGPT.app's native Computer Use and the Chrome extension through Codex++ MCP servers" width="100%">
+  <img src="docs/images/readme-preview/computer-use-en.webp" alt="Computer Use: Claude Code and DeepSeek Harness connected, reaching ChatGPT.app's native Computer Use and the Chrome extension through Acron++ MCP servers" width="100%">
 </p>
 
 **Codex plugins, Claude Desktop enhancements, sessions, and cache cleanup**
@@ -160,7 +160,7 @@ Every UI enhancement is independently configurable. Turning off the **Enable bui
   </tr>
   <tr>
     <td><img src="docs/images/readme-preview/sessions-en.webp" alt="Sessions: local Codex, Claude Code, and Grok sessions grouped by project" width="100%"></td>
-    <td><img src="docs/images/readme-preview/agent-cache-en.webp" alt="Cache cleanup in Settings for Codex, Claude, and Codex++" width="100%"></td>
+    <td><img src="docs/images/readme-preview/agent-cache-en.webp" alt="Cache cleanup in Settings for Codex, Claude, and Acron++" width="100%"></td>
   </tr>
 </table>
 
@@ -184,11 +184,11 @@ Every UI enhancement is independently configurable. Turning off the **Enable bui
 
 **Agent pet:** an optional clickable desktop pet for Codex that squishes with a sound effect when clicked. Pick an image from the built-in gallery (Fluent Emoji, fetched at runtime) or use your own https image URL, and import your own sounds. You can also pick the “Big fat fish (DeepSeek whale)” pet type, the original usage widget with balance, price and usage statistics, bubble editor and sounds. Turn it on with **Settings** on its row under **Everything is an extension → Local extensions**; see the [Agent pet guide](docs/agent-pet.md) and the [whale widget guide](docs/whale-widget.md).
 
-**Whale widget source and credits:** The original features, complete UI engine, character, built-in sounds and animations come from [MeteorNOX/DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget), adapted here as a built-in Codex++ feature. The Codex desktop architecture also references [Yang-huai406/Codex-Whale-Public](https://github.com/Yang-huai406/Codex-Whale-Public). The upstream [LICENSE](assets/inject/upstream/whale-widget/LICENSE) and [PROVENANCE.md](assets/inject/upstream/whale-widget/PROVENANCE.md) are preserved; the media assets are not claimed as original work by this project.
+**Whale widget source and credits:** The original features, complete UI engine, character, built-in sounds and animations come from [MeteorNOX/DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget), adapted here as a built-in Acron++ feature. The Codex desktop architecture also references [Yang-huai406/Codex-Whale-Public](https://github.com/Yang-huai406/Codex-Whale-Public). The upstream [LICENSE](assets/inject/upstream/whale-widget/LICENSE) and [PROVENANCE.md](assets/inject/upstream/whale-widget/PROVENANCE.md) are preserved; the media assets are not claimed as original work by this project.
 
 ## Aggregate and Direct
 
-**Aggregate (recommended)** serves Codex, Claude Code, Claude Desktop, Grok, and more from one provider list through the local service. It is available while Codex++ is running. Model names in the local service come in three forms:
+**Aggregate (recommended)** serves Codex, Claude Code, Claude Desktop, Grok, and more from one provider list through the local service. It is available while Acron++ is running. Model names in the local service come in three forms:
 
 | Form | Goes to |
 | --- | --- |
@@ -196,7 +196,7 @@ Every UI enhancement is independently configurable. Turning off the **Enable bui
 | `deepseek/deepseek-v4-pro` | Only that provider |
 | `group/coding` | A group you created, using the group's routing mode |
 
-Context windows are set per model in the provider details (one click fills them from public model data); a request longer than a provider's window is tried there last. To fall back to direct connections after quitting Codex++, turn on **Restore direct connections when Codex++ exits** under **Local service → Service & Agents**. Codex++ always switches back to direct mode before installing an update.
+Context windows are set per model in the provider details (one click fills them from public model data); a request longer than a provider's window is tried there last. To fall back to direct connections after quitting Acron++, turn on **Restore direct connections when Acron++ exits** under **Local service → Service & Agents**. Acron++ always switches back to direct mode before installing an update.
 
 Codex picks one or the other at the top of **Codex → Connection & providers**; clicking **Use** on a provider while in Aggregate disconnects the local service first. Claude Code has the same choice; Claude Desktop always goes through the local service.
 
@@ -211,7 +211,7 @@ Codex picks one or the other at the top of **Codex → Connection & providers**;
 
 Each provider can configure Responses or Chat Completions, model lists, a test model, User-Agent, context windows, auto-compact limits, and enabled MCP servers, Skills, and Plugins. Chat Completions can be converted locally into the Responses protocol used by Codex.
 
-Per-model windows accept values such as `1M`, `200K`, or plain integers. Codex++ generates a dedicated `model_catalog_json` for Codex.
+Per-model windows accept values such as `1M`, `200K`, or plain integers. Acron++ generates a dedicated `model_catalog_json` for Codex.
 
 With several providers, the model picker gets three columns: favorites and providers, that provider's models, and reasoning effort.
 
@@ -228,38 +228,38 @@ Provider switching saves the current profile before applying the target profile.
 - Plain-text paste and startup acceleration.
 - Dictation: use an independent OpenAI-compatible service or the local SenseVoiceSmall INT8 model (downloaded manually from the voice settings and run on-device), then record and insert or send the text.
 - Conversation width, scroll restoration, thread IDs, native Fast unlock, and Goals.
-- Next-step suggestions: manage toggles, API, model, item count, and timeout together on the Codex++ settings page in Codex.
+- Next-step suggestions: manage toggles, API, model, item count, and timeout together on the Acron++ settings page in Codex.
 - Skin management: search, preview, install, and image replacement for Dream Skin community themes.
 - Custom image overlays and user scripts.
 
-These are built-in extensions, switched on Codex's own **Codex++** settings page; another extension can take one over. Settings that depend on renderer injection generally require saving and restarting Codex from the Codex++ window.
+These are built-in extensions, switched on Codex's own **Acron++** settings page; another extension can take one over. Settings that depend on renderer injection generally require saving and restarting Codex from the Acron++ window.
 
 <p align="center">
-  <img src="docs/images/readme-preview/codex-builtins.webp" alt="The Codex++ settings page inside Codex (in Chinese), Models and plugins group: switches for plugin marketplace unlock, model whitelist unlock, forced native Fast and more" width="100%">
+  <img src="docs/images/readme-preview/codex-builtins.webp" alt="The Acron++ settings page inside Codex (in Chinese), Models and plugins group: switches for plugin marketplace unlock, model whitelist unlock, forced native Fast and more" width="100%">
 </p>
 
 ### Use native Fast controls with an API key
 
 **Force unlock native Fast** gives pure API-key setups access to Codex's native **Standard / ⚡ Fast** controls for supported models, using the existing model and reasoning-effort menus.
 
-1. In Codex, open the **Codex++** settings page: make sure **Enable built-in extensions** under General is on, then turn on **Force unlock native Fast** under Models & plugins (disabled by default).
+1. In Codex, open the **Acron++** settings page: make sure **Enable built-in extensions** under General is on, then turn on **Force unlock native Fast** under Models & plugins (disabled by default).
 2. Make sure the model declares a Fast service tier. In Direct mode, open that model's settings in **Codex → Connection & providers**, set **Fast (priority) support**, and save the model and provider. In Aggregate mode, a model group supports Fast when every member does.
-3. Save the enhancement settings and restart Codex from Codex++. Open the model or reasoning-effort menu and select **⚡ Fast**, or select **Standard** to switch back.
+3. Save the enhancement settings and restart Codex from Acron++. Open the model or reasoning-effort menu and select **⚡ Fast**, or select **Standard** to switch back.
 
 Availability, speed improvements, and pricing depend on the provider. Enabling this feature does not automatically speed up every model. Disable the option and restart Codex to restore its original authentication checks.
 
 ## Updates and Packages
 
-Codex++ publishes installers through GitHub Releases. Windows builds an NSIS installer, while macOS builds one universal DMG for Intel and Apple Silicon Macs. Each package contains one application executable.
+Acron++ publishes installers through GitHub Releases. Windows builds an NSIS installer, while macOS builds one universal DMG for Intel and Apple Silicon Macs. Each package contains one application executable.
 
-When a new version is found, Codex++ downloads the installer in the background and shows its progress in a card at the bottom of the sidebar; nothing is installed until you click **Install**. You can also check for updates under **Settings → Version & updates**. Older macOS two-app versions require the manual migration described above.
+Application update checks and automatic downloads are disabled in this fork.
 
 ## Data Locations
 
 - Codex config: `~/.codex/config.toml`
 - Codex auth state: `~/.codex/auth.json`
 - Codex local database: prefers `~/.codex/sqlite/*.db`, falls back to legacy `~/.codex/state_5.sqlite`
-- Codex++ state and logs: `~/.codex-session-delete/`
+- Acron++ state and logs: `~/.codex-session-delete/`
 - Provider Sync backups: `~/.codex/backups_state/provider-sync`
 
 `~/.codex` above refers to the Codex home directory: it follows the `CODEX_HOME` environment variable when set, and defaults to `.codex` under the user profile otherwise.
@@ -268,7 +268,7 @@ When a new version is found, Codex++ downloads the installer in the background a
 
 **Where can I see remaining usage and organize local sessions?**
 
-Enable either option under **Interface and everyday actions** in Codex++. View the current ChatGPT account’s 5-hour and weekly limits in the sidebar, below the composer or in the toolbar. Choose a refresh interval or click to refresh. Compact mode and low-usage warnings are optional. Project groups index up to 1,000 recent local sessions by project ID or working directory. Search, reorder, or star projects without editing folders or native trust settings. Preferences stay on this device and are saved per recognized account. Both features start off.
+Enable either option under **Interface and everyday actions** in Acron++. View the current ChatGPT account’s 5-hour and weekly limits in the sidebar, below the composer or in the toolbar. Choose a refresh interval or click to refresh. Compact mode and low-usage warnings are optional. Project groups index up to 1,000 recent local sessions by project ID or working directory. Search, reorder, or star projects without editing folders or native trust settings. Preferences stay on this device and are saved per recognized account. Both features start off.
 
 **How do I share a model group or choose a CLI by role?**
 
@@ -284,7 +284,7 @@ Chat accepts images, PDFs and text. The local service keeps attachments in memor
 
 **How can I use ChatGPT sign-in with a third-party API?**
 
-In **Codex → Connection & providers**, choose **Direct**, then add or select an API provider and click **Use**. Below the list, choose your ChatGPT account under **Codex sign-in identity**, click **Apply**, and restart when prompted. Use **Add provider** to sign in if needed. The selector is hidden when the official account itself is the active direct provider. Switch to the API provider first. Never paste a ChatGPT sign-in token into a third-party API key field.
+In **Codex → Connection & providers**, choose **Direct**, then select a configured API provider and click **Use**. Below the list, choose your ChatGPT account under **Codex sign-in identity**, click **Apply**, and restart when prompted. Use **Connect with Oak** or **Custom configuration** to add a provider when needed. The selector is hidden when the official account itself is the active direct provider. Switch to the API provider first. Never paste a ChatGPT sign-in token into a third-party API key field.
 
 **Where is DeepSeek Harness on Ubuntu?**
 
@@ -296,27 +296,27 @@ Temporarily enable **Body capture** under **Usage → Requests**. Reproduce with
 
 ### Is it safe to install other people's extensions?
 
-Featured and official extensions are reviewed by Codex++ and install the exact reviewed commit. Community extensions are not reviewed and authors can add any code in a new version: before install you see every capability they declare (background processes, hooks, gateway middleware, model tools, routes, page scripts), and installs start disabled. Only install extensions from authors you trust.
+Featured and official extensions are reviewed by Acron++ and install the exact reviewed commit. Community extensions are not reviewed and authors can add any code in a new version: before install you see every capability they declare (background processes, hooks, gateway middleware, model tools, routes, page scripts), and installs start disabled. Only install extensions from authors you trust.
 
-### The Codex++ menu does not appear
+### The Acron++ menu does not appear
 
-Enhancements are only attached to an official app launched from `Codex++`. If you opened Codex yourself from the Dock or Start menu, the Codex row in the sidebar says it is not attached and its button becomes **Restart & attach**; click it. If the menu is still missing, check the detected app path, launch status, and diagnostic logs under **Settings → Codex** (which includes install & maintenance) and **Settings → Logs & Diagnostics**. You can also turn on **Auto-take over Codex** on Home so Codex++ takes over when you open the official app yourself.
+Enhancements are only attached to an official app launched from `Acron++`. If you opened Codex yourself from the Dock or Start menu, the Codex row in the sidebar says it is not attached and its button becomes **Restart & attach**; click it. If the menu is still missing, check the detected app path, launch status, and diagnostic logs under **Settings → Codex** (which includes install & maintenance) and **Settings → Logs & Diagnostics**. You can also turn on **Auto-take over Codex** on Home so Acron++ takes over when you open the official app yourself.
 
 ### Requests fail after switching providers
 
 In Aggregate mode, click **Test** in the provider row's **⋯** menu: it sends a short request with the model (and key) you pick and shows the status code, time to first token, and the upstream error text. Failed requests under **Usage → Requests** show their reason as well. In Direct mode, run the model test or Provider Doctor from the provider detail page. Verify that the protocol, Base URL, key, and test model match. Pure API and official-login-plus-API use different authentication locations; do not manually copy `auth.json` between them.
 
-### Agents cannot connect after I quit Codex++
+### Agents cannot connect after I quit Acron++
 
-In Aggregate mode agents keep pointing at the local service, which only runs while Codex++ is open; reopening Codex++ restores them. To fall back to direct connections on exit, turn on **Restore direct connections when Codex++ exits** under **Local service → Service & Agents**.
+In Aggregate mode agents keep pointing at the local service, which only runs while Acron++ is open; reopening Acron++ restores them. To fall back to direct connections on exit, turn on **Restore direct connections when Acron++ exits** under **Local service → Service & Agents**.
 
-### Can I use Codex++ with enhancements turned off?
+### Can I use Acron++ with enhancements turned off?
 
 Yes. Turning off the **Enable built-in extensions** master switch and keeping only providers + launch management is a supported, long-term setup.
 
-- **Still works**: providers and the model catalog (written to `model_catalog_json` in `config.toml`, which official Codex reads at startup), protocol conversion and the local service, ChatGPT login plus third-party models, MCP & Skills, usage tracking, multi-instance and launch management. If a provider needs the local proxy, Codex++ still starts it, but nothing is injected into the Codex window.
-- **What you lose**: the in-Codex UI add-ons, such as hot-refreshing and provider grouping in the model picker, hover-to-delete for threads, Markdown export, automatic retry on capacity errors, the Codex++ settings page and extensions inside Codex, and the agent pet. With enhancements off, restart Codex once after adding or removing models in Codex++ so the model list updates.
-- **Opening official Codex yourself** from the Start menu or Dock also works: in aggregate mode Codex++ only needs to be running (the local service must be listening); direct providers that do not need the local proxy keep working even after you quit Codex++.
+- **Still works**: providers and the model catalog (written to `model_catalog_json` in `config.toml`, which official Codex reads at startup), protocol conversion and the local service, ChatGPT login plus third-party models, MCP & Skills, usage tracking, multi-instance and launch management. If a provider needs the local proxy, Acron++ still starts it, but nothing is injected into the Codex window.
+- **What you lose**: the in-Codex UI add-ons, such as hot-refreshing and provider grouping in the model picker, hover-to-delete for threads, Markdown export, automatic retry on capacity errors, the Acron++ settings page and extensions inside Codex, and the agent pet. With enhancements off, restart Codex once after adding or removing models in Acron++ so the model list updates.
+- **Opening official Codex yourself** from the Start menu or Dock also works: in aggregate mode Acron++ only needs to be running (the local service must be listening); direct providers that do not need the local proxy keep working even after you quit Acron++.
 
 If Codex feels slow with enhancements on, first turn off the heaviest page add-ons (the Dream Skin theme, built-in extensions such as the agent pet, and your own user scripts) and check again.
 
@@ -348,14 +348,14 @@ Project structure:
 ```text
 apps/
   codex-plus-launcher/          Embedded launch and injection runtime library
-  codex-plus-manager/           Unified Tauri application (codex-plus-plus)
+  codex-plus-manager/           Unified Tauri application (acron-plus-plus)
 assets/inject/
   renderer-inject.js            Enhancement script injected into Codex
 crates/
   codex-plus-core/              Launch, injection, config, update, install, bridge
   codex-plus-data/              Session data, export, Provider Sync
 scripts/installer/
-  windows/CodexPlusPlus.nsi     Windows NSIS installer
+  windows/AcronPlusPlus.nsi     Windows NSIS installer
   macos/package-dmg.sh          macOS DMG packager
 ```
 
@@ -363,10 +363,10 @@ scripts/installer/
 
 Copyright (C) 2026 BigPizzaV3
 
-CodexPlusPlus is licensed under the [GNU Affero General Public License v3.0](LICENSE), SPDX identifier `AGPL-3.0-only`. Modified versions that are distributed or offered to users over a network must provide the corresponding source code as required by AGPLv3.
+AcronPlusPlus is licensed under the [GNU Affero General Public License v3.0](LICENSE), SPDX identifier `AGPL-3.0-only`. Modified versions that are distributed or offered to users over a network must provide the corresponding source code as required by AGPLv3.
 
-The license covers CodexPlusPlus code only. It does not grant rights to OpenAI, ChatGPT, Codex, Anthropic, Claude, xAI, or Grok trademarks, application assets, or other third-party content.
+The license covers AcronPlusPlus code only. It does not grant rights to OpenAI, ChatGPT, Codex, Anthropic, Claude, xAI, or Grok trademarks, application assets, or other third-party content.
 
 ## Compatibility
 
-Codex++ depends on each official app's page structure, CDP behavior, and local data formats. Official app updates may require injection updates. Keep backups before changing provider configuration or local session data.
+Acron++ depends on each official app's page structure, CDP behavior, and local data formats. Official app updates may require injection updates. Keep backups before changing provider configuration or local session data.

@@ -46,16 +46,16 @@ it("resolveSafetyProfile classifies permissions into appearance / readonly / sta
   assert.equal(resolveSafetyProfile({ ...base, backend: "backend/main.mjs" }).level, "elevated");
 });
 
-it("share and deep link helpers produce valid codexplusplus:// and codexpp.cc URLs", () => {
+it("share and deep link helpers produce valid acronplusplus:// and codexpp.cc URLs", () => {
   assert.equal(extensionWebPlazaUrl("alice/demo"), "https://codexpp.cc/extensions.html?repo=alice%2Fdemo");
   assert.equal(
     extensionDeepLinkUrl("alice/demo", { source: "publish" }),
-    "codexplusplus://v1/extension/install?repo=alice%2Fdemo&source=publish",
+    "acronplusplus://v1/extension/install?repo=alice%2Fdemo&source=publish",
   );
   const md = buildExtensionShareMarkdown({ name: "Demo", repo: "alice/demo", description: "测试描述", version: "1.0.0" });
   assert.match(md, /### Demo v1\.0\.0/);
   assert.match(md, /https:\/\/codexpp\.cc\/extensions\.html\?repo=alice%2Fdemo/);
-  assert.match(md, /codexplusplus:\/\/v1\/extension\/install\?repo=alice%2Fdemo/);
+  assert.match(md, /acronplusplus:\/\/v1\/extension\/install\?repo=alice%2Fdemo/);
 });
 
 it("autoCoverPalette deterministically maps seeds into valid palette slots", () => {
@@ -70,15 +70,15 @@ it("autoCoverPalette deterministically maps seeds into valid palette slots", () 
 
 it("formatAutoCoverLabels extracts owner eyebrow and repo slug without duplicating card title", () => {
   assert.deepEqual(
-    formatAutoCoverLabels("YOUIMARK/codexpp-hide-sidebar", "隐藏 Codex++ 侧栏按钮"),
+    formatAutoCoverLabels("YOUIMARK/codexpp-hide-sidebar", "隐藏 Acron++ 侧栏按钮"),
     { eyebrow: "@YOUIMARK", slug: "codexpp-hide-sidebar" },
   );
   assert.deepEqual(
     formatAutoCoverLabels("agent-pet · v1.0.0", "Agent 桌宠"),
-    { eyebrow: "Codex++", slug: "agent-pet · v1.0.0" },
+    { eyebrow: "Acron++", slug: "agent-pet · v1.0.0" },
   );
   assert.deepEqual(
     formatAutoCoverLabels("同名拓展", "同名拓展"),
-    { eyebrow: "Codex++", slug: "extension" },
+    { eyebrow: "Acron++", slug: "extension" },
   );
 });

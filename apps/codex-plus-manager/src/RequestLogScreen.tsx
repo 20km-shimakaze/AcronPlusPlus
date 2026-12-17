@@ -107,7 +107,7 @@ function requestLogRetryLabel(entry: RequestLogEntry) {
     : entry.attempts > 1
       ? tf("切换 ×{0}", [String(entry.attempts)])
       : "";
-  // 网关因 Codex++ 本地限速排过队：标出排了多久。
+  // 网关因 Acron++ 本地限速排过队：标出排了多久。
   const queued = queueWaitMs(entry.retryReasons);
   const queue = queued === null ? "" : tf("限速排队 {0}", [formatQueueWait(queued)]);
   // 换上游后去掉了别家签发的压缩上下文：较早的对话内容上游已看不到，必须让用户看得见。

@@ -13,7 +13,7 @@
 //!
 //! 接口地址每种协议一个字段（`responses` / `chat` / `anthropic`），可以同时有几个；`baseAPI` 只是编辑时选的那一种。
 //! `off` 是在 Magpie 里关掉了。没有地址的内置项（订阅登录的 `codex` 那一条）和 `hidden` 的删除记录不是供应商，跳过；
-//! 指回 Codex++ 本地服务的条目（地址里带 `/gw/`）也跳过，导进来就绕圈了（Magpie 自己导入时同样不收指向它网关的地址）。
+//! 指回 Acron++ 本地服务的条目（地址里带 `/gw/`）也跳过，导进来就绕圈了（Magpie 自己导入时同样不收指向它网关的地址）。
 //!
 //! 导入有两种方式，一次只能选一种（两种一起会有两条路通向同一批账号）：
 //! - **复制它的供应商**：把地址和 Key 抄过来，之后不依赖 Magpie；
@@ -161,7 +161,7 @@ fn provider_from_value(value: &Value) -> Option<MagpieProvider> {
         .into_iter()
         .filter_map(|api| Some((protocol_of(api)?, text(api))))
         .find(|(_, url)| !url.is_empty())?;
-    // 指回 Codex++ 本地服务的地址（`…/gw/<agent>`）：导进来请求就在两边之间绕圈。
+    // 指回 Acron++ 本地服务的地址（`…/gw/<agent>`）：导进来请求就在两边之间绕圈。
     if base_url.contains("/gw/") {
         return None;
     }
@@ -490,7 +490,7 @@ mod tests {
     fn entries_pointing_back_at_our_own_local_service_are_skipped() {
         let dir = tempfile::tempdir().unwrap();
         let path = book(dir.path(), r#"{ "providers": [
-          { "id": "loop", "name": "Codex++", "key": "k", "anthropic": "http://127.0.0.1:55789/gw/claude", "baseAPI": "anthropic" },
+          { "id": "loop", "name": "Acron++", "key": "k", "anthropic": "http://127.0.0.1:55789/gw/claude", "baseAPI": "anthropic" },
           { "id": "ok", "name": "OK", "key": "k", "responses": "https://ok.example.com", "baseAPI": "responses" }
         ] }"#);
         assert_eq!(list_providers_at(&path).unwrap().iter().map(|provider| provider.id.as_str()).collect::<Vec<_>>(), ["ok"]);

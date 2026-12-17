@@ -6,7 +6,7 @@
 //! - `"delete"`：删除预设并清理激活映射（仅写 `prompt-presets.json`，绝不触碰任何 Agent 文件）；
 //! - `"apply"`：将指定预设写入目标 Agent 的托管区块，或传空清除托管区块（改写前自动备份）；
 //! - `"importFromAgent"`：将目标 Agent 现有用户正文导入为新预设（不修改原文件）；
-//! - `"buildShareLink"`：生成 `codexplusplus://v1/import/prompt?...` 一键导入链接。
+//! - `"buildShareLink"`：生成 `acronplusplus://v1/import/prompt?...` 一键导入链接。
 
 use codex_plus_core::prompt_presets::{
     self, PromptPresetInput, PromptPresetsPayload, PromptTargetAgent,

@@ -25,8 +25,8 @@ test("本地按标题筛选，仅选中的会话 ID 可进入上传队列，导�
 });
 
 test("仓库候选按来源筛选、限量、去重，不传本地元数据", () => {
-  const skill = { label: "Skill · lint · demo/repo@main", link: "codexplusplus://v1/import/skill?repo=demo/repo&id=lint", path: "/local/private" };
-  const other = { label: "Skill · other", link: "codexplusplus://v1/import/skill?repo=demo/other" };
+  const skill = { label: "Skill · lint · demo/repo@main", link: "acronplusplus://v1/import/skill?repo=demo/repo&id=lint", path: "/local/private" };
+  const other = { label: "Skill · other", link: "acronplusplus://v1/import/skill?repo=demo/other" };
   assert.deepEqual(localResourceChoices([skill, skill, other], [], "DEMO", []), [{ label: skill.label, link: skill.link }]);
   assert.deepEqual(localResourceChoices([skill, other], [], "", [skill], 1), [other]);
   assert.equal(localResourceChoices([skill, other], [], "", [], 1).length, 1);

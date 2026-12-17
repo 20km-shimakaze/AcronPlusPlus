@@ -9,24 +9,24 @@
 
 | PR | 作者 | 结论 | 关键理由 |
 |---|---|---|---|
-| [#2186](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2186) | dongyu23 | ✅ **可合** | 26.908 RPC stub 冻结的完整适配，CI 全绿 |
-| [#2187](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2187) | dongyu23 | ✅ **可合** | 皮肤重扫性能修复 + 顺带修了 Windows 基线，CI 全绿 |
-| [#2196](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2196) | dongyu23 | ✅ **可合** | 端口问题修复质量最高，CI 全绿 |
-| [#2197](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2197) | dongyu23 | ✅ **可合** | 窗口字段适配，Windows CI 红是 main 既有问题 |
-| [#2195](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2195) | dongyu23 | ✅ **可合** | CI 全绿，测试扎实 |
-| [#2192](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2192) | 130040167 | ✅ **可合** | CI 全绿，微信连接修复 |
-| [#2155](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2155) | dongyu23 | ✅ **可合** | CI 全绿，0x80270254 兜底 |
-| [#2183](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2183) | 2277533612 | ✅ **可合** | 已 rebase，逻辑自洽 |
-| [#2172](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2172) | 0xTotoroX | ✅ **可合** | 前端断言同步更新完好 |
-| [#2084](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2084) | liulinboyi | 🟡 **可合但需注意** | 你已 APPROVED，但 `atomic_write_with` 会与 #2176 冲突 |
-| [#2137](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2137) | zzr767299 | 🟡 **需先 rebase** | 基于 26 commit 前的 main，且与 #2197 同域 |
-| [#2202](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2202) | czw2591686773-ui | ❌ **需修改** | 2 个新测试在 macOS 上必挂；含硬编码本机路径 |
-| [#2168](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2168) | 0xTotoroX | ❌ **需补一处** | 版本号升到 2.0.8 但断言仍写 2.0.7 |
-| [#2176](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2176) | 130040167 | ⚠️ **有共享文件冲突** | 功能没问题，但与 #2187/#2174/#2192 改同一组测试 |
-| [#2174](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2174) | dongyu23 | ⚠️ **有共享文件冲突** | 同上；且与 #2178 功能完全重复 |
-| [#2178](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2178) | dongyu23 | ❌ **建议关闭重开** | 7 个 commit 含 2 次 Revert；重复 #2174；**偷偷缩小了 CI 测试范围** |
-| [#2159](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2159) | yytw21 | ✅ **可合** | 6 行改动，但需补交叉检查 |
-| [#1770](https://github.com/BigPizzaV3/CodexPlusPlus/pull/1770) | Story19240 | 🟡 **需 rebase** | 基于 21 commit 前，缺 `tools` 字段无法编译 |
+| [#2186](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2186) | dongyu23 | ✅ **可合** | 26.908 RPC stub 冻结的完整适配，CI 全绿 |
+| [#2187](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2187) | dongyu23 | ✅ **可合** | 皮肤重扫性能修复 + 顺带修了 Windows 基线，CI 全绿 |
+| [#2196](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2196) | dongyu23 | ✅ **可合** | 端口问题修复质量最高，CI 全绿 |
+| [#2197](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2197) | dongyu23 | ✅ **可合** | 窗口字段适配，Windows CI 红是 main 既有问题 |
+| [#2195](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2195) | dongyu23 | ✅ **可合** | CI 全绿，测试扎实 |
+| [#2192](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2192) | 130040167 | ✅ **可合** | CI 全绿，微信连接修复 |
+| [#2155](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2155) | dongyu23 | ✅ **可合** | CI 全绿，0x80270254 兜底 |
+| [#2183](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2183) | 2277533612 | ✅ **可合** | 已 rebase，逻辑自洽 |
+| [#2172](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2172) | 0xTotoroX | ✅ **可合** | 前端断言同步更新完好 |
+| [#2084](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2084) | liulinboyi | 🟡 **可合但需注意** | 你已 APPROVED，但 `atomic_write_with` 会与 #2176 冲突 |
+| [#2137](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2137) | zzr767299 | 🟡 **需先 rebase** | 基于 26 commit 前的 main，且与 #2197 同域 |
+| [#2202](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2202) | czw2591686773-ui | ❌ **需修改** | 2 个新测试在 macOS 上必挂；含硬编码本机路径 |
+| [#2168](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2168) | 0xTotoroX | ❌ **需补一处** | 版本号升到 2.0.8 但断言仍写 2.0.7 |
+| [#2176](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2176) | 130040167 | ⚠️ **有共享文件冲突** | 功能没问题，但与 #2187/#2174/#2192 改同一组测试 |
+| [#2174](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2174) | dongyu23 | ⚠️ **有共享文件冲突** | 同上；且与 #2178 功能完全重复 |
+| [#2178](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2178) | dongyu23 | ❌ **建议关闭重开** | 7 个 commit 含 2 次 Revert；重复 #2174；**偷偷缩小了 CI 测试范围** |
+| [#2159](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2159) | yytw21 | ✅ **可合** | 6 行改动，但需补交叉检查 |
+| [#1770](https://github.com/20km-shimakaze/AcronPlusPlus/pull/1770) | Story19240 | 🟡 **需 rebase** | 基于 21 commit 前，缺 `tools` 字段无法编译 |
 
 ---
 

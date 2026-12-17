@@ -664,7 +664,7 @@
               </div>
             </div>
             <div class="csw-command-deck" aria-label="设置操作">
-              ${settingsCommandHtml("open-manager", "open-config", "配置", "在 Codex++ 中配置")}
+              ${settingsCommandHtml("open-manager", "open-config", "配置", "在 Acron++ 中配置")}
               ${settingsCommandHtml("test-settings", testing ? "refresh" : "connection", "检查", "检查连接", { disabled: settings?.enabled !== true, busy: testing })}
             </div>
             ${notice ? `<div class="csw-settings-notice" data-tone="${noticeTone}" aria-live="polite">${escapeHtml(notice)}</div>` : ""}
@@ -860,13 +860,13 @@
     renderFloat();
   }
 
-  // 「配置」打开 Codex 里的 Codex++ 设置页并滚到「下一步建议服务」：服务配置已不在管理器里。
+  // 「配置」打开 Codex 里的 Acron++ 设置页并滚到「下一步建议服务」：服务配置已不在管理器里。
   // 入口由主注入脚本（46-service-settings.js）挂在 window 上；主脚本没加载时提示原因。
   async function openManager() {
     if (!isCurrentRuntime()) return;
     const open = window.__codexPlusOpenServiceSettings;
     if (typeof open !== "function") {
-      state.settingsStatus = "Codex++ 设置页不可用";
+      state.settingsStatus = "Acron++ 设置页不可用";
       renderFloat();
       return;
     }

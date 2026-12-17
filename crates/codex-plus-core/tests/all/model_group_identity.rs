@@ -105,7 +105,7 @@ fn catalog_slugs(catalog: &Value) -> Vec<&str> {
 fn default_member_models_publish_bare_names_with_group_identity() {
     let aggregate = aggregate(&["relay-a", "relay-b"], "relay-a");
     let settings = settings(
-        vec![member("relay-a", "哈基米 国模"), member("relay-b", "jojocodemax")],
+        vec![member("relay-a", "哈基米 国模"), member("relay-b", "relaydemo")],
         &aggregate,
     );
     let catalog = catalog(&settings, &aggregate);
@@ -149,16 +149,16 @@ fn imported_default_marker_cannot_override_the_actual_aggregate_default() {
 fn non_default_member_models_keep_provider_suffix_and_group_identity() {
     let aggregate = aggregate(&["relay-a", "relay-b"], "relay-a");
     let settings = settings(
-        vec![member("relay-a", "哈基米 国模"), member("relay-b", "jojocodemax")],
+        vec![member("relay-a", "哈基米 国模"), member("relay-b", "relaydemo")],
         &aggregate,
     );
     let catalog = catalog(&settings, &aggregate);
 
     let entry = catalog_model(&catalog, "cpx-relay-b/relay-b-main");
-    assert_eq!(entry["display_name"], "relay-b-main（jojocodemax）");
-    assert_eq!(entry["codex_plus_group"], "jojocodemax");
+    assert_eq!(entry["display_name"], "relay-b-main（relaydemo）");
+    assert_eq!(entry["codex_plus_group"], "relaydemo");
     assert_eq!(entry["codex_plus_group_id"], "relay-b");
-    assert_eq!(entry["description"], "relay-b-main · jojocodemax");
+    assert_eq!(entry["description"], "relay-b-main · relaydemo");
 }
 
 /// 注入层从同一份目录派生 modelMetadata：两个分组键必须能流到前端，
@@ -168,7 +168,7 @@ fn catalog_summary_model_metadata_carries_group_identity() {
     let temp = tempfile::tempdir().unwrap();
     let aggregate = aggregate(&["relay-a", "relay-b"], "relay-a");
     let settings = settings(
-        vec![member("relay-a", "哈基米 国模"), member("relay-b", "jojocodemax")],
+        vec![member("relay-a", "哈基米 国模"), member("relay-b", "relaydemo")],
         &aggregate,
     );
 
@@ -179,11 +179,11 @@ fn catalog_summary_model_metadata_carries_group_identity() {
     assert_eq!(metadata["relay-a-mini"]["codex_plus_group"], "哈基米 国模");
     assert_eq!(metadata["relay-a-mini"]["codex_plus_group_id"], "relay-a");
     // 非默认成员同样带分组键，既有展示字段原样保留。
-    assert_eq!(metadata["cpx-relay-b/relay-b-mini"]["codex_plus_group"], "jojocodemax");
+    assert_eq!(metadata["cpx-relay-b/relay-b-mini"]["codex_plus_group"], "relaydemo");
     assert_eq!(metadata["cpx-relay-b/relay-b-mini"]["codex_plus_group_id"], "relay-b");
     assert_eq!(
         metadata["cpx-relay-b/relay-b-mini"]["displayName"],
-        "relay-b-mini（jojocodemax）"
+        "relay-b-mini（relaydemo）"
     );
     // modelMetadata 覆盖目录里的全部 slug（只做加法，不新增/删除键）。
     assert_eq!(
@@ -198,7 +198,7 @@ fn catalog_summary_model_metadata_carries_group_identity() {
 fn duplicate_member_entries_do_not_create_duplicate_groups() {
     let aggregate = aggregate(&["relay-a", "relay-a", "relay-b"], "relay-a");
     let settings = settings(
-        vec![member("relay-a", "哈基米 国模"), member("relay-b", "jojocodemax")],
+        vec![member("relay-a", "哈基米 国模"), member("relay-b", "relaydemo")],
         &aggregate,
     );
     let catalog = catalog(&settings, &aggregate);
@@ -276,15 +276,15 @@ fn direct_relay_catalog_gains_no_empty_group() {
 fn group_identity_does_not_disturb_fast_support_handling() {
     let entry = json!({
         "slug": "cpx-relay-b/relay-b-main",
-        "display_name": "relay-b-main（jojocodemax）",
-        "description": "relay-b-main · jojocodemax",
-        "codex_plus_group": "jojocodemax",
+        "display_name": "relay-b-main（relaydemo）",
+        "description": "relay-b-main · relaydemo",
+        "codex_plus_group": "relaydemo",
         "codex_plus_group_id": "relay-b",
         "codex_plus_fast_support": "supported"
     });
     let ui = model_ui_metadata_with_override("cpx-relay-b/relay-b-main", Some(&entry)).unwrap();
 
-    assert_eq!(ui["codex_plus_group"], "jojocodemax");
+    assert_eq!(ui["codex_plus_group"], "relaydemo");
     assert_eq!(ui["codex_plus_group_id"], "relay-b");
     assert!(ui.get("codex_plus_fast_support").is_none(), "{ui}");
     assert_eq!(ui["prioritySupportOverride"], true);
@@ -301,7 +301,7 @@ fn default_member_is_marked_in_catalog_and_summary() {
     let temp = tempfile::tempdir().unwrap();
     let aggregate = aggregate(&["relay-a", "relay-b"], "relay-a");
     let settings = settings(
-        vec![member("relay-a", "哈基米 国模"), member("relay-b", "jojocodemax")],
+        vec![member("relay-a", "哈基米 国模"), member("relay-b", "relaydemo")],
         &aggregate,
     );
 
@@ -337,7 +337,7 @@ fn unset_default_member_publishes_no_default_marker() {
     let temp = tempfile::tempdir().unwrap();
     let aggregate = aggregate(&["relay-a", "relay-b"], "");
     let settings = settings(
-        vec![member("relay-a", "哈基米 国模"), member("relay-b", "jojocodemax")],
+        vec![member("relay-a", "哈基米 国模"), member("relay-b", "relaydemo")],
         &aggregate,
     );
 

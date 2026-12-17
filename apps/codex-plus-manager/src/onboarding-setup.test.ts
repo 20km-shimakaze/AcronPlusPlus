@@ -257,7 +257,7 @@ test("没登录 ChatGPT 时不能测试；去添加供应商或「连接与供�
   assert.match(text(wizard(tree)), /Codex 还没登录 ChatGPT/);
   assert.deepEqual(tones(wizard(tree)), ["todo"]);
   assert.equal(hasButton(wizard(tree), "测试模型请求"), false);
-  button(wizard(tree), "添加供应商").props.onClick();
+  button(wizard(tree), "自定义配置").props.onClick();
   assert.deepEqual(f.added, [1]);
   assert.deepEqual(f.opened, [false], "去别的页面前先收起向导");
   tree = f.render();

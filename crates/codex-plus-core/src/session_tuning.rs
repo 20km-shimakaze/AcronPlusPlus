@@ -1,7 +1,7 @@
 //! Codex 页面「上下文与压缩」（96-context-tuning.js）的后端：把 Codex 原生的会话调优键同步进
-//! Codex++ 的通用配置。
+//! Acron++ 的通用配置。
 //!
-//! 为什么要同步：Codex++ 切换供应商 / 重启时会按「供应商快照 + 通用配置」重写 config.toml，
+//! 为什么要同步：Acron++ 切换供应商 / 重启时会按「供应商快照 + 通用配置」重写 config.toml，
 //! 页面只用 `config/batchWrite` 写进 live 的话，切走时它会被回存进当前供应商的快照、换到别的
 //! 供应商就没了。写进通用配置后：合并时通用配置覆盖快照、回存时同值会被剥掉，于是对所有
 //! 开了「使用通用配置」的供应商一致生效。
@@ -43,7 +43,7 @@ fn key_kind(key: &str) -> Option<KeyKind> {
 
 fn parse_common(text: &str) -> anyhow::Result<DocumentMut> {
     text.parse::<DocumentMut>()
-        .context("通用配置不是合法的 TOML，请先在 Codex++ 管理器「通用配置」里修好")
+        .context("通用配置不是合法的 TOML，请先在 Acron++ 管理器「通用配置」里修好")
 }
 
 fn item_to_json(item: &Item) -> Value {
@@ -155,7 +155,7 @@ pub fn forget_changed_template_copies(
 
 /// `/session-tuning/read`：通用配置里这些键当前的值。
 pub fn read(store: &SettingsStore) -> anyhow::Result<Value> {
-    let settings = store.load().context("读取 Codex++ 设置失败")?;
+    let settings = store.load().context("读取 Acron++ 设置失败")?;
     let doc = parse_common(&settings.relay_common_config_contents)?;
     Ok(state_value(&settings, &doc))
 }
@@ -177,7 +177,7 @@ pub fn write(store: &SettingsStore, payload: &Value) -> anyhow::Result<Value> {
     // 设置文件被别处同时改了（revision 冲突）就重读再来一次。
     let mut last_error = None;
     for _ in 0..2 {
-        let mut settings = store.load().context("读取 Codex++ 设置失败")?;
+        let mut settings = store.load().context("读取 Acron++ 设置失败")?;
         let mut doc = parse_common(&settings.relay_common_config_contents)?;
         for (key, value) in &planned {
             forget_snapshot_copies(&mut settings, &doc, key);
@@ -192,7 +192,7 @@ pub fn write(store: &SettingsStore, payload: &Value) -> anyhow::Result<Value> {
         match store.save(&settings) {
             Ok(()) => {
                 crate::settings::notify_external_settings_change();
-                let saved = store.load().context("保存后读取 Codex++ 设置失败")?;
+                let saved = store.load().context("保存后读取 Acron++ 设置失败")?;
                 let saved_doc = parse_common(&saved.relay_common_config_contents)?;
                 return Ok(state_value(&saved, &saved_doc));
             }

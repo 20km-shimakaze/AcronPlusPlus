@@ -13,7 +13,7 @@ export function managementAgentName(agent: string) {
 }
 export type AgentColumns = { order: string[]; hidden: string[]; shown?: string[] };
 export type AgentColumnSettings = Record<AgentPage, AgentColumns>;
-export const AGENT_COLUMN_KEY = "codex-plus-plus.agent-columns.v1";
+export const AGENT_COLUMN_KEY = "acron-plus-plus.agent-columns.v1";
 export const defaultColumns: AgentColumns = { order: [], hidden: [] };
 
 export function readAgentColumns(raw: string | null): AgentColumnSettings {

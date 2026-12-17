@@ -100,7 +100,7 @@ export function NativeAuthControl({ onRestart, form, onSave }: {
       setRestarting(false);
     }
   };
-  // 提示一次只显示一条，放进卡片里，不再在卡片外面散成几行：未应用的选择 > 错误 > 配置不一致 > 不能重启的原因 > 本地账号要从 Codex++ 启动 > 需要重启。
+  // 提示一次只显示一条，放进卡片里，不再在卡片外面散成几行：未应用的选择 > 错误 > 配置不一致 > 不能重启的原因 > 本地账号要从 Acron++ 启动 > 需要重启。
   const notice: { text: string; tone: "error" | "muted"; role?: "alert" | "status" } | null = pending
     ? {
       text: value === "local"
@@ -175,7 +175,7 @@ export function NativeAuthControl({ onRestart, form, onSave }: {
       {notice ? <p className={notice.tone === "error" ? "native-auth-error native-auth-notice" : "native-auth-pending native-auth-notice"} role={notice.role}>{notice.text}</p> : null}
       {noSavedAccounts ? (
         <p className="native-auth-pending native-auth-notice">
-          {t("尚未保存 ChatGPT 订阅账号；点击页面右上角「添加供应商」登录 ChatGPT 账号后，即可在这里切换使用。")}
+          {t("尚未保存 ChatGPT 订阅账号；在共享供应商的「订阅登录」中登录 ChatGPT 账号后，即可在这里切换使用。")}
         </p>
       ) : null}
     </CxCard>

@@ -12,7 +12,7 @@
 //!       config:
 //!         serverName: "codex-plus-cu"
 //!         transport: stdio
-//!         command: "/…/CodexPlusPlus"
+//!         command: "/…/AcronPlusPlus"
 //!         args: ["--codex-plus-cu-mcp"]
 //! ```
 //!
@@ -40,7 +40,7 @@ use super::RuntimeLocation;
 const BEGIN_TAG: &str = "# >>> codex-plus-computer-use";
 const BEGIN: &str = concat!(
     "# >>> codex-plus-computer-use",
-    "：由 Codex++ 写入与维护，请在 Codex++ 的 Computer Use 页移除，不要手改"
+    "：由 Acron++ 写入与维护，请在 Acron++ 的 Computer Use 页移除，不要手改"
 );
 const END: &str = "# <<< codex-plus-computer-use";
 const PLUGIN: &str = "@deepseek-ai/dsh-mcp-client";
@@ -155,7 +155,7 @@ fn split_block(text: &str) -> anyhow::Result<(String, Option<String>)> {
         return Ok((text.to_string(), None));
     };
     let Some(offset) = lines[start..].iter().position(|line| line.trim_end() == END) else {
-        bail!("补丁层里的 Codex++ 托管块缺少结束标记，未修改");
+        bail!("补丁层里的 Acron++ 托管块缺少结束标记，未修改");
     };
     let end = start + offset;
     let mut block = lines[start..=end].join("\n");
@@ -303,7 +303,7 @@ mod tests {
         let installed = install(Some(USER_PATCH), Some(&runtime()), path).unwrap().unwrap();
         // 模拟换了构建位置：块里的 command 指向旧二进制。
         let command = json(&Value::from(runtime().self_command()));
-        let stale = installed.replace(&command, "\"/old/CodexPlusPlus\"");
+        let stale = installed.replace(&command, "\"/old/AcronPlusPlus\"");
         assert_ne!(stale, installed);
         let rewritten = install(Some(&stale), Some(&runtime()), path).unwrap().unwrap();
         assert_eq!(rewritten.matches(BEGIN_TAG).count(), 1);

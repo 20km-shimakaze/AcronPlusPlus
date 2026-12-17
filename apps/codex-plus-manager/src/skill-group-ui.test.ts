@@ -166,7 +166,7 @@ function createHarness(saved = "{}", shared?: { server: FixtureServer; registry:
   const slots: any[] = [];
   const effects: Array<() => void> = [];
   const cleanups = new Map<number, () => void>();
-  const storage = new Map([["codex-plus-plus.skill-groups.v1", saved]]);
+  const storage = new Map([["acron-plus-plus.skill-groups.v1", saved]]);
   const prompts: Array<string | null> = [];
   const calls: string[] = [];
   const requests: Array<{ command: string; args: Record<string, unknown> }> = [];
@@ -244,7 +244,7 @@ function createHarness(saved = "{}", shared?: { server: FixtureServer; registry:
       if (hooks.mutation) return hooks.mutation(command, args);
       throw new Error(`Unexpected command: ${command}`);
     },
-    ok: (result: { status: string }) => result.status === "ok", SKILL_GROUP_STORAGE_KEY: "codex-plus-plus.skill-groups.v1",
+    ok: (result: { status: string }) => result.status === "ok", SKILL_GROUP_STORAGE_KEY: "acron-plus-plus.skill-groups.v1",
     SKILL_GROUP_PAGE: 50,
     t: (value: string) => value, tf: (value: string, args: any[]) => value.replace(/\{(\d+)\}/g, (_, index) => String(args[Number(index)])),
     aggregateSkillGroupItems, groupSkills, legacySkillCustomGroupName, migrateSkillGroupAssignments, migrateSkillInstanceAssignments, moveSkillGroup, nextSkillGroupSortDirection, readSkillGroupStorage, skillGroupAssignment, skillGroupIdentityKey, skillIdentityKey, sortSkillGroupKeys, sortSkillGroupsByName, customSkillGroupKey,
@@ -330,7 +330,7 @@ function createHarness(saved = "{}", shared?: { server: FixtureServer; registry:
   const activeTab = (name: string) => filters().props.value === tabId(name);
   const search = (value: string) => { find((node) => node.type === "CxToolbar").props.onQuery(value); render(); };
   const drag = (from: string, to: string) => { find((node) => node.type === "DndContext").props.onDragEnd({ active: { id: from }, over: { id: to } }); render(); };
-  const savedState = () => JSON.parse(storage.get("codex-plus-plus.skill-groups.v1")!);
+  const savedState = () => JSON.parse(storage.get("acron-plus-plus.skill-groups.v1")!);
   const unmount = () => { unmounted = true; for (const cleanup of cleanups.values()) cleanup(); cleanups.clear(); };
   const paint = () => { const pending = [...frames.values()]; frames.clear(); pending.forEach(run => run()); };
   const flushTransitions = () => transitions.splice(0).forEach(run => run());
@@ -855,7 +855,7 @@ test("installed groups default open when few and preserve interactions as new gr
   assert.equal(ui.groupHead("repo:a/repo").props["aria-expanded"], false);
   ui.selectTab("发现"); ui.selectTab("已安装");
   assert.equal(ui.groupHead("repo:a/repo").props["aria-expanded"], false);
-  const reopened = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const reopened = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   reopened.render(); await tick(); reopened.render();
   assert.equal(reopened.activeTab("已安装"), true);
   assert.equal(reopened.groupHead("custom:Renamed").props["aria-expanded"], false);
@@ -2005,7 +2005,7 @@ test("filtered batch survives page remount and changes only visible Skills", asy
   ui.groupSelect("repo:a/repo", "codex").props.onChange(true);
   await tick();
   ui.unmount();
-  const reopened = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"), { server: ui.server, registry: ui.registry, cache: ui.cache });
+  const reopened = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"), { server: ui.server, registry: ui.registry, cache: ui.cache });
   reopened.render(); await tick(); reopened.render(); reopened.selectTab("已安装");
   assert.equal(reopened.groupSelect("repo:a/repo", "codex").props.busy, true);
   assert.equal(reopened.groupSelect("repo:a/repo", "claude").props.busy, false);
@@ -2055,7 +2055,7 @@ test("shared IDs support independent choices while retaining legacy assignments 
   assert.equal(ui.group("builtin").props.group.items.length, 1);
   assert.ok(!ui.order().includes("repo:a/repo"));
 
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.server.skills = [...ui.server.skills].reverse();
   restored.render(); await tick(); restored.render(); restored.selectTab("已安装");
   assert.equal(restored.group("builtin").props.group.items.length, 1);
@@ -2074,7 +2074,7 @@ test("shared IDs support independent choices while retaining legacy assignments 
   assert.equal(restored.group("custom:Manual").props.group.items.length, 1);
   assert.deepEqual(restored.savedState().assignments, { shared: "Manual" });
 
-  const afterDelete = createHarness(restored.storage.get("codex-plus-plus.skill-groups.v1"));
+  const afterDelete = createHarness(restored.storage.get("acron-plus-plus.skill-groups.v1"));
   afterDelete.server.skills = [...restored.server.skills];
   afterDelete.render(); await tick(); afterDelete.render(); afterDelete.selectTab("已安装");
   assert.equal(afterDelete.group("repo:a/repo").props.group.items.length, 1);
@@ -2102,7 +2102,7 @@ test("repository groups hide after their items move, while their sort order is r
   ui.search("alpha");
   assert.deepEqual(ui.order(), ["custom:Manual"]);
   ui.search("");
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.render(); await tick(); restored.render(); restored.selectTab("已安装");
   assert.ok(!restored.order().includes("repo:a/repo"));
   assert.equal(restored.group("custom:Manual").props.group.items.length, 1);
@@ -2175,7 +2175,7 @@ test("configured empty repositories hide in installed view but remain sortable i
   assert.deepEqual(ui.order(), ["repo:z/empty", "repo:a/empty"]);
   assert.equal(ui.savedState().sortDirection, null);
 
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.server.skills = ui.server.skills;
   restored.server.repos = ui.server.repos;
   restored.server.repoCounts = ui.server.repoCounts;
@@ -2261,7 +2261,7 @@ test("new assignments for duplicate IDs without legacy settings affect only one 
   assert.equal(ui.group("repo:z/repo").props.group.items.length, 1);
   assert.equal(ui.group("custom:Manual").props.group.items.length, 1);
   assert.deepEqual(ui.savedState().assignments, {});
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.server.skills = [...ui.server.skills].reverse();
   restored.render(); await tick(); restored.render(); restored.selectTab("已安装");
   assert.equal(restored.group("repo:z/repo").props.group.items.length, 1);
@@ -2298,7 +2298,7 @@ test("empty custom groups stay on the installed tab and survive reload", async (
   assert.ok(ui.order().includes("custom:Empty"));
   assert.equal(ui.group("builtin").props.disabled, true);
   assert.equal(ui.group("user").props.disabled, true);
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.render(); await tick(); restored.render();
   assert.ok(restored.order().includes("custom:New"));
   assert.deepEqual(ui.calls, ["list_installed_skills", "refresh_skill_catalog"]);
@@ -2314,7 +2314,7 @@ test("sort, reload and manual drag preserve the full order and pinned groups", a
   ui.sort().props.onClick(); ui.render();
   assert.deepEqual(ui.order(), ["builtin", "user", "repo:z/repo", "custom:middle", "repo:a/repo"]);
   assert.equal(ui.savedState().sortDirection, "desc");
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.render(); await tick(); restored.render(); restored.selectTab("已安装");
   assert.deepEqual(restored.order(), ui.order());
   assert.equal(restored.sort().children[0].type, "ArrowDownZA");
@@ -2323,7 +2323,7 @@ test("sort, reload and manual drag preserve the full order and pinned groups", a
   restored.drag("repo:a/repo", "repo:z/repo");
   assert.deepEqual(restored.order(), ["builtin", "user", "repo:a/repo", "repo:z/repo", "custom:middle"]);
   assert.equal(restored.savedState().sortDirection, null);
-  const dragged = createHarness(restored.storage.get("codex-plus-plus.skill-groups.v1"));
+  const dragged = createHarness(restored.storage.get("acron-plus-plus.skill-groups.v1"));
   dragged.render(); await tick(); dragged.render(); dragged.selectTab("已安装");
   assert.deepEqual(dragged.order(), restored.order());
   assert.equal(dragged.sort().children[0].type, "ArrowDownUp");
@@ -2349,7 +2349,7 @@ test("an active name direction also sorts groups created after restoring it", as
   ui.render();
   assert.deepEqual(ui.order().slice(0, 3), ["builtin", "user", "custom:zzzz"]);
   assert.equal(ui.savedState().sortDirection, "desc");
-  const restored = createHarness(ui.storage.get("codex-plus-plus.skill-groups.v1"));
+  const restored = createHarness(ui.storage.get("acron-plus-plus.skill-groups.v1"));
   restored.render(); await tick(); restored.render(); restored.selectTab("已安装");
   assert.deepEqual(restored.order(), ui.order());
 });

@@ -48,7 +48,7 @@ function marketScriptRepository(homepage: string) {
 /// 「启动急救」页：把所有能让 Codex 恢复启动 / 恢复正常显示的开关放在一处——
 /// 增强总开关（关掉后 Codex 不再注入，没法在 Codex 里再打开）、总开关关掉后仍生效的独立模式补丁、
 /// 本地拓展总开关与「下次启动跳过拓展」、恢复默认皮肤。其余内置拓展的开关、语音输入与下一步建议的
-/// 服务配置都只在 Codex 里的 Codex++ 设置页里改。旧的 dreamSkin 路由也落到这一页。
+/// 服务配置都只在 Codex 里的 Acron++ 设置页里改。旧的 dreamSkin 路由也落到这一页。
 export function EnhanceScreen({
   dirty,
   form,
@@ -176,7 +176,7 @@ export function EnhanceScreen({
         <div className="feature-toggle cx-enhance-moved" data-enhance-moved="codex">
           <span>
             <strong>{t("Codex 打不开或显示异常时在这里处理")}</strong>
-            <small>{t("这里只放能让 Codex 恢复启动的开关；各项内置拓展的开关在 Codex 左侧栏的「Codex++」设置页里。")}</small>
+            <small>{t("这里只放能让 Codex 恢复启动的开关；各项内置拓展的开关在 Codex 左侧栏的「Acron++」设置页里。")}</small>
           </span>
         </div>
       </CxCard>
@@ -257,7 +257,7 @@ export function EnhanceScreen({
           />
         </CxCard>
       </CxSection>
-      {/* 皮肤的界面已移到 Codex 里（Codex++ → 设置 → 皮肤，见 96-dream-skin-page.js），这里只留恢复默认皮肤。 */}
+      {/* 皮肤的界面已移到 Codex 里（Acron++ → 设置 → 皮肤，见 96-dream-skin-page.js），这里只留恢复默认皮肤。 */}
       <CxSection className="enhance-skin-section" id="enhance-group-skin" title={t("皮肤")}>
         <CxCard>
           <CxRow
@@ -265,7 +265,7 @@ export function EnhanceScreen({
             detail={<span role="status">{tf("当前主题：{0}", [themeName])}</span>}
             icon={<CxStatusIcon tone={skinActive ? "ok" : "off"}><Palette /></CxStatusIcon>}
             title={t("当前皮肤")}
-            tooltip={t("皮肤已移到 Codex 里：打开 Codex 左侧的 Codex++ → 设置 → 皮肤，可以换主题、装社区和市场主题、编辑主题。")}
+            tooltip={t("皮肤已移到 Codex 里：打开 Codex 左侧的 Acron++ → 设置 → 皮肤，可以换主题、装社区和市场主题、编辑主题。")}
           />
           <CxRow
             detail={t("皮肤让 Codex 显示异常或打不开时使用：关掉皮肤并清掉当前窗口里的皮肤，主题库不受影响；重启 Codex 后完整生效。")}
@@ -385,7 +385,7 @@ export function UserScriptsScreen({ host, onHostChange, settings, market, onOpen
   const [communityRefreshNonce, setCommunityRefreshNonce] = useState(0);
   const [codexPane, setPane] = useState<"market" | "local" | "mine" | "dsh">("market");
   // Claude 下「已安装」里两类一起列：装在页面扩展目录里的（页面扩展和拓展包，格式和扩展市场与 ClaudeMom 相同），
-  // 和 Codex++ 拓展目录里适配 Claude 的拓展包（同一个包也给 Codex 用，开关各管各的）。
+  // 和 Acron++ 拓展目录里适配 Claude 的拓展包（同一个包也给 Codex 用，开关各管各的）。
   const [claudePane, setClaudePane] = useState<"installed" | "market">("installed");
   // Claude 页面回报的各拓展加载结果，按脚本 key。
   const [claudeStatus, setClaudeStatus] = useState<Record<string, ClaudePageStatus>>({});
@@ -608,7 +608,7 @@ export function UserScriptsScreen({ host, onHostChange, settings, market, onOpen
       {/* 顶部最多一条状态提示：整体关闭优先，其次是「下次启动跳过」。 */}
       {pane === "page" || (!codexHost && !scripts.length) ? null : inventory && !localEnabled ? (
         <CxBanner
-          detail={codexHost ? t("拓展开着，但「启用本地拓展」整体开关关着，暂不注入") : t("打开后，Codex++ 拓展目录里适配 Claude 的拓展包才会进 Claude")}
+          detail={codexHost ? t("拓展开着，但「启用本地拓展」整体开关关着，暂不注入") : t("打开后，Acron++ 拓展目录里适配 Claude 的拓展包才会进 Claude")}
           icon={<PowerOff />}
           title={codexHost ? t("本地拓展已整体关闭") : t("Claude 拓展已关闭")}
           tone="warn"
@@ -667,12 +667,12 @@ export function UserScriptsScreen({ host, onHostChange, settings, market, onOpen
       ) : (
         <div className="ext-market-shelves">
           {enabledScripts.length ? (
-            <CxSection className="ext-market-shelf" count={enabledScripts.length} title={codexHost ? t("已启用") : t("Codex++ 拓展包")}>
+            <CxSection className="ext-market-shelf" count={enabledScripts.length} title={codexHost ? t("已启用") : t("Acron++ 拓展包")}>
               <div className="ext-market-grid">{enabledScripts.map((script) => scriptRow(script))}</div>
             </CxSection>
           ) : null}
           {idleScripts.length ? (
-            <CxSection className="ext-market-shelf" count={idleScripts.length} title={codexHost ? t("未启用") : t("Codex++ 拓展包 · 未启用")}>
+            <CxSection className="ext-market-shelf" count={idleScripts.length} title={codexHost ? t("未启用") : t("Acron++ 拓展包 · 未启用")}>
               <div className="ext-market-grid">{idleScripts.map((script) => scriptRow(script))}</div>
             </CxSection>
           ) : null}
@@ -764,7 +764,7 @@ function MarketScriptCard({
       footMeta={script.author || t("用户")}
       footVersion={script.version}
       icon={icon}
-      link={script.homepage ? { url: script.homepage, text: isGitHubHomepage ? tf("在 GitHub 上支持作者：{0}", [script.name]) : t("主页") } : null}
+      link={script.homepage ? { url: script.homepage, text: isGitHubHomepage ? tf("GitHub 仓库：{0}", [script.name]) : t("主页") } : null}
       subtitle={script.homepage ? script.homepage.replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "") : (script.author || script.id)}
       meta={meta}
       name={script.name}
@@ -884,7 +884,7 @@ type ExtensionCreatorStatus = {
 };
 
 /// 「对话造拓展」：把拓展创作 MCP 接入 Codex 后，用户在 Codex 对话里描述需求，agent 直接写出拓展并热重载。
-/// 拓展页顶部的理念：Codex++ 的增强能力都以拓展的形式开放，下面列出拓展能改到的地方（放在悬停里）。
+/// 拓展页顶部的理念：Acron++ 的增强能力都以拓展的形式开放，下面列出拓展能改到的地方（放在悬停里）。
 const extensionCapabilities = [
   "界面与页面", "斜杠命令", "消息与面板", "模型工具", "Codex 钩子", "网关中间件", "常驻后台", "会话历史", "拓展间服务", "多语言",
 ] as const;
@@ -894,15 +894,15 @@ function ExtensionsHero({ host, onHostChange, onOpenPluginMarket }: { host: Exte
   const hosts = ["codex", "claude"] as const;
   return (
     <section className="ext-hero" aria-label={t("万物皆拓展")}>
-      <p className="ext-hero-lead" title={host === "codex" ? `${t("Codex++ 构建于万物皆拓展的架构之上：界面、命令、模型能用的工具、agent 循环的钩子、发往模型的请求与回复，都能由拓展接管。在 Codex 对话里说一句，就能造一个属于自己的拓展。")}\n${extensionCapabilities.map((label) => t(label)).join(" · ")}` : undefined}>
+      <p className="ext-hero-lead" title={host === "codex" ? `${t("Acron++ 构建于万物皆拓展的架构之上：界面、命令、模型能用的工具、agent 循环的钩子、发往模型的请求与回复，都能由拓展接管。在 Codex 对话里说一句，就能造一个属于自己的拓展。")}\n${extensionCapabilities.map((label) => t(label)).join(" · ")}` : undefined}>
         {host === "codex"
           ? t("界面、命令、工具、钩子、模型请求都能由拓展接管；在 Codex 对话里说一句就能造一个。")
-          : t("往 Claude 页面里加 js / css 的页面扩展，格式和扩展市场与 ClaudeMom 相同；也能给 Claude Code 装适配它的 Codex++ 拓展。")}
+          : t("往 Claude 页面里加 js / css 的页面扩展，格式和扩展市场与 ClaudeMom 相同；也能给 Claude Code 装适配它的 Acron++ 拓展。")}
         {/* 和 Codex 官方插件分开：一句话里带个链接，不再单独占一行。 */}
         {onOpenPluginMarket ? (
           <>
             {" "}
-            <button className="cx-link" onClick={onOpenPluginMarket} title={t("这里是 Codex++ 拓展；Codex 官方目录里的插件在「Codex 插件」页。")} type="button">{t("官方插件在「Codex 插件」")}</button>
+            <button className="cx-link" onClick={onOpenPluginMarket} title={t("这里是 Acron++ 拓展；Codex 官方目录里的插件在「Codex 插件」页。")} type="button">{t("官方插件在「Codex 插件」")}</button>
           </>
         ) : null}
       </p>
@@ -977,7 +977,7 @@ function localizedPackageText(
   return fallback;
 }
 
-/// 本地拓展列表底部的内置拓展摘要：Codex++ 自带的功能都是内置拓展，开关与参数统一在 Codex 里的 Codex++ 设置页管理，
+/// 本地拓展列表底部的内置拓展摘要：Acron++ 自带的功能都是内置拓展，开关与参数统一在 Codex 里的 Acron++ 设置页管理，
 /// 这里只给个数和被顶替的项（只读，不可点），免得两处各有一套开关。
 function BuiltinExtensionsSummary({ builtins }: { builtins: BuiltinExtension[] }) {
   const enabled = builtins.filter((builtin) => builtin.enabled && !builtin.replacedBy).length;
@@ -989,10 +989,10 @@ function BuiltinExtensionsSummary({ builtins }: { builtins: BuiltinExtension[] }
           badges={<CxBadge tone={enabled ? "ok" : "neutral"}>{tf("已启用 {0} / 共 {1} 项", [String(enabled), String(builtins.length)])}</CxBadge>}
           detail={replaced.length
             ? tf("已被顶替：{0}", [replaced.map((builtin) => `${t(builtin.name)} → ${String(builtin.replacedBy).replace(/^user:/, "")}`).join("、")])
-            : t("Codex++ 自带的功能，开关与参数在 Codex 里的「Codex++」设置页管理")}
+            : t("Acron++ 自带的功能，开关与参数在 Codex 里的「Acron++」设置页管理")}
           icon={<Blocks />}
           title={t("内置拓展")}
-          tooltip={tf("Codex++ 自带的功能都是内置拓展：已启用 {0} / 共 {1} 项。可以被声明 replaces 的拓展顶替。", [String(enabled), String(builtins.length)])}
+          tooltip={tf("Acron++ 自带的功能都是内置拓展：已启用 {0} / 共 {1} 项。可以被声明 replaces 的拓展顶替。", [String(enabled), String(builtins.length)])}
         />
       </CxCard>
     </CxSection>

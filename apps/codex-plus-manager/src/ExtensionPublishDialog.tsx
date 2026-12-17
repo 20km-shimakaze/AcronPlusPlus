@@ -141,7 +141,7 @@ export function ExtensionPublishDialog({ id, onClose, onOpenUrl, onPublished }: 
                 ))}
               </div>
               {report.gh.ready ? (
-                <p className="community-ext-dialog-section">{tf("将以 GitHub 账号 {0} 发布为公开仓库，打上 codexpp-extension 标签，其他 Codex++ 用户能在「社区拓展」里看到并安装。", [report.gh.account ?? ""])}</p>
+                <p className="community-ext-dialog-section">{tf("将以 GitHub 账号 {0} 发布为公开仓库，打上 codexpp-extension 标签，其他 Acron++ 用户能在「社区拓展」里看到并安装。", [report.gh.account ?? ""])}</p>
               ) : (
                 <div className="community-ext-dialog-warning">
                   {tf("还不能发布：{0}", [t(report.gh.message ?? "")])}

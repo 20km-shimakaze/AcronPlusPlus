@@ -80,7 +80,7 @@ pub fn apply_page_settings(settings: &mut BackendSettings, patch: &Value) -> any
                 bail!("{key} 必须是开关值");
             }
         } else {
-            bail!("不能在 Codex 里修改 {key}，请到 Codex++ 管理工具里改");
+            bail!("不能在 Codex 里修改 {key}，请到 Acron++ 管理工具里改");
         }
     }
     for (key, value) in patch {

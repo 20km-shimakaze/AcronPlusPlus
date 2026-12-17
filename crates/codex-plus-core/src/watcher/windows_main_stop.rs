@@ -22,7 +22,7 @@ struct StopContext {
     owner: StopProcessOwner,
     app_data: String,
     owned_debug_port: Option<u16>,
-    /// Codex++ 多开实例的用户数据根目录（已归一化）。落在其下的进程是多开窗口，不是主实例，
+    /// Acron++ 多开实例的用户数据根目录（已归一化）。落在其下的进程是多开窗口，不是主实例，
     /// 直接跳过，不能当成「用户数据目录不一致的主进程」拒绝停止（#3160）。
     isolated_user_data_roots: Vec<String>,
 }
@@ -75,7 +75,7 @@ pub fn stop_windows_main_codex_processes_with_args_and_wait(
 }
 
 /// 同 [`stop_windows_main_codex_processes_with_args_and_wait`]；`isolated_user_data_roots` 是
-/// Codex++ 多开实例的用户数据根目录，用户数据落在其下的 Codex 进程是多开窗口，不参与主实例停止。
+/// Acron++ 多开实例的用户数据根目录，用户数据落在其下的 Codex 进程是多开窗口，不参与主实例停止。
 #[cfg(windows)]
 pub fn stop_windows_main_codex_processes_excluding_and_wait(
     expected_executable: &Path,
@@ -741,7 +741,7 @@ fn classify_target(facts: &ProcessFacts, context: &StopContext) -> Result<Target
         .as_deref()
         .is_some_and(|user_data| under_isolated_root(user_data, &context.isolated_user_data_roots))
     {
-        return Ok(TargetClassification::Irrelevant("Codex++ 多开实例"));
+        return Ok(TargetClassification::Irrelevant("Acron++ 多开实例"));
     }
     if environment
         .agent_run_id
@@ -1221,7 +1221,7 @@ mod tests {
     #[test]
     fn multi_instance_windows_are_skipped_instead_of_blocking_main_stop() {
         // #3160：主 Codex 没在跑，只开着一个多开窗口。
-        const MULTI_ROOT: &str = r"C:\Users\test\AppData\Local\CodexPlusPlus\multi";
+        const MULTI_ROOT: &str = r"C:\Users\test\AppData\Local\AcronPlusPlus\multi";
         let events = Rc::new(RefCell::new(Vec::new()));
         let mut isolated = context(None);
         isolated.isolated_user_data_roots = isolated_roots(&[
@@ -1236,7 +1236,7 @@ mod tests {
         for multi in [by_argument.clone(), by_environment] {
             assert_eq!(
                 classify_target(&multi, &isolated).unwrap(),
-                TargetClassification::Irrelevant("Codex++ 多开实例")
+                TargetClassification::Irrelevant("Acron++ 多开实例")
             );
         }
         // 只有多开窗口：按「没有在运行」处理，不报安全校验失败。

@@ -1,7 +1,7 @@
 <!-- 独立设计预览稿。确认采用前不替换 README.md；图片路径按仓库根目录组织。 -->
 
 <p align="center">
-  <img src="docs/images/readme-preview/hero.svg" alt="Codex++ — 让 Codex 更顺手。供应商与模型、工作流增强、拓展与个性化。" width="100%">
+  <img src="docs/images/readme-preview/hero.svg" alt="Acron++ — 让 Codex 更顺手。供应商与模型、工作流增强、拓展与个性化。" width="100%">
 </p>
 
 <p align="center">
@@ -10,101 +10,37 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BigPizzaV3/CodexPlusPlus/releases"><img src="https://img.shields.io/github/v/release/BigPizzaV3/CodexPlusPlus?style=flat-square&amp;color=7387ff&amp;label=release" alt="最新版本"></a>
-  <a href="https://github.com/BigPizzaV3/CodexPlusPlus/stargazers"><img src="https://img.shields.io/github/stars/BigPizzaV3/CodexPlusPlus?style=flat-square&amp;color=e8b86d" alt="GitHub Stars"></a>
+  <a href="https://github.com/20km-shimakaze/AcronPlusPlus/releases"><img src="https://img.shields.io/github/v/release/20km-shimakaze/AcronPlusPlus?style=flat-square&amp;color=7387ff&amp;label=release" alt="最新版本"></a>
+  <a href="https://github.com/20km-shimakaze/AcronPlusPlus/stargazers"><img src="https://img.shields.io/github/stars/20km-shimakaze/AcronPlusPlus?style=flat-square&amp;color=e8b86d" alt="GitHub Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-838da8?style=flat-square" alt="许可证 AGPL-3.0-only"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-838da8?style=flat-square" alt="支持 Windows 和 macOS">
   <img src="https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri-838da8?style=flat-square" alt="使用 Rust 与 Tauri 构建">
 </p>
 
 <p align="center">
-  <a href="https://github.com/BigPizzaV3/CodexPlusPlus/releases"><strong>下载最新版 ↗</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/20km-shimakaze/AcronPlusPlus/releases"><strong>下载最新版 ↗</strong></a> &nbsp; · &nbsp;
   <a href="#快速上手">快速上手</a> &nbsp; · &nbsp;
   <a href="#功能一览">功能一览</a> &nbsp; · &nbsp;
-  <a href="https://github.com/BigPizzaV3/CodexPlusPlus/issues">反馈问题</a> &nbsp; · &nbsp;
+  <a href="https://github.com/20km-shimakaze/AcronPlusPlus/issues">反馈问题</a> &nbsp; · &nbsp;
   <a href="README_EN.md">English</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/readme-preview/manager-enhancements.png" alt="Codex++ 管理工具：集中管理模型、会话、输入体验和挂件设置" width="100%">
+  <img src="docs/images/readme-preview/manager-enhancements.png" alt="Acron++ 管理工具：集中管理模型、会话、输入体验和挂件设置" width="100%">
   <br><sub>从供应商配置到界面增强，一个管理工具就够了。</sub>
 </p>
 
-Codex++ 是面向 OpenAI Codex / ChatGPT 桌面应用的外部启动器与管理工具，通过 CDP 与本地辅助服务提供供应商切换、协议转换、会话管理和界面增强。它不修改官方应用的 `app.asar`，也不向安装目录写入补丁文件。
+Acron++ 是面向 OpenAI Codex / ChatGPT 桌面应用的外部启动器与管理工具，通过 CDP 与本地辅助服务提供供应商切换、协议转换、会话管理和界面增强。它不修改官方应用的 `app.asar`，也不向安装目录写入补丁文件。
 
 ## 交流与支持
 
-遇到问题请通过 [GitHub Issues](https://github.com/BigPizzaV3/CodexPlusPlus/issues) 提交，附上系统、Codex++ 版本、复现步骤与已脱敏的日志。欢迎分享拓展、主题和使用经验。
+遇到问题请通过 [GitHub Issues](https://github.com/20km-shimakaze/AcronPlusPlus/issues) 提交，附上系统、Acron++ 版本、复现步骤与已脱敏的日志。欢迎分享拓展、主题和使用经验。
 
 <p align="center">
   <a href="https://qm.qq.com/q/FFDPFRneA">QQ 交流 5 群 · 1140387985</a>（前四群已满） &nbsp; · &nbsp;
-  <a href="https://t.me/CodexPlusPlus">Telegram 频道</a> &nbsp; · &nbsp;
+  <a href="https://t.me/AcronPlusPlus">Telegram 频道</a> &nbsp; · &nbsp;
   <a href="https://linux.do">LINUX DO</a>
 </p>
-
-## 感谢赞助商
-
-感谢以下赞助商对项目的支持。服务范围、价格与活动以各平台官网说明为准。
-
-<p align="center">
-  <a href="https://jojocode.com/">
-    <img src="docs/images/readme-preview/jojo-banner-v3.png" alt="JOJO Code 赞助横幅" width="800">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://jojocode.com/"><strong>JOJO Code</strong></a><br>
-  JOJO Code 提供稳定、价格合理的 API 中转服务，支持 GPT-6.1、GPT-6、Fable 5.1、Claude Opus 5.5 等模型与图像能力，适合日常开发、团队协作和长期项目工作流。
-</p>
-
-<table>
-  <tr>
-    <th width="180">🏆 赞助商 🏆</th>
-    <th>介绍</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://jojocode.com/">
-        <img src="docs/images/readme-preview/jojo-banner-v3.png" alt="JOJO Code" height="80">
-      </a>
-    </td>
-    <td><a href="https://jojocode.com/"><strong>JOJO Code</strong></a><br>JOJO Code 提供稳定、价格合理的 API 中转服务，支持 GPT-6.1、GPT-6、Fable 5.1、Claude Opus 5.5 等模型与图像能力，适合日常开发、团队协作和长期项目工作流。</td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://apikey.fan/register?aff=CODEX">
-        <img src="docs/images/sponsor-apikey-fun.png" alt="APIKEY.FUN" height="80">
-      </a>
-    </td>
-    <td><a href="https://apikey.fan/register?aff=CODEX"><strong>APIKEY.FUN</strong></a><br>感谢 APIKEY.FUN 赞助了本项目！APIKEY.FUN 是一家致力于提供开放、稳定、高性价比的全球主流大模型的 AI 中转站。平台支持 Claude、OpenAI、Gemini 等热门模型的 API 中转服务，价格低至官方原价的 7%。通过专属链接<a href="https://apikey.fan/register?aff=CODEX">注册 APIKEY</a>，可享受最高充值永久 95 折优惠。</td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://runapi.host/register?aff=AWJq">
-        <img src="docs/images/sponsor-runapi.png" alt="RunAPI" width="150">
-      </a>
-    </td>
-    <td><a href="https://runapi.host/register?aff=AWJq"><strong>RunAPI</strong></a><br>RunAPI 是高效稳定的 API 聚合平台，一个 API Key 即可访问 OpenAI、Claude、Gemini、DeepSeek、Grok 等 150+ 主流模型，低至 1 折，兼容 Claude Code、OpenClaw 等工具。</td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://api.fenno.ai/s/ZZM7">
-        <img src="docs/images/sponsor-fenno-ai.png" alt="FennoAI" width="170">
-      </a>
-    </td>
-    <td><a href="https://api.fenno.ai/s/ZZM7"><strong>FennoAI</strong></a><br>FennoAI 是一家稳定、高效的 API 中转服务商，目前主要提供 Codex 中转服务，兼容 OpenAI 及 Anthropic 协议，可灵活接入 Codex、Claude Code、OpenCode 等主流编程工具，稳定支撑千亿 Token/日的企业级调用需求，支持国内及海外主体公对公结算、开票。通过<a href="https://api.fenno.ai/s/ZZM7">专属链接</a>购买订阅，仅需 1.99 美元即可获得价值 50 美元的 Coding Plan 额度；邀请好友购买最高可获得 20% 返佣。</td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://s.qiniu.com/7zUJri">
-        <img src="docs/images/sponsor-qiniu-ai.png" alt="七牛云" width="170">
-      </a>
-    </td>
-    <td><a href="https://s.qiniu.com/7zUJri"><strong>七牛云</strong></a><br>感谢七牛云 AI 赞助本项目！七牛云 AI 是七牛云（02567.HK）旗下企业级大模型 MaaS 平台，可一站式调用全球 150 多个主流模型，兼容全球主流模型厂商协议，覆盖文本、图像、音频、视频、文件处理等全模态能力，服务超过 169 万企业及开发者用户。企业用户可免费领取 1200 万 Token，邀请好友最高可获得百亿 Token。</td>
-  </tr>
-</table>
-
-想支持项目或展示品牌？[联系维护者](mailto:sponsor@codexpp.cc)。
 
 ## 功能一览
 
@@ -176,7 +112,7 @@ Codex++ 是面向 OpenAI Codex / ChatGPT 桌面应用的外部启动器与管理
 
 1. 打开管理器「Codex 增强 → 常用增强」，开启增强总开关与「原生 Fast 强制解锁」（默认关闭）。
 2. 确认模型已声明 Fast 服务等级；需要手动配置时，在「供应商配置」中打开对应模型的配置，设置「Fast（priority）支持」，保存模型与供应商。
-3. 保存增强设置，从 Codex++ 重新启动 Codex，再打开模型或推理强度菜单，选择 **⚡ Fast**；需要恢复时选择 **Standard**。
+3. 保存增强设置，从 Acron++ 重新启动 Codex，再打开模型或推理强度菜单，选择 **⚡ Fast**；需要恢复时选择 **Standard**。
 
 实际可用性、提速效果与计费由供应商决定，开启此功能不会让所有模型自动提速。关闭选项并重启 Codex 即可恢复原生身份判断。
 
@@ -185,10 +121,10 @@ Codex++ 是面向 OpenAI Codex / ChatGPT 桌面应用的外部启动器与管理
 从拓展市场发现社区脚本，为工作区添加用量面板、模型选择器、提示词优化等工具。你可以按需安装、启停，也可以编写自己的脚本。
 
 <p align="center">
-  <img src="docs/images/readme-preview/extension-market.png" alt="Codex++ 拓展市场：浏览社区脚本和工作流工具" width="100%">
+  <img src="docs/images/readme-preview/extension-market.png" alt="Acron++ 拓展市场：浏览社区脚本和工作流工具" width="100%">
 </p>
 
-这里的「拓展」是 Codex++ 用户脚本，与 Codex 官方插件市场是两个入口。社区脚本的服务配置和使用要求以各自说明为准。开发说明见 [用户脚本热重载](docs/user-script-reload.md)。
+这里的「拓展」是 Acron++ 用户脚本，与 Codex 官方插件市场是两个入口。社区脚本的服务配置和使用要求以各自说明为准。开发说明见 [用户脚本热重载](docs/user-script-reload.md)。
 
 ### 认真工作，也可以有点趣味
 
@@ -204,15 +140,15 @@ Agent 桌宠默认关闭，可在管理器「Agent 桌宠」页开启，目前�
 
 ### 1. 下载适合你的安装包
 
-前往 [GitHub Releases](https://github.com/BigPizzaV3/CodexPlusPlus/releases)，选择对应平台与架构：
+前往 [GitHub Releases](https://github.com/20km-shimakaze/AcronPlusPlus/releases)，选择对应平台与架构：
 
 | 你的设备 | 安装包 |
 | --- | --- |
-| Windows · x64 | `CodexPlusPlus-*-windows-x64-setup.exe` |
-| macOS · Apple Silicon | `CodexPlusPlus-*-macos-arm64.dmg` |
-| macOS · Intel | `CodexPlusPlus-*-macos-x64.dmg` |
+| Windows · x64 | `AcronPlusPlus-*-windows-x64-setup.exe` |
+| macOS · Apple Silicon | `AcronPlusPlus-*-macos-arm64.dmg` |
+| macOS · Intel | `AcronPlusPlus-*-macos-x64.dmg` |
 
-Codex++ 配合官方桌面应用使用，首次启动前请确认本机已安装对应的 Codex / ChatGPT 应用。
+Acron++ 配合官方桌面应用使用，首次启动前请确认本机已安装对应的 Codex / ChatGPT 应用。
 
 ### 2. 打开管理工具，完成配置
 
@@ -220,14 +156,14 @@ Codex++ 配合官方桌面应用使用，首次启动前请确认本机已安装
 
 | 入口 | 用来做什么 |
 | --- | --- |
-| **Codex++ 管理工具** | 检查应用路径与运行状态，配置供应商、模型和增强功能，管理更新与诊断。 |
-| **Codex++** | 静默启动官方桌面应用，并加载已保存的供应商与增强配置。 |
+| **Acron++ 管理工具** | 检查应用路径与运行状态，配置供应商、模型和增强功能，管理更新与诊断。 |
+| **Acron++** | 静默启动官方桌面应用，并加载已保存的供应商与增强配置。 |
 
-首次使用先打开 **Codex++ 管理工具**，确认应用路径，再选择供应商模式，按需开启增强功能并保存。
+首次使用先打开 **Acron++ 管理工具**，确认应用路径，再选择供应商模式，按需开启增强功能并保存。
 
-### 3. 从 Codex++ 入口开始工作
+### 3. 从 Acron++ 入口开始工作
 
-从 **Codex++** 启动桌面应用。依赖注入脚本的设置通常需要保存后重启 Codex++ 才会生效。
+从 **Acron++** 启动桌面应用。依赖注入脚本的设置通常需要保存后重启 Acron++ 才会生效。
 
 所有界面增强均可单独关闭；关闭增强总开关后，仍可使用供应商与启动管理能力。后续可在管理工具的「关于」页检查并启动更新。
 
@@ -254,16 +190,16 @@ your-model[200K]
 another-model[128000]
 ```
 
-支持 `1M`、`200K` 或纯数字。Codex++ 会生成独立的 `model_catalog_json`，让 Codex 按当前模型使用对应窗口；请按实际供应商能力填写。未指定后缀的模型继续使用供应商级上下文配置。
+支持 `1M`、`200K` 或纯数字。Acron++ 会生成独立的 `model_catalog_json`，让 Codex 按当前模型使用对应窗口；请按实际供应商能力填写。未指定后缀的模型继续使用供应商级上下文配置。
 
 切换供应商时会先保存当前配置，再写入目标配置。API Key 保存在本机，提交反馈前请隐藏密钥与认证信息。
 
 ## 常见问题
 
 <details>
-  <summary><strong>启动后，为什么没有 Codex++ 菜单？</strong></summary>
+  <summary><strong>启动后，为什么没有 Acron++ 菜单？</strong></summary>
 
-确认从 **Codex++** 入口启动。打开管理工具的「安装维护」与「关于」页面，检查应用路径、启动状态和诊断日志。
+确认从 **Acron++** 入口启动。打开管理工具的「安装维护」与「关于」页面，检查应用路径、启动状态和诊断日志。
 
 </details>
 
@@ -277,7 +213,7 @@ another-model[128000]
 <details>
   <summary><strong>增强功能可以关闭吗？官方应用更新后还能用吗？</strong></summary>
 
-可以分别关闭，也可以关闭增强总开关。Codex++ 依赖官方桌面应用的页面结构、CDP 和本地数据格式；官方应用更新后，部分功能可能需要跟随适配。修改供应商配置或会话数据前，请保留备份。
+可以分别关闭，也可以关闭增强总开关。Acron++ 依赖官方桌面应用的页面结构、CDP 和本地数据格式；官方应用更新后，部分功能可能需要跟随适配。修改供应商配置或会话数据前，请保留备份。
 
 </details>
 
@@ -290,7 +226,7 @@ another-model[128000]
 | --- | --- |
 | Codex 配置与登录状态 | `~/.codex/config.toml`、`~/.codex/auth.json` |
 | 本地数据库 | 优先 `~/.codex/sqlite/*.db`，旧版回退 `~/.codex/state_5.sqlite` |
-| Codex++ 状态与日志 | `~/.codex-session-delete/` |
+| Acron++ 状态与日志 | `~/.codex-session-delete/` |
 | Provider 同步备份 | `~/.codex/backups_state/provider-sync` |
 
 </details>
@@ -300,8 +236,8 @@ another-model[128000]
 欢迎修复问题、完善文档、开发拓展，或分享你的使用建议。感谢每一位贡献者，也感谢帮助定位问题、测试版本和支持项目的人。
 
 <p align="center">
-  <a href="https://github.com/BigPizzaV3/CodexPlusPlus/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=BigPizzaV3/CodexPlusPlus" alt="CodexPlusPlus 代码贡献者头像墙" width="100%">
+  <a href="https://github.com/20km-shimakaze/AcronPlusPlus/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=20km-shimakaze/AcronPlusPlus" alt="AcronPlusPlus 代码贡献者头像墙" width="100%">
   </a>
   <br><sub>代码贡献者头像由 <a href="https://contrib.rocks">contrib.rocks</a> 生成，点击查看贡献记录。</sub>
 </p>
@@ -332,14 +268,14 @@ cargo build --release
 
 ## Star History
 
-如果 Codex++ 对你有帮助，欢迎 [点一颗 Star](https://github.com/BigPizzaV3/CodexPlusPlus)。
+如果 Acron++ 对你有帮助，欢迎 [点一颗 Star](https://github.com/20km-shimakaze/AcronPlusPlus)。
 
 <p align="center">
-  <a href="https://www.star-history.com/#BigPizzaV3/CodexPlusPlus&amp;Date">
+  <a href="https://www.star-history.com/#20km-shimakaze/AcronPlusPlus&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=BigPizzaV3/CodexPlusPlus&amp;type=Date&amp;theme=dark">
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=BigPizzaV3/CodexPlusPlus&amp;type=Date">
-      <img src="https://api.star-history.com/svg?repos=BigPizzaV3/CodexPlusPlus&amp;type=Date" alt="CodexPlusPlus Star 数量随时间变化的曲线" width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=20km-shimakaze/AcronPlusPlus&amp;type=Date&amp;theme=dark">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=20km-shimakaze/AcronPlusPlus&amp;type=Date">
+      <img src="https://api.star-history.com/svg?repos=20km-shimakaze/AcronPlusPlus&amp;type=Date" alt="AcronPlusPlus Star 数量随时间变化的曲线" width="100%">
     </picture>
   </a>
   <br><sub>曲线由 <a href="https://www.star-history.com">Star History</a> 提供；在线图表与贡献者头像依赖第三方服务加载。</sub>
@@ -348,9 +284,9 @@ cargo build --release
 ---
 
 <p align="center">
-  <img src="docs/images/codex-plus-plus.png" alt="Codex++ 项目标志" width="44"><br>
-  <strong>Codex++</strong> · 让 Codex 更顺手。<br>
+  <img src="docs/images/acron-plus-plus.png" alt="Acron++ 项目标志" width="44"><br>
+  <strong>Acron++</strong> · 让 Codex 更顺手。<br>
   <sub>Copyright © 2026 BigPizzaV3 · <a href="LICENSE">AGPL-3.0-only</a></sub>
 </p>
 
-CodexPlusPlus 的修改与分发、通过网络提供修改后版本的源代码义务，以 [GNU AGPL v3.0](LICENSE) 为准。许可证覆盖本项目自身代码，第三方素材遵循各自声明；不授予 OpenAI、ChatGPT、Codex 商标或应用资源的权利。
+AcronPlusPlus 的修改与分发、通过网络提供修改后版本的源代码义务，以 [GNU AGPL v3.0](LICENSE) 为准。许可证覆盖本项目自身代码，第三方素材遵循各自声明；不授予 OpenAI、ChatGPT、Codex 商标或应用资源的权利。

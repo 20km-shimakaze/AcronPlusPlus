@@ -2,8 +2,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { open, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { Languages, Moon, Rocket, Sun, AppWindow } from "lucide-react";
-import { loadCachedAds, saveCachedAds } from "./ads-cache";
-import { setSponsorAds } from "./sponsor-store";
 import { keepUserScriptRuntime, managerExtensionPages, managerPageOverrideConflicts, managerPageOverrides, type ManagerExtensionPage } from "./extension-manager-pages";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type SetStateAction } from "react";
 import { Badge as UiBadge } from "@/components/ui/badge";
@@ -37,7 +35,6 @@ import { TOUR_STORAGE_KEY, TOUR_VERSION } from "./onboarding-model";
 import "./ToolPages.css";
 import { BACKEND_SETTINGS_CHANGED_EVENT } from "./settings-events";
 import type { ExtensionHost } from "./extension-host-model";
-import { UPDATE_CHECK_INTERVAL_MS, UpdateNotifications, updatePreferencesFrom } from "./update-notification";
 import { McpPage } from "./ManagementPages";
 import { useSkillInstallers } from "./SkillInstaller";
 import { ProjectSessionPage } from "./ProjectSessionPage";
@@ -75,7 +72,6 @@ import {
 } from "./multi-launch-model";
 import type {
   Actions,
-  AdsResult,
   AutoSaveOutcome,
   AutoTakeoverResult,
   BackendSettings,
@@ -116,8 +112,6 @@ import type {
   TaskProgress,
   Theme,
   ToolEntry,
-  UpdateDownloadState,
-  UpdateResult,
   UserScriptInventory,
   WatcherResult,
   WeixinConnectStatusResult,
@@ -181,7 +175,6 @@ import {
   NoticeDialog,
   PendingProviderImportDialog,
   SessionIndexCleanupDialog,
-  UpdateDialog,
 } from "./AppDialogs";
 import { LegacyRelayGatewayHint, ProxySettingsScreen, RelayScreen } from "./RelayScreen";
 import { activeSettingsEntry, AppSidebar, CustomizeTabs, settingsNavEntries } from "./AppSidebar";
@@ -427,10 +420,6 @@ function syncMarketInstalledState(current: ScriptMarketResult | null, userScript
   };
 }
 
-type StartupResult = CommandResult<{
-  showUpdate: boolean;
-}>;
-
 const MANAGER_NAVIGATION_EVENT = "manager-navigation-requested";
 /** 后端存下网页导入 / 一键换肤待确认项后发出（`src-tauri/src/lib.rs`）。 */
 const PENDING_IMPORT_CHANGED_EVENT = "manager-pending-import-changed";
@@ -451,7 +440,7 @@ export function App() {
   // 轮询、事件回调里读当前页用（闭包里的 route 可能是旧的）。
   const routeRef = useRef(route);
   routeRef.current = route;
-  /** 合并后的「设置」页里要滚到的分组（原来跳「关于」的地方滚到版本与更新、日志）。 */
+  /** 合并后的「设置」页里要滚到的分组（原来跳「关于」的地方滚到关于、日志）。 */
   const [settingsFocus, setSettingsFocus] = useState<string | null>(() => initialSettingsFocus());
   /** 设置模式里整体设置页当前显示的卡片（一个分类一页）；深链到某张卡片时换到它所在的分类。 */
   const [settingsSections, setSettingsSections] = useState<string[]>(() => settingsSectionsFor(initialSettingsFocus() ?? "app-settings-general"));
@@ -532,7 +521,6 @@ export function App() {
   const [dreamSkinRestartPending, setDreamSkinRestartPending] = useState(false);
   const [pendingExtensionPrepared, setPendingExtensionPrepared] = useState<PreparedCommunityExtension | null>(null);
   const pendingExtensionBusyRef = useRef(false);
-  const [update, setUpdate] = useState<UpdateResult | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   /** 正在看的拓展页面（route === "extension" 时）。 */
   const [extensionPageKey, setExtensionPageKey] = useState<string | null>(null);
@@ -581,34 +569,6 @@ export function App() {
   useEffect(() => {
     if (wizardOpen || tourOpen) setPaletteOpen(false);
   }, [wizardOpen, tourOpen]);
-  const [updatePrompt, setUpdatePrompt] = useState<UpdateResult | null>(null);
-  const updateNotifications = useRef(new UpdateNotifications());
-  const updateCheckPending = useRef<{ manual: boolean } | null>(null);
-  const updateInstallPending = useRef(false);
-  // 更新提醒偏好以已保存的设置为准；草稿里的开关等自动保存落盘后才生效。
-  const savedUpdateChannel = useRef<string | null>(null);
-  useEffect(() => {
-    if (!settings) return;
-    updateNotifications.current.setPreferences(updatePreferencesFrom(settings.settings));
-    const channel = settings.settings.updateChannel || "stable";
-    // 切换通道后，不再展示、复用或自动下载旧通道的检查结果。
-    if (savedUpdateChannel.current !== null && savedUpdateChannel.current !== channel) {
-      updateCheckPending.current = null;
-      setUpdate(null);
-      setUpdatePrompt(null);
-    }
-    savedUpdateChannel.current = channel;
-  }, [settings]);
-  const [updateDownload, setUpdateDownload] = useState<UpdateDownloadState | null>(null);
-  const updateDownloadPending = useRef<string | null>(null);
-  /** 正在进行的后台下载：点「安装」时先等它下完，不再并行下第二份（两份同时写同一个文件会坏）。 */
-  const updateDownloadPromise = useRef<Promise<void> | null>(null);
-  const [updateInstallProgress, setUpdateInstallProgress] = useState<TaskProgress>({
-    active: false,
-    percent: 0,
-    message: t("尚未运行安装包更新。"),
-  });
-  const [ads, setAds] = useState<AdsResult | null>(() => loadCachedAds());
   const [scriptMarket, setScriptMarket] = useState<ScriptMarketResult | null>(null);
   const marketRequest = useRef<Promise<ScriptMarketResult | null> | null>(null);
   const inventorySequence = useRef(0);
@@ -1094,7 +1054,7 @@ export function App() {
     const result = await run(() => call<PendingProviderImportResult>("load_pending_provider_import"));
     if (result) {
       setPendingProviderImport(pendingProviderImportFromResult(result));
-      if (!silent && !isSuccessStatus(result.status)) showResultNotice(t("Codex++ 导入"), result, { silentSuccess: true });
+      if (!silent && !isSuccessStatus(result.status)) showResultNotice(t("Acron++ 导入"), result, { silentSuccess: true });
     }
     return result;
   };
@@ -1106,7 +1066,7 @@ export function App() {
     if (result) {
       setSettings(result);
       setSettingsForm(normalizeSettings(result.settings));
-      showResultNotice(t("Codex++ 导入"), result);
+      showResultNotice(t("Acron++ 导入"), result);
       if (isSuccessStatus(result.status)) setPendingProviderImport(null);
       else await refreshPendingProviderImport(true);
       await refreshCcsProviders(true);
@@ -1118,7 +1078,7 @@ export function App() {
     const result = await run(() => call<PendingProviderImportResult>("dismiss_pending_provider_import", { fingerprint }));
     if (result) {
       setPendingProviderImport(isSuccessStatus(result.status) ? pendingProviderImportFromResult(result) : null);
-      showResultNotice(t("Codex++ 导入"), result, { silentSuccess: true });
+      showResultNotice(t("Acron++ 导入"), result, { silentSuccess: true });
     }
   };
 
@@ -1297,7 +1257,7 @@ export function App() {
     return result;
   };
 
-  /// 网页拓展一键安装链接（codexplusplus://v1/extension/install?repo=...）：
+  /// 网页拓展一键安装链接（acronplusplus://v1/extension/install?repo=...）：
   /// 消费待确认链接后切到拓展页、执行 prepare 校验并弹出权限确认框，绝不静默安装。
   const refreshPendingExtensionInstall = async () => {
     if (pendingExtensionBusyRef.current) return;
@@ -1340,7 +1300,7 @@ export function App() {
       });
       const parts = [enable ? t("拓展已安装并启用。") : t("拓展已安装，尚未启用，可在「本地拓展」里启用。")];
       if (result.hooksError) parts.push(tf("Codex 钩子配置未能同步：{0}", [result.hooksError]));
-      else if (result.hooksAdded) parts.push(t("Codex 配置里新增了「Codex++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。"));
+      else if (result.hooksAdded) parts.push(t("Codex 配置里新增了「Acron++ 拓展钩子」，请在 Codex 的 Hooks 设置里信任一次，新开对话生效。"));
       showNotice(tf("已安装 {0}", [target.name]), parts.join(""), "ok");
       await refreshSettings(true);
     } catch (error) {
@@ -1561,7 +1521,7 @@ export function App() {
   };
 
   // 首页和设置页都显示接管状态：开着时轮询，接管、跳过、出错都能马上看到（原先只在进页面时读一次）。
-  // 首页的「Codex++ 没开机自启」提示要用到 watcher，进首页时顺带读一次。
+  // 首页的「Acron++ 没开机自启」提示要用到 watcher，进首页时顺带读一次。
   const autoTakeoverOn = Boolean(settings?.settings.codexAppAutoTakeover);
   const autoTakeoverVisible = route === "home" || route === "agentSettings";
   const autoTakeoverPolling = autoTakeoverVisible && autoTakeoverOn;
@@ -1582,8 +1542,8 @@ export function App() {
 
   /** `fromSwitch`：switchTool 切完 Agent 后落页时传；那时闭包里的 activeTool 还是旧的，不能再按它判断归属。 */
   const navigate = async (target: RouteTarget, { fromSwitch = false }: { fromSwitch?: boolean } = {}) => {
-    // 旧 id 在这里换成现在的页面：关于 → 设置并滚到版本与更新；旧版代理设置 → 「连接与供应商」并展开「高级」。
-    if (target === "about") setSettingsFocus("app-settings-update");
+    // 旧 id 在这里换成现在的页面：关于 → 设置并滚到关于；旧版代理设置 → 「连接与供应商」并展开「高级」。
+    if (target === "about") setSettingsFocus("app-settings-about");
     setRelayAdvancedOpen(target === "relayEnvironment");
     // 旧的「概览」（托盘、拓展深链还可能传进来）去掉了：回到当前 Agent 上次停的页面或落脚页。
     // 旧的「共享供应商」页也去掉了：供应商统一在各 Agent 自己的供应商页管理，旧深链按当前 Agent 导向对应页。
@@ -1647,9 +1607,6 @@ export function App() {
       case "userScripts":
       case "claudeExtensions":
         loads.push(refreshScriptMarket(true), refreshUserScriptInventory());
-        break;
-      case "home":
-        loads.push(refreshAds(true));
         break;
       case "agentSettings":
         loads.push(refreshOverview(true), refreshWatcher(true), refreshAutoTakeover(true));
@@ -1929,7 +1886,7 @@ export function App() {
     const result = await run(() => call<WatcherResult>("set_watcher_enabled", { enabled }));
     if (result) {
       setWatcher(result);
-      showNotice(t("开机打开 Codex++"), result.message, result.status);
+      showNotice(t("开机打开 Acron++"), result.message, result.status);
     }
   };
 
@@ -1953,202 +1910,7 @@ export function App() {
     const result = await run(() => call<WatcherResult>("set_watcher_start_codex_on_open", { enabled }));
     if (result) {
       setWatcher(result);
-      showNotice(t("打开 Codex++ 时自动启动 Codex"), result.message, result.status);
-    }
-  };
-
-  // 启动时的后台检查早于设置加载：先单独读一次更新偏好，避免漏掉「跳过此版本」和「关闭自动检查」。
-  const ensureUpdatePreferences = async () => {
-    try {
-      const result = await call<SettingsResult>("load_settings");
-      if (!updateNotifications.current.preferencesLoaded) updateNotifications.current.setPreferences(updatePreferencesFrom(result.settings));
-    } catch {
-      // 读不到设置时按默认（自动检查、不跳过）继续，不打扰用户。
-    }
-  };
-
-  const checkUpdate = async (silent = false) => {
-    if (silent) {
-      if (!updateNotifications.current.preferencesLoaded) await ensureUpdatePreferences();
-      // 关闭「启动时自动检查更新」后，启动与定时的后台检查都不再联网；手动检查不受影响。
-      if (!updateNotifications.current.autoCheckEnabled()) return;
-    }
-    if (updateInstallPending.current) return;
-    if (updateCheckPending.current) {
-      // 手动检查复用正在进行的后台请求，但仍按用户主动检查显示结果。
-      if (!silent) updateCheckPending.current.manual = true;
-      return;
-    }
-    const request = { manual: !silent };
-    updateCheckPending.current = request;
-    try {
-      const result = await call<UpdateResult>("check_update");
-      if (updateCheckPending.current !== request) return;
-      // 后台检查失败时保留上次可用的安装包，手动检查仍显示错误。
-      if (request.manual || result.status !== "failed") setUpdate(result);
-      if (result.status !== "failed") void downloadUpdateInBackground(result);
-      // 后台检查到新版本不弹窗：安装包在后台下载，侧栏底部卡片提示「已下载 · 点击安装」，点了再弹窗。
-      // 只有用户主动点「检查更新」才直接弹窗。
-      if (!request.manual) return;
-      if (updateNotifications.current.shouldPrompt(result, true)) {
-        setUpdatePrompt(result);
-      } else {
-        showNotice(t("GitHub Release 检查"), result.message, result.status);
-      }
-    } catch (error) {
-      if (updateCheckPending.current === request && request.manual) showNotice(t("GitHub Release 检查"), stringifyError(error), "failed");
-    } finally {
-      if (updateCheckPending.current === request) updateCheckPending.current = null;
-    }
-  };
-
-  const closeUpdatePrompt = () => {
-    if (updatePrompt?.latestVersion) updateNotifications.current.dismiss(updatePrompt.latestVersion);
-    setUpdatePrompt(null);
-  };
-
-  // 「跳过此版本」：本次会话立即生效，并只把这一个键写进 settings.json；
-  // 写完只合并该键和版本号，别处没保存的草稿保持不动。
-  const skipUpdateVersion = async (version: string) => {
-    updateNotifications.current.skipVersion(version);
-    setUpdatePrompt(null);
-    try {
-      const result = await call<SettingsResult>("skip_update_version", { version });
-      if (!isSuccessStatus(result.status)) {
-        showNotice(t("跳过此版本"), result.message, "failed");
-        return;
-      }
-      const fresh = normalizeSettings(result.settings);
-      setSettings(result);
-      setSettingsForm((current) => ({ ...current, updateSkippedVersion: fresh.updateSkippedVersion, revision: fresh.revision }));
-    } catch (error) {
-      showNotice(t("跳过此版本"), stringifyError(error), "failed");
-    }
-  };
-
-  const releaseOf = (selected: UpdateResult | null | undefined) =>
-    selected?.latestVersion && selected.assetName && selected.assetUrl
-      ? {
-          version: selected.latestVersion,
-          url: "",
-          body: selected.releaseSummary ?? "",
-          asset_name: selected.assetName,
-          asset_url: selected.assetUrl,
-          asset_sha256: selected.assetSha256 ?? null,
-          checksums_url: selected.checksumsUrl ?? null,
-          prerelease: selected.prerelease === true,
-        }
-      : null;
-
-  /**
-   * 「有可用更新时自动下载」：检查到新版本就在后台把安装包下好，只下载、不安装；
-   * 用户点「安装」时 perform_update 直接用下好的安装包。失败不打扰用户，点「安装」时会重新下载。
-   */
-  const downloadUpdateInBackground = async (result: UpdateResult) => {
-    const release = releaseOf(result);
-    if (!result.updateAvailable || !release) return;
-    if (result.downloaded) {
-      setUpdateDownload({ version: release.version, state: "ready", percent: 100 });
-      return;
-    }
-    if (!updateNotifications.current.preferencesLoaded) await ensureUpdatePreferences();
-    if (!updateNotifications.current.autoDownloadEnabled()) return;
-    if (updateDownloadPending.current === release.version || updateInstallPending.current) return;
-    updateDownloadPending.current = release.version;
-    setUpdateDownload({ version: release.version, state: "downloading", percent: null });
-    let finish = () => {};
-    updateDownloadPromise.current = new Promise<void>((resolve) => { finish = resolve; });
-    let unlisten: (() => void) | null = null;
-    try {
-      unlisten = await listen<UpdateProgressEvent>("update-download-progress", (event) => {
-        const progress = event.payload;
-        setUpdateDownload({ version: release.version, state: "downloading", percent: progress.stage === "downloading" ? progress.percent ?? null : 100 });
-      });
-      const downloaded = await call<UpdateResult>("download_update", { release });
-      if (isSuccessStatus(downloaded.status)) {
-        setUpdateDownload({ version: release.version, state: "ready", percent: 100 });
-        setUpdate((current) => (current?.latestVersion === release.version ? { ...current, downloaded: true } : current));
-      } else {
-        setUpdateDownload({ version: release.version, state: "failed", percent: null, message: downloaded.message });
-      }
-    } catch (error) {
-      setUpdateDownload({ version: release.version, state: "failed", percent: null, message: stringifyError(error) });
-    } finally {
-      updateDownloadPending.current = null;
-      updateDownloadPromise.current = null;
-      finish();
-      unlisten?.();
-    }
-  };
-
-  const performUpdate = async (selectedUpdate = update) => {
-    if (updateInstallPending.current) return;
-    const release = releaseOf(selectedUpdate);
-    if (!release) {
-      showNotice(t("更新安装"), t("请先检查更新并选择可下载的 Release asset。"), "failed");
-      return;
-    }
-    updateInstallPending.current = true;
-    setUpdateInstallProgress({
-      active: true,
-      percent: 0,
-      indeterminate: true,
-      message: updateDownloadPromise.current ? t("正在等后台下载完成…") : t("正在准备下载安装包…"),
-    });
-    // 后台还在下这个版本：等它下完，perform_update 会直接用下好的安装包。
-    if (updateDownloadPromise.current) await updateDownloadPromise.current;
-    const fallbackTimer = window.setTimeout(() => {
-      setUpdateInstallProgress((current) =>
-        current.active && current.indeterminate
-          ? { ...current, message: t("更新包仍在处理中，请保持窗口打开；完成后会自动更新状态。") }
-          : current,
-      );
-    }, 15_000);
-    let unlisten: (() => void) | null = null;
-    try {
-      unlisten = await listen<UpdateProgressEvent>("update-progress", (event) => {
-        const progress = event.payload;
-        const message =
-          progress.stage === "downloading"
-            ? t("正在下载安装包…")
-            : progress.stage === "writing"
-              ? t("正在写入安装包并准备安装…")
-              : t("正在启动安装器…");
-        setUpdateInstallProgress({
-          active: true,
-          percent: progress.stage === "downloading" ? (progress.percent ?? 0) : 0,
-          indeterminate: progress.stage !== "downloading" || progress.percent == null,
-          message,
-        });
-      });
-      const result = await run(() => call<UpdateResult>("perform_update", { release }));
-      if (result) {
-        setUpdate({ ...selectedUpdate!, ...result });
-        setUpdateInstallProgress({
-          active: false,
-          percent: result.progress ?? 100,
-          indeterminate: false,
-          message: result.message,
-          failed: result.status === "failed",
-        });
-        showNotice(t("更新安装"), result.message, result.status);
-      } else {
-        setUpdateInstallProgress({
-          active: false,
-          percent: 100,
-          indeterminate: false,
-          message: t("安装包更新失败，请查看错误提示后重试。"),
-          failed: true,
-        });
-      }
-    } catch (error) {
-      const message = stringifyError(error);
-      setUpdateInstallProgress({ active: false, percent: 0, indeterminate: false, message, failed: true });
-      showNotice(t("更新安装"), message, "failed");
-    } finally {
-      updateInstallPending.current = false;
-      window.clearTimeout(fallbackTimer);
-      unlisten?.();
+      showNotice(t("打开 Acron++ 时自动启动 Codex"), result.message, result.status);
     }
   };
 
@@ -2308,8 +2070,8 @@ export function App() {
   const exportSettings = async () => {
     try {
       const selected = await saveDialog({
-        title: t("导出 Codex++ 配置"),
-        defaultPath: "codex-plus-plus-settings.json",
+        title: t("导出 Acron++ 配置"),
+        defaultPath: "acron-plus-plus-settings.json",
         filters: [{ name: "JSON", extensions: ["json"] }],
       });
       if (!selected) return;
@@ -2317,16 +2079,16 @@ export function App() {
         path: selected,
         settings: normalizeSettings(settingsForm),
       }));
-      if (result) showNotice(t("导出 Codex++ 配置"), result.message, result.status);
+      if (result) showNotice(t("导出 Acron++ 配置"), result.message, result.status);
     } catch (error) {
-      showNotice(t("导出 Codex++ 配置"), stringifyError(error), "failed");
+      showNotice(t("导出 Acron++ 配置"), stringifyError(error), "failed");
     }
   };
 
   const importSettings = async () => {
     try {
       const selected = await open({
-        title: t("导入 Codex++ 配置"),
+        title: t("导入 Acron++ 配置"),
         multiple: false,
         directory: false,
         filters: [{ name: "JSON", extensions: ["json"] }],
@@ -2334,14 +2096,14 @@ export function App() {
       if (typeof selected !== "string" || !selected.trim()) return;
       const result = await run(() => call<SettingsResult>("preview_import_settings", { path: selected }));
       if (!result || !isSuccessStatus(result.status)) {
-        if (result) showNotice(t("导入 Codex++ 配置"), result.message, result.status);
+        if (result) showNotice(t("导入 Acron++ 配置"), result.message, result.status);
         return;
       }
       setSettings(settings ?? result);
       setSettingsForm({ ...normalizeSettings(result.settings), importPreviewRevision: result.settings.revision });
-      showNotice(t("导入 Codex++ 配置"), result.message, "ok");
+      showNotice(t("导入 Acron++ 配置"), result.message, "ok");
     } catch (error) {
-      showNotice(t("导入 Codex++ 配置"), stringifyError(error), "failed");
+      showNotice(t("导入 Acron++ 配置"), stringifyError(error), "failed");
     }
   };
 
@@ -2374,18 +2136,6 @@ export function App() {
         setSettingsForm(normalizeSettings(result.settings));
       }
       showNotice(t("配置文件路径"), result.message, result.status);
-    }
-  };
-
-  const refreshAds = async (silent = false) => {
-    const result = await run(() => call<AdsResult>("load_ads"));
-    if (result) {
-      if (isSuccessStatus(result.status)) {
-        setAds(result);
-        setSponsorAds(result);
-        saveCachedAds(result);
-      }
-      if (!silent) showResultNotice(t("推荐内容"), result, { silentSuccess: true });
     }
   };
 
@@ -2945,7 +2695,6 @@ export function App() {
   };
 
   useEffect(() => {
-    // 工具栏只依赖本地配置，不能排在广告等网络请求之后。
     // 切换语言会重载窗口，串行等待会让三个 Agent 图标长时间消失。
     void refreshTools(true);
     // 本地加载互不依赖，一起发出；设置最先发，要不要自动打开启动引导等它读回来再决定。
@@ -2962,8 +2711,6 @@ export function App() {
         setSetupChecking(false);
       });
     }
-    // 启动落在首页，首页就是赞助商推荐，所以启动就拉一次；它是网络请求，不挡后面的本地加载。
-    void refreshAds(true);
     const localLoads = Promise.all([
       settingsLoad,
       refreshOverview(true),
@@ -2975,27 +2722,13 @@ export function App() {
       refreshPendingResourceImport(),
     ]);
     void (async () => {
-      const startup = await run(() => call<StartupResult>("startup_options"));
-      const handledNavigation = await consumePendingManagerNavigation();
-      if (!handledNavigation && startup?.showUpdate) {
-        setSettingsFocus("app-settings-update");
-        setRoute("settings");
-        void checkUpdate(false);
-      } else {
-        void checkUpdate(true);
-      }
+      await consumePendingManagerNavigation();
       await localLoads;
       // 登录启动或为快捷面板请求在后台重建时窗口是隐藏的：启动流程走完后按轻量模式释放（#2677）。
       releaseMainWindowWhenHidden();
     })();
     // 只在挂载时跑一次。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    // 长期开着管理器也能发现更新；后台检查失败不打扰当前操作。
-    const timer = window.setInterval(() => void checkUpdate(true), UPDATE_CHECK_INTERVAL_MS);
-    return () => window.clearInterval(timer);
   }, []);
 
   // 主题卡片的「更多操作」是原生 details 弹层：原生不会因为点了别处就收起，
@@ -3108,7 +2841,7 @@ export function App() {
       void invoke("update_tray_labels", {
         showLabel: "Show window",
         quitLabel: "Quit",
-        windowTitle: "Codex++",
+        windowTitle: "Acron++",
       });
     }
   }, []);
@@ -3292,8 +3025,6 @@ export function App() {
       restart,
       stopCodex,
       repairShortcuts,
-      checkUpdate,
-      performUpdate,
       saveSettings,
       saveSettingsValue,
       autoSaveSettings,
@@ -3385,7 +3116,6 @@ export function App() {
       importMagpieProviders,
       refreshLiveContextEntries,
       syncLiveContextEntries,
-      refreshAds,
       refreshScriptMarket,
       refreshUserScriptInventory,
       reloadUserScripts: async () => { await reloadUserScripts(); },
@@ -3525,7 +3255,7 @@ export function App() {
   const isGlobalPage = globalNavigationRoutes.includes(route);
   const isManagementScreen = route === "relay" || route === "multiLaunch" || route === "sessions" || route === "context" || route === "skills" || route === "prompts";
   const codexAppRunning = overview?.runtime_health?.codex_app?.status === "running";
-  // Codex 可能在它自己的窗口里被退出，既不经过 Codex++ 也不触发窗口聚焦（#2778）。
+  // Codex 可能在它自己的窗口里被退出，既不经过 Acron++ 也不触发窗口聚焦（#2778）。
   // 窗口可见时每 5 秒只查一次进程是否还在，和当前显示不一致再完整刷新概览；隐藏到托盘时彻底停掉定时器（#3623）。
   useEffect(() => {
     let disposed = false;
@@ -3590,7 +3320,7 @@ export function App() {
         const emptyPool = issue.includes("共享供应商是空的");
         await showNotice(
           t("切换到本地服务"),
-          emptyPool ? t("还没有可用于聚合的供应商，先在这里点「添加供应商」添加一家。") : t(issue),
+          emptyPool ? t("还没有可用于聚合的供应商，请先从 Oak 绑定或使用自定义配置。") : t(issue),
           emptyPool ? "warning" : "failed",
         );
         void navigate(emptyPool ? "relay" : "gateway");
@@ -3860,7 +3590,7 @@ export function App() {
       : !claudeRunStatus.supported
         ? t("未检测到支持的 Claude Desktop")
         : claudeRunStatus.claudeRunning && !claudeAttached
-          ? t("Claude 正在运行，请先完全退出，再从 Codex++ 启动")
+          ? t("Claude 正在运行，请先完全退出，再从 Acron++ 启动")
           : claudeRunStatus.config?.enabled && !claudeRunStatus.nodeAvailable
             ? t("缺少 Node.js，无法启动本地服务")
             : null,
@@ -3970,7 +3700,7 @@ export function App() {
   };
   const pushCommand = (command: PaletteCommand | null) => { if (command) paletteCommands.push(command); };
   // 分组按顺序出标题：「全局管理」几项连在一起（首页、总览打头），「本地服务」排在它后面，和侧栏顺序一致。
-  pushCommand(routeCommand("home", t("全局管理"), () => void navigate("home"), "home ads 推荐 赞助"));
+  pushCommand(routeCommand("home", t("全局管理"), () => void navigate("home"), "home"));
   pushCommand(routeCommand("hub", t("全局管理"), () => void navigate("hub"), "hub overview topology 总览 拓扑 网关 本地服务"));
   managementNavigationRoutes.forEach((routeId) => pushCommand(routeCommand(routeId, t("全局管理"), () => void navigate(routeId))));
   pushCommand(routeCommand("requestLog", t("全局管理"), () => void navigate("requestLog"), "usage requests"));
@@ -4067,7 +3797,7 @@ export function App() {
         activeTool={activeTool}
         route={route}
         theme={theme}
-        version={overview?.current_version ?? update?.currentVersion ?? ""}
+        version={overview?.current_version ?? ""}
         onOpenAgent={(toolId, destination) => void switchTool(toolId, destination ?? agentEntryRoute(toolId))}
         onNavigate={(next) => void navigate(next)}
         extensionPages={extensionPages}
@@ -4075,10 +3805,6 @@ export function App() {
         onOpenExtensionPage={openExtensionPage}
         onToggleTheme={actions.toggleTheme}
         onOpenPalette={() => setPaletteOpen(true)}
-        pendingUpdateVersion={update?.latestVersion && updateNotifications.current.shouldRemind(update) ? update.latestVersion : null}
-        pendingUpdateReady={Boolean(update?.updateAvailable && update.latestVersion && (update.downloaded || (updateDownload?.version === update.latestVersion && updateDownload.state === "ready")))}
-        pendingUpdateProgress={update?.latestVersion && updateDownload?.version === update.latestVersion && updateDownload.state === "downloading" ? (updateDownload.percent ?? -1) : null}
-        onOpenUpdate={() => { if (update) setUpdatePrompt(update); }}
         settingsSections={settingsSections}
         onOpenSettings={(next, sections) => {
           if (sections) setSettingsSections(sections);
@@ -4382,7 +4108,6 @@ export function App() {
           ) : null}
           {route === "home" ? (
             <HomeScreen
-              ads={ads}
               actions={actions}
               tools={visibleToolEntries}
               codexRunning={codexAppRunning}
@@ -4506,13 +4231,6 @@ export function App() {
                   form={settingsForm}
                   onFormChange={setSettingsForm}
                   overview={overview}
-                  update={update}
-                  updateSettingsPending={
-                    (settingsForm.updateChannel || "stable") !== (settings?.settings.updateChannel || "stable") ||
-                    (settingsForm.updateDownloadMirror ?? "") !== (settings?.settings.updateDownloadMirror ?? "")
-                  }
-                  updateDownload={updateDownload}
-                  updateInstallProgress={updateInstallProgress}
                   logs={logs}
                   diagnostics={diagnostics}
                   actions={actions}
@@ -4526,23 +4244,6 @@ export function App() {
         </section>
       </main>
       {managingAgents && installerDrawer}
-      {updatePrompt && !wizardOpen && !tourOpen ? (
-        <UpdateDialog
-          update={updatePrompt}
-          downloaded={Boolean(updatePrompt.downloaded || (updateDownload?.version === updatePrompt.latestVersion && updateDownload?.state === "ready"))}
-          progress={updateInstallProgress}
-          onClose={closeUpdatePrompt}
-          onSkipVersion={() => {
-            if (updatePrompt.latestVersion) void skipUpdateVersion(updatePrompt.latestVersion);
-          }}
-          onMuteToday={() => {
-            updateNotifications.current.muteToday();
-            setUpdatePrompt(null);
-          }}
-          onUpdate={() => void performUpdate(updatePrompt)}
-          onOpenUrl={(url) => void openExternalUrl(url)}
-        />
-      ) : null}
       {publishExtensionId ? (
         <Suspense fallback={null}>
           <ExtensionPublishDialog key={publishExtensionId} id={publishExtensionId} onClose={() => {
@@ -4642,7 +4343,7 @@ function sameClaudeRunState(
     && current.nodeAvailable === next.nodeAvailable
     && current.config?.enabled === next.config?.enabled;
 }
-/** 某张设置卡片所在的分类（深链「滚到版本与更新」之类）。 */
+/** 某张设置卡片所在的分类（深链「滚到关于」之类）。 */
 function settingsSectionsFor(sectionId: string): string[] {
   const entry = settingsNavEntries(true).find((candidate) => candidate.sections?.includes(sectionId));
   return entry?.sections ?? ["app-settings-general"];
@@ -4734,17 +4435,17 @@ function loadInitialRoute(): Route {
   if (previewTarget && isKnownRoute(previewTarget)) {
     return previewTarget;
   }
-  if (params.get("showUpdate") === "1" || window.location.hash === "#about") {
+  if (window.location.hash === "#about") {
     return "settings";
   }
   return "home";
 }
 
-/** 「关于」已经并进「设置」：启动时要看更新，就滚到版本与更新。 */
+/** 「关于」已经并进「设置」：启动时定位到关于。 */
 function initialSettingsFocus(): string | null {
   if (typeof window === "undefined") return null;
   const params = new URLSearchParams(window.location.search);
-  return params.get("showUpdate") === "1" || window.location.hash === "#about" || initialPreviewRoute() === "about" ? "app-settings-update" : null;
+  return window.location.hash === "#about" || initialPreviewRoute() === "about" ? "app-settings-about" : null;
 }
 
 // 供应商编辑纯函数依赖的默认设置与上下文全选（见 relay-profile-editing.ts）。

@@ -1,7 +1,7 @@
-//! Claude Code 直连共享供应商里的一家：不经 Codex++，地址和 Key 写进它自己的 `~/.claude/settings.json`。
+//! Claude Code 直连共享供应商里的一家：不经 Acron++，地址和 Key 写进它自己的 `~/.claude/settings.json`。
 //!
 //! Claude 页的「直连」：共享供应商（和 Codex 共用的那一份）里 Anthropic 协议、用 Key 的那几家，
-//! Claude Code 可以不经本地服务直接连，关掉 Codex++ 照样能用。做法和「断开并直连」同一条路：
+//! Claude Code 可以不经本地服务直接连，关掉 Acron++ 照样能用。做法和「断开并直连」同一条路：
 //! 接入着就先断开并还原（[`apply::disable_binding`]），再把这一家存成 Claude 供应商列表里的一项
 //! （id `pool-<共享供应商 id>`，重复选同一家就地更新）并切过去。OpenAI 协议、订阅账号这些
 //! 要本地服务转换或代登录的不能直连，只能聚合。
@@ -36,12 +36,12 @@ pub fn current_pool_provider(ctx: &ApplyContext) -> Option<String> {
 pub fn rejection(provider: &GatewayProvider) -> Option<&'static str> {
     let relay = &provider.relay;
     if relay.protocol != RelayProtocol::AnthropicMessages {
-        return Some("只有 Anthropic 协议的供应商能直连，OpenAI 协议的要经 Codex++ 转换");
+        return Some("只有 Anthropic 协议的供应商能直连，OpenAI 协议的要经 Acron++ 转换");
     }
     if crate::gateway::accounts::relay_account_kind(relay).is_some()
         || crate::official_login::member_uses_official_login_transport(relay)
     {
-        return Some("订阅账号要经 Codex++ 代登录，不能直连");
+        return Some("订阅账号要经 Acron++ 代登录，不能直连");
     }
     if claude_code_base_url(&relay.base_url).is_none() {
         return Some("这家的地址 Claude Code 用不了（没有地址，或地址末尾带 # 不让补 /v1）");
@@ -118,7 +118,7 @@ pub fn claude_provider(provider: &GatewayProvider, model: Option<&str>) -> anyho
         id: claude_provider_id(&provider.relay.id),
         name: provider.relay.name.trim().to_string(),
         website_url: String::new(),
-        notes: "Codex++ 共享供应商直连：在 Codex++ 里改地址、Key、模型后重新选一次就更新。".to_string(),
+        notes: "Acron++ 共享供应商直连：在 Acron++ 里改地址、Key、模型后重新选一次就更新。".to_string(),
         settings_config: json!({ "env": Value::Object(env) }),
         created_at: 0,
         ccs_source_id: String::new(),

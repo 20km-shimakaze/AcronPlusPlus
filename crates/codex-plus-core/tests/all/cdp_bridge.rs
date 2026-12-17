@@ -46,13 +46,13 @@ fn bridge_script_defines_expected_globals_and_binding() {
     assert!(script.contains("Number.isFinite(window.__codexSessionDeleteSeq)"));
 }
 
-/// Codex++ 设置页的分组导航（40-backend-settings.js）：左栏列哪些分组、切换与记住选择。
+/// Acron++ 设置页的分组导航（40-backend-settings.js）：左栏列哪些分组、切换与记住选择。
 #[test]
 fn settings_groups_renderer_harness() {
     super::ui_issue_regressions::run_inject_tests(&["settings-groups.test.cjs"]);
 }
 
-/// Codex++ 设置页里的语音输入 / 下一步建议服务配置与原生浏览器状态（46-service-settings.js）。
+/// Acron++ 设置页里的语音输入 / 下一步建议服务配置与原生浏览器状态（46-service-settings.js）。
 #[test]
 fn service_settings_renderer_harness() {
     super::ui_issue_regressions::run_inject_tests(&["service-settings.test.cjs"]);
@@ -113,7 +113,7 @@ fn injection_script_preserves_legacy_native_marketplace_display_names() {
     let script = assets::injection_script(57321);
 
     assert!(script.contains(r#"name === "codex-plus-curated" || name === "openai-curated-remote""#));
-    assert!(script.contains("OpenAI插件5(Codex++)"));
+    assert!(script.contains("OpenAI插件5(Acron++)"));
 }
 
 #[test]
@@ -496,7 +496,7 @@ fn injection_script_no_longer_carries_the_image_overlay() {
     let script = assets::injection_script_with_settings(57321, &settings);
 
     assert!(!script.contains("__CODEX_PLUS_IMAGE_OVERLAY__"));
-    // 只查这张叠加图本身：脚本里另有 Codex++ 自己的 logo（也是 PNG data URL），不能按前缀一刀切。
+    // 只查这张叠加图本身：脚本里另有 Acron++ 自己的 logo（也是 PNG data URL），不能按前缀一刀切。
     assert!(!script.contains("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8"));
     assert!(!script.contains("/overlay/image"));
     assert!(!script.contains("function installCodexPlusImageOverlay"));
@@ -1051,16 +1051,6 @@ fn injection_script_marks_diagnostic_build_and_reports_script_loaded() {
     assert!(script.contains("data-codex-plus-build"));
 }
 
-#[test]
-fn injection_script_fetches_ads_without_bridge() {
-    let script = assets::injection_script(57321);
-
-    assert!(script.contains("directFetchCodexPlusAds"));
-    assert!(script.contains("cacheBustCodexPlusAdUrl"));
-    assert!(script.contains("Date.now()"));
-    assert!(script.contains("ads.codexpp.cc/ads.json"));
-    assert!(!script.contains("codexPlusAds = normalizeCodexPlusAds(await postJson(\"/ads\", {}));"));
-}
 
 #[test]
 fn injection_script_times_out_backend_bridge_calls_and_falls_back_to_helper() {
@@ -1435,7 +1425,7 @@ fn stepwise_records_only_real_bridge_generation_requests() {
 fn stepwise_config_opens_codex_settings_page_not_manager() {
     let script = assets::stepwise_script();
 
-    // 服务配置已搬进 Codex 里的 Codex++ 设置页，「配置」不再打开管理器。
+    // 服务配置已搬进 Codex 里的 Acron++ 设置页，「配置」不再打开管理器。
     assert!(script.contains("window.__codexPlusOpenServiceSettings"));
     assert!(script.contains("open(\"stepwise\")"));
     assert!(!script.contains("/manager/open-transient"));
@@ -2449,7 +2439,7 @@ fn injection_script_keeps_bundled_marketplace_name_for_default_filter() {
     assert!(
         !script.contains("if (name === \"openai-bundled\") return \"codex-plus-openai-bundled\"")
     );
-    assert!(script.contains("if (name === \"openai-bundled\") return \"OpenAI插件1(Codex++)\""));
+    assert!(script.contains("if (name === \"openai-bundled\") return \"OpenAI插件1(Acron++)\""));
 }
 
 #[test]
@@ -2511,22 +2501,22 @@ fn injection_script_expands_api_key_plugin_marketplace_requests() {
         "next.remoteMarketplaceName = restorePluginMarketplaceName(next.remoteMarketplaceName)"
     ));
     assert!(!script.contains("marketplace.name = alias"));
-    assert!(script.contains("if (name === \"openai-curated\") return \"OpenAI插件2(Codex++)\""));
+    assert!(script.contains("if (name === \"openai-curated\") return \"OpenAI插件2(Acron++)\""));
     assert!(
-        script.contains("if (name === \"openai-primary-runtime\") return \"OpenAI插件3(Codex++)\"")
+        script.contains("if (name === \"openai-primary-runtime\") return \"OpenAI插件3(Acron++)\"")
     );
     assert!(script.contains("restored === \"openai-api-curated\""));
     assert!(script.contains("restored === \"openai-curated-remote\""));
     // 既有原生配置的显示名兼容同时认新旧名称，不再注入或注册本地插件包。
     assert!(script.contains(
-        "if (name === \"codex-plus-curated\" || name === \"openai-curated-remote\") return \"OpenAI插件5(Codex++)\""
+        "if (name === \"codex-plus-curated\" || name === \"openai-curated-remote\") return \"OpenAI插件5(Acron++)\""
     ));
     assert!(script.contains(
         "if (name === \"codex-plus-openai-curated-remote\") return \"openai-curated-remote\""
     ));
-    assert!(script.contains("OpenAI插件1(Codex++)"));
-    assert!(script.contains("OpenAI插件2(Codex++)"));
-    assert!(script.contains("OpenAI插件3(Codex++)"));
+    assert!(script.contains("OpenAI插件1(Acron++)"));
+    assert!(script.contains("OpenAI插件2(Acron++)"));
+    assert!(script.contains("OpenAI插件3(Acron++)"));
     assert!(script.contains("method === \"install-plugin\""));
     assert!(script.contains("plugin_marketplace_response_expanded"));
     assert!(script.contains("plugin_build_flavor_filter_bypassed"));
@@ -5013,8 +5003,8 @@ fn pick_injectable_codex_page_target_ignores_embedded_browser_page_named_codex()
         target(
             "browser-pr",
             "page",
-            "Fix Codex++ menu anchoring · Pull Request",
-            "https://github.com/BigPizzaV3/CodexPlusPlus/pull/1743",
+            "Fix Acron++ menu anchoring · Pull Request",
+            "https://github.com/20km-shimakaze/AcronPlusPlus/pull/1743",
             Some("ws://browser-pr"),
         ),
         target(
@@ -5038,7 +5028,7 @@ fn pick_injectable_codex_page_target_ignores_standalone_manager() {
         target(
             "manager",
             "page",
-            "Codex++ 管理工具",
+            "Acron++ 管理工具",
             "http://127.0.0.1:1420/",
             Some("ws://manager"),
         ),
@@ -5062,8 +5052,8 @@ fn pick_injectable_codex_page_target_rejects_embedded_browser_only_page() {
     let targets = vec![target(
         "browser-pr",
         "page",
-        "Fix Codex++ menu anchoring · Pull Request",
-        "https://github.com/BigPizzaV3/CodexPlusPlus/pull/1743",
+        "Fix Acron++ menu anchoring · Pull Request",
+        "https://github.com/20km-shimakaze/AcronPlusPlus/pull/1743",
         Some("ws://browser-pr"),
     )];
 

@@ -19,7 +19,7 @@
 
 ## 1. #2154 → 修 #2148（唯一一条显式链接的）
 
-**#2148**：Windows 升 1.3.0 后点"重启 Codex++"报 `此应用不支持指定的合约或未安装该应用。 (0x80270254)`。
+**#2148**：Windows 升 1.3.0 后点"重启 Acron++"报 `此应用不支持指定的合约或未安装该应用。 (0x80270254)`。
 
 **PR #2154**（Story19240，+91/-1，2 文件）：根因是 `packaged_app_user_model_id`（[app_paths.rs:488](crates/codex-plus-core/src/app_paths.rs:488)）把 AUMID 应用段硬编码成 `App`，而 ChatGPT Desktop `1.2026.190.0` 更新后 manifest 里的 `<Application Id>` 已不是 `App`。改成从包内 `AppxManifest.xml` 读第一个 `<Application>` 的 `Id`，读不到再回退旧值。
 
@@ -33,7 +33,7 @@
 
 ## 2. #2136 → 能关 #2150
 
-**#2150**："codex++ 好几个版本在 chat 协议下无法使用，grok 和 claude 都接不进来，客户端各个高低版本都试过了"。
+**#2150**："acron++ 好几个版本在 chat 协议下无法使用，grok 和 claude 都接不进来，客户端各个高低版本都试过了"。
 
 **PR #2136**：Codex 26.901 起 `wire_api = "chat"` 会让**整份 config.toml 判为无效**、静默回退内置默认模型。PR 把三处写出路径全部改成恒写 `responses`，chat 上游由 `protocol_proxy` 做 responses→chat 转换。
 

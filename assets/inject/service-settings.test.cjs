@@ -1,4 +1,4 @@
-// Codex++ 设置页「语音输入服务」「下一步建议服务」「原生浏览器状态」三节（46-service-settings.js）的行为测试：
+// Acron++ 设置页「语音输入服务」「下一步建议服务」「原生浏览器状态」三节（46-service-settings.js）的行为测试：
 // Key 不回页面、只发改了的字段、数值按后端范围收口、写失败回滚、原生浏览器状态只读。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -275,7 +275,7 @@ async function runServiceSettingsTests() {
 
 module.exports = runServiceSettingsTests;
 if (require.main === module) {
-  runServiceSettingsTests().then(() => console.log("Codex++ service settings sections passed")).catch((error) => {
+  runServiceSettingsTests().then(() => console.log("Acron++ service settings sections passed")).catch((error) => {
     console.error(error);
     process.exitCode = 1;
   });

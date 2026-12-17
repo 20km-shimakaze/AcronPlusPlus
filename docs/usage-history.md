@@ -98,7 +98,7 @@ Skill/MCP 名称与时间轴仍可读到配置的逐笔明细边界，默认 60 
 查询驱动扫描，每十秒最多刷新一次；空闲计时器只释放内存，不扫描会话。
 `scan.processing=true` 时可能仍返回上一快照，应等待本轮刷新完成。
 
-派生证据与计数冲突保护保存在 Codex++ 设置目录的
+派生证据与计数冲突保护保存在 Acron++ 设置目录的
 `usage-history/<home-id>/usage-provider-cache.sqlite`，不同 Codex home 分开。
 原生 SQLite 日志尊重显式的 `CODEX_SQLITE_HOME`，不能退回另一实例目录。
 原生回执负查缓存最多保留 100,000 项，五分钟后允许重查；已核验的归属证明独立保留。

@@ -1,4 +1,4 @@
-/** 「MCP」页里 Codex++ 自带的生图工具（issue #3564）：把本地服务里的生图模型作为 MCP 工具交给 Claude Code / Grok。
+/** 「MCP」页里 Acron++ 自带的生图工具（issue #3564）：把本地服务里的生图模型作为 MCP 工具交给 Claude Code / Grok。
  *  条目内容由后端 image_mcp 生成（只有启动命令、状态目录和 Agent 身份，没有 token）；默认不写，用户按 Agent 手动打开。 */
 import type { McpAgentId, McpRow } from "./agent-mcp-model.ts";
 
@@ -36,7 +36,7 @@ export type ImageMcpStatus = {
   serverId: string;
   /** 各 Agent 的 `[mcp_servers.codex_plus_image]` 表体（带各自的 `--agent`）。 */
   tomlBodies: Partial<Record<ImageMcpAgent, string>>;
-  /** 已有条目但不再指向当前 Codex++ 程序的 Agent（应用挪了位置等）。 */
+  /** 已有条目但不再指向当前 Acron++ 程序的 Agent（应用挪了位置等）。 */
   staleAgents: ImageMcpAgent[];
   /** 有 Agent 开着本地服务模式：生图要借它的本地 token。 */
   gatewayReady: boolean;
@@ -46,7 +46,7 @@ export type ImageMcpStatus = {
   imageModels: string[];
   /** 不指定目录时图片保存的位置（实际生效路径）。 */
   outputDir: string;
-  /** 系统默认保存位置（~/Pictures/Codex++）。 */
+  /** 系统默认保存位置（~/Pictures/Acron++）。 */
   defaultOutputDir?: string;
   /** 全局生图参数配置（默认尺寸/比例、自定义扩展参数、自定义保存目录，#3620）。 */
   config?: ImageGenerationConfig;

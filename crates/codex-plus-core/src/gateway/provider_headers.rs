@@ -8,7 +8,7 @@
 //! - 敏感头（鉴权、Cookie、名字里带 token / secret / key / auth / password 的）给界面时只给打码后的样子，
 //!   界面没改就回传 `keep`，后端按名字沿用已存的值；
 //! - 地址换到别的站点时不许沿用敏感头的旧值，必须重新填写，免得把这个站点的凭据发到另一个站点；
-//! - 订阅账号、官方登录这类凭据由 Codex++ 自己管的成员不开放编辑（它们自带的请求头不展示，也不被覆盖）。
+//! - 订阅账号、官方登录这类凭据由 Acron++ 自己管的成员不开放编辑（它们自带的请求头不展示，也不被覆盖）。
 
 use anyhow::bail;
 use serde::{Deserialize, Serialize};
@@ -49,7 +49,7 @@ pub fn is_secret(name: &str) -> bool {
 }
 
 /// 这个成员的请求头能不能在共享供应商里编辑：订阅账号、官方登录、聚合、
-/// 订阅接口包出来的本地上游，请求头由 Codex++ 自己定，不开放。
+/// 订阅接口包出来的本地上游，请求头由 Acron++ 自己定，不开放。
 pub fn editable(relay: &RelayProfile) -> bool {
     !crate::official_login::member_uses_official_login_transport(relay)
         && crate::gateway::accounts::relay_account_kind(relay).is_none()

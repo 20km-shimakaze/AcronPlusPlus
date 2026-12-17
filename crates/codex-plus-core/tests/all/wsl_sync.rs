@@ -173,7 +173,7 @@ runCodexInWindowsSubsystemForLinux = true
 codex_hooks = true
 
 [model_providers.custom]
-name = "Codex++ 本地服务"
+name = "Acron++ 本地服务"
 base_url = "http://127.0.0.1:57321/gw/codex/v1"
 wire_api = "responses"
 experimental_bearer_token = "gw-token"

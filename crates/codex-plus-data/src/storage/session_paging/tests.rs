@@ -916,7 +916,7 @@ fn filters_by_archive_state_and_project_before_paging_and_counts_whole_projects(
     insert_project(&db, "a1", "alpha one", "/work/alpha", false, 60);
     insert_project(&db, "b1", "beta one", "/work/beta/", false, 50);
     insert_project(&db, "a2", "alpha two", "/work/alpha", true, 40);
-    insert_project(&db, "a3", "alpha three", r"/Users/huangmo/Desktop/CodexPlusPlus/.temp_files_62e7951d/C/work/alpha", false, 30);
+    insert_project(&db, "a3", "alpha three", r"/Users/huangmo/Desktop/AcronPlusPlus/.temp_files_62e7951d/C/work/alpha", false, 30);
     insert_project(&db, "b2", "beta two", "/work/beta", false, 20);
     insert_project(&db, "a4", "alpha four", "/work/alpha/", false, 10);
     drop(db);
@@ -931,7 +931,7 @@ fn filters_by_archive_state_and_project_before_paging_and_counts_whole_projects(
         [
             ("/work/alpha".to_string(), 3),
             ("/work/beta".to_string(), 2),
-            ("/Users/huangmo/Desktop/CodexPlusPlus/.temp_files_62e7951d/C/work/alpha".to_string(), 1)
+            ("/Users/huangmo/Desktop/AcronPlusPlus/.temp_files_62e7951d/C/work/alpha".to_string(), 1)
         ]
     );
 

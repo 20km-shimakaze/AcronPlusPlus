@@ -10,11 +10,7 @@ use sha2::{Digest, Sha256};
 #[cfg(any(target_os = "macos", test))]
 pub mod macos;
 
-pub const DEFAULT_REPOSITORY: &str = "BigPizzaV3/CodexPlusPlus";
-pub const DEFAULT_LATEST_JSON_URL: &str =
-    "https://github.com/BigPizzaV3/CodexPlusPlus/releases/latest/download/latest.json";
-pub const DEFAULT_RELEASES_API_URL: &str =
-    "https://api.github.com/repos/BigPizzaV3/CodexPlusPlus/releases?per_page=15";
+pub const DEFAULT_REPOSITORY: &str = "20km-shimakaze/AcronPlusPlus";
 const CHECKSUMS_ASSET_NAME: &str = "SHA256SUMS.txt";
 const UPDATE_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const UPDATE_DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
@@ -480,52 +476,6 @@ fn select_update_asset_by(
     })
 }
 
-pub async fn fetch_latest_release(latest_json_url: &str) -> anyhow::Result<Release> {
-    let client = update_http_client()?;
-    let payload = client
-        .get(latest_json_url)
-        .header(reqwest::header::ACCEPT, "application/json")
-        .send()
-        .await?
-        .error_for_status()?
-        .json::<Value>()
-        .await?;
-    release_from_latest_json_payload(&payload)
-}
-
-pub async fn fetch_latest_release_for_channel(channel: UpdateChannel) -> anyhow::Result<Release> {
-    if channel == UpdateChannel::Stable {
-        return fetch_latest_release(DEFAULT_LATEST_JSON_URL).await;
-    }
-    let client = update_http_client()?;
-    let api_result = async {
-        let payload = client
-            .get(DEFAULT_RELEASES_API_URL)
-            .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-            .send()
-            .await?
-            .error_for_status()?
-            .json::<Value>()
-            .await?;
-        let releases = payload
-            .as_array()
-            .ok_or_else(|| anyhow::anyhow!("GitHub Releases API 响应不是数组"))?;
-        select_release_for_channel(releases, UpdateChannel::Beta)
-    }
-    .await;
-    match api_result {
-        Ok(release) => Ok(release),
-        Err(error) => {
-            let _ = crate::diagnostic_log::append_diagnostic_log(
-                "update.beta_channel.fallback",
-                json!({ "error": error.to_string() }),
-            );
-            // GitHub Releases API 限流或异常时，安全回退到稳定通道静态元数据，避免无法检查更新。
-            fetch_latest_release(DEFAULT_LATEST_JSON_URL).await
-        }
-    }
-}
-
 pub async fn check_for_update(current_version: &str) -> anyhow::Result<UpdateCheck> {
     check_for_update_with_channel(current_version, UpdateChannel::Stable).await
 }
@@ -534,20 +484,8 @@ pub async fn check_for_update_with_channel(
     current_version: &str,
     channel: UpdateChannel,
 ) -> anyhow::Result<UpdateCheck> {
-    let release = fetch_latest_release_for_channel(channel).await?;
-    let update_available = is_newer_version(&release.version, current_version)?;
-    Ok(UpdateCheck {
-        current_version: current_version.to_string(),
-        latest_version: Some(release.version),
-        release_summary: release.body,
-        asset_name: release.asset_name,
-        asset_url: release.asset_url,
-        asset_sha256: release.asset_sha256,
-        checksums_url: release.checksums_url,
-        prerelease: release.prerelease,
-        channel: channel.as_str().to_string(),
-        update_available,
-    })
+    let _ = (current_version, channel);
+    anyhow::bail!("本版本已禁用应用更新检查")
 }
 
 pub async fn perform_update(
@@ -1007,7 +945,7 @@ fn update_http_client() -> anyhow::Result<reqwest::Client> {
     // 直连会一直超时，用户看到的是「检查更新成功但下载/安装失败」（#1329）。
     // 复用统一构造器，保留原有连接/总超时语义。
     crate::http_client::proxied_client_with_timeouts(
-        &format!("Codex++/{}", crate::version::VERSION),
+        &format!("Acron++/{}", crate::version::VERSION),
         UPDATE_CONNECT_TIMEOUT,
         UPDATE_DOWNLOAD_TIMEOUT,
     )
@@ -1106,7 +1044,7 @@ pub fn prune_installed_installers(download_dir: &Path, current_version: &str) ->
     removed
 }
 
-/// 从 `CodexPlusPlus-2.6.7-windows-x64-setup.exe` 这类文件名里取第一个 `数字.数字.数字` 版本号。
+/// 从 `AcronPlusPlus-2.6.7-windows-x64-setup.exe` 这类文件名里取第一个 `数字.数字.数字` 版本号。
 fn installer_file_version(name: &str) -> Option<Vec<u64>> {
     name.split(['-', '_', ' '])
         .map(|part| part.trim_start_matches(['v', 'V']))
@@ -1289,7 +1227,7 @@ fn is_macos_native_arch_asset(name: &str) -> bool {
     if lower.contains(&format!("-{native_arch_token}.")) {
         return true;
     }
-    // Old filename shape: `CodexPlusPlus_1.0.9_x64.dmg`
+    // Old filename shape: `AcronPlusPlus_1.0.9_x64.dmg`
     if lower.contains(&format!("_{native_arch_token}.")) {
         return true;
     }
@@ -1390,7 +1328,7 @@ mod tests {
     #[test]
     fn prune_old_installers_keeps_only_recent_installers() {
         let directory = tempfile::tempdir().unwrap();
-        let current = directory.path().join("CodexPlusPlus-9.9.9.exe");
+        let current = directory.path().join("AcronPlusPlus-9.9.9.exe");
         std::fs::write(&current, b"current").unwrap();
         for (index, name) in [
             "old-1.exe",
@@ -1456,7 +1394,7 @@ mod tests {
             version: "v9.9.9".to_string(),
             url: String::new(),
             body: String::new(),
-            asset_name: Some("CodexPlusPlus-9.9.9-windows-x64-setup.exe".to_string()),
+            asset_name: Some("AcronPlusPlus-9.9.9-windows-x64-setup.exe".to_string()),
             asset_url: Some(format!("http://{address}/installer.exe")),
             asset_sha256: Some(sha256_hex(&body)),
             checksums_url: None,
@@ -1527,7 +1465,7 @@ mod tests {
             version: "v9.9.9".to_string(),
             url: String::new(),
             body: String::new(),
-            asset_name: Some("CodexPlusPlus-9.9.9-windows-x64-setup.exe".to_string()),
+            asset_name: Some("AcronPlusPlus-9.9.9-windows-x64-setup.exe".to_string()),
             asset_url: Some(format!("http://{address}/installer.exe")),
             asset_sha256: Some(sha256_hex(&body)),
             checksums_url: None,
@@ -1563,18 +1501,18 @@ mod tests {
 
     // latest.json 按文件名字母序列出附件，arm64 排在 x64 前面。
     const WINDOWS_X64_AND_ARM64_ASSETS: &[&str] = &[
-        "CodexPlusPlus-3.0.0-macos-arm64.dmg",
-        "CodexPlusPlus-3.0.0-windows-arm64-setup.exe",
-        "CodexPlusPlus-3.0.0-windows-arm64.zip",
-        "CodexPlusPlus-3.0.0-windows-x64-setup.exe",
-        "CodexPlusPlus-3.0.0-windows-x64.zip",
+        "AcronPlusPlus-3.0.0-macos-arm64.dmg",
+        "AcronPlusPlus-3.0.0-windows-arm64-setup.exe",
+        "AcronPlusPlus-3.0.0-windows-arm64.zip",
+        "AcronPlusPlus-3.0.0-windows-x64-setup.exe",
+        "AcronPlusPlus-3.0.0-windows-x64.zip",
     ];
 
     #[test]
     fn windows_x64_selects_x64_installer_when_arm64_is_listed_first() {
         assert_eq!(
             select_windows_asset(WINDOWS_X64_AND_ARM64_ASSETS, "x86_64").as_deref(),
-            Some("CodexPlusPlus-3.0.0-windows-x64-setup.exe")
+            Some("AcronPlusPlus-3.0.0-windows-x64-setup.exe")
         );
     }
 
@@ -1582,35 +1520,35 @@ mod tests {
     fn windows_arm64_selects_arm64_installer_when_both_exist() {
         assert_eq!(
             select_windows_asset(WINDOWS_X64_AND_ARM64_ASSETS, "aarch64").as_deref(),
-            Some("CodexPlusPlus-3.0.0-windows-arm64-setup.exe")
+            Some("AcronPlusPlus-3.0.0-windows-arm64-setup.exe")
         );
         // 顺序反过来也一样，不靠先出现者胜。
         let mut reversed = WINDOWS_X64_AND_ARM64_ASSETS.to_vec();
         reversed.reverse();
         assert_eq!(
             select_windows_asset(&reversed, "aarch64").as_deref(),
-            Some("CodexPlusPlus-3.0.0-windows-arm64-setup.exe")
+            Some("AcronPlusPlus-3.0.0-windows-arm64-setup.exe")
         );
     }
 
     #[test]
     fn windows_arm64_falls_back_to_x64_installer() {
         let assets = [
-            "CodexPlusPlus-2.9.0-macos-arm64.dmg",
-            "CodexPlusPlus-2.9.0-windows-x64-setup.exe",
-            "CodexPlusPlus-2.9.0-windows-x64.zip",
+            "AcronPlusPlus-2.9.0-macos-arm64.dmg",
+            "AcronPlusPlus-2.9.0-windows-x64-setup.exe",
+            "AcronPlusPlus-2.9.0-windows-x64.zip",
         ];
         assert_eq!(
             select_windows_asset(&assets, "aarch64").as_deref(),
-            Some("CodexPlusPlus-2.9.0-windows-x64-setup.exe")
+            Some("AcronPlusPlus-2.9.0-windows-x64-setup.exe")
         );
     }
 
     #[test]
     fn windows_x64_never_selects_arm64_only_release() {
         let assets = [
-            "CodexPlusPlus-3.0.0-windows-arm64-setup.exe",
-            "CodexPlusPlus-3.0.0-windows-arm64.zip",
+            "AcronPlusPlus-3.0.0-windows-arm64-setup.exe",
+            "AcronPlusPlus-3.0.0-windows-arm64.zip",
         ];
         assert_eq!(select_windows_asset(&assets, "x86_64"), None);
     }
@@ -1618,11 +1556,11 @@ mod tests {
     #[test]
     fn windows_accepts_installers_without_arch_token_on_both_arches() {
         // 旧版本的安装包名不带架构标记，保持向后兼容。
-        let assets = ["codex-plus-plus-manager.exe", "CodexPlusPlus_1.0.9-setup.exe"];
+        let assets = ["acron-plus-plus-manager.exe", "AcronPlusPlus_1.0.9-setup.exe"];
         for arch in ["x86_64", "aarch64"] {
             assert_eq!(
                 select_windows_asset(&assets, arch).as_deref(),
-                Some("CodexPlusPlus_1.0.9-setup.exe"),
+                Some("AcronPlusPlus_1.0.9-setup.exe"),
                 "arch {arch}"
             );
         }
@@ -1638,12 +1576,12 @@ mod tests {
     #[test]
     fn linux_non_dpkg_never_selects_deb_installer() {
         let deb_only = [
-            "CodexPlusPlus-2.9.3-linux-amd64.deb",
-            "CodexPlusPlus-2.9.3-macos-arm64.dmg",
+            "AcronPlusPlus-2.9.3-linux-amd64.deb",
+            "AcronPlusPlus-2.9.3-macos-arm64.dmg",
         ];
         assert_eq!(
             select_linux_asset(&deb_only, "x86_64", LinuxPackageManager::Dpkg).as_deref(),
-            Some("CodexPlusPlus-2.9.3-linux-amd64.deb")
+            Some("AcronPlusPlus-2.9.3-linux-amd64.deb")
         );
         assert_eq!(
             select_linux_asset(&deb_only, "x86_64", LinuxPackageManager::Pacman),
@@ -1662,29 +1600,29 @@ mod tests {
     #[test]
     fn linux_selects_native_package_or_generic_fallback() {
         let mixed = [
-            "CodexPlusPlus-2.9.3-linux-amd64.deb",
-            "codex-plus-plus-2.9.3-1-x86_64.pkg.tar.zst",
-            "CodexPlusPlus-2.9.3-x86_64.rpm",
-            "CodexPlusPlus-2.9.3-x86_64.AppImage",
+            "AcronPlusPlus-2.9.3-linux-amd64.deb",
+            "acron-plus-plus-2.9.3-1-x86_64.pkg.tar.zst",
+            "AcronPlusPlus-2.9.3-x86_64.rpm",
+            "AcronPlusPlus-2.9.3-x86_64.AppImage",
         ];
         assert_eq!(
             select_linux_asset(&mixed, "x86_64", LinuxPackageManager::Pacman).as_deref(),
-            Some("codex-plus-plus-2.9.3-1-x86_64.pkg.tar.zst")
+            Some("acron-plus-plus-2.9.3-1-x86_64.pkg.tar.zst")
         );
         assert_eq!(
             select_linux_asset(&mixed, "x86_64", LinuxPackageManager::Rpm).as_deref(),
-            Some("CodexPlusPlus-2.9.3-x86_64.rpm")
+            Some("AcronPlusPlus-2.9.3-x86_64.rpm")
         );
         assert_eq!(
             select_linux_asset(&mixed, "x86_64", LinuxPackageManager::Other).as_deref(),
-            Some("CodexPlusPlus-2.9.3-x86_64.AppImage")
+            Some("AcronPlusPlus-2.9.3-x86_64.AppImage")
         );
         assert_eq!(
             select_linux_asset(&mixed, "aarch64", LinuxPackageManager::Pacman),
             None
         );
         assert!(is_installer_asset_path(Path::new(
-            "codex-plus-plus-2.9.3-1-x86_64.pkg.tar.zst"
+            "acron-plus-plus-2.9.3-1-x86_64.pkg.tar.zst"
         )));
         assert_eq!(
             linux_package_manager_from_os_release("ID=cachyos\nID_LIKE=arch\n"),
@@ -1703,17 +1641,17 @@ mod tests {
     #[test]
     fn linux_arm64_dpkg_selects_arm64_deb() {
         let debs = [
-            "CodexPlusPlus-2.9.9-linux-amd64.deb",
-            "CodexPlusPlus-2.9.9-linux-arm64.deb",
-            "CodexPlusPlus-2.9.9-macos-arm64.dmg",
+            "AcronPlusPlus-2.9.9-linux-amd64.deb",
+            "AcronPlusPlus-2.9.9-linux-arm64.deb",
+            "AcronPlusPlus-2.9.9-macos-arm64.dmg",
         ];
         assert_eq!(
             select_linux_asset(&debs, "aarch64", LinuxPackageManager::Dpkg).as_deref(),
-            Some("CodexPlusPlus-2.9.9-linux-arm64.deb")
+            Some("AcronPlusPlus-2.9.9-linux-arm64.deb")
         );
         assert_eq!(
             select_linux_asset(&debs, "x86_64", LinuxPackageManager::Dpkg).as_deref(),
-            Some("CodexPlusPlus-2.9.9-linux-amd64.deb")
+            Some("AcronPlusPlus-2.9.9-linux-amd64.deb")
         );
         assert_eq!(
             select_linux_asset(&debs, "aarch64", LinuxPackageManager::Pacman),
@@ -1736,17 +1674,17 @@ mod tests {
         let content = b"codex-plus-installer-bytes";
         let digest = sha256_hex(content);
         let sums = format!(
-            "# release checksums\n{digest}  CodexPlusPlus-2.10.0-macos-universal.dmg\n{}\n",
-            "0".repeat(64) + " *CodexPlusPlus-2.10.0-windows-x64-setup.exe"
+            "# release checksums\n{digest}  AcronPlusPlus-2.10.0-macos-universal.dmg\n{}\n",
+            "0".repeat(64) + " *AcronPlusPlus-2.10.0-windows-x64-setup.exe"
         );
         assert_eq!(
-            parse_sha256sums(&sums, "CodexPlusPlus-2.10.0-macos-universal.dmg").as_deref(),
+            parse_sha256sums(&sums, "AcronPlusPlus-2.10.0-macos-universal.dmg").as_deref(),
             Some(digest.as_str())
         );
         assert!(verify_sha256(content, &digest).is_ok());
         assert!(verify_sha256(b"tampered", &digest).is_err());
 
-        let official = "https://github.com/BigPizzaV3/CodexPlusPlus/releases/download/v2.10.0/pkg.dmg";
+        let official = "https://github.com/20km-shimakaze/AcronPlusPlus/releases/download/v2.10.0/pkg.dmg";
         assert_eq!(
             apply_download_mirror(official, "https://mirror.example/").unwrap(),
             format!("https://mirror.example/{official}")
@@ -1761,18 +1699,18 @@ mod tests {
     #[test]
     fn select_release_for_channel_respects_stable_and_beta() {
         let asset_name = if cfg!(target_os = "macos") {
-            "CodexPlusPlus-2.10.0-macos-universal.dmg"
+            "AcronPlusPlus-2.10.0-macos-universal.dmg"
         } else if cfg!(target_os = "windows") {
-            "CodexPlusPlus-2.10.0-windows-x64-setup.exe"
+            "AcronPlusPlus-2.10.0-windows-x64-setup.exe"
         } else {
-            "CodexPlusPlus-2.10.0-linux-amd64.deb"
+            "AcronPlusPlus-2.10.0-linux-amd64.deb"
         };
         let releases = vec![
             json!({
                 "tag_name": "v2.10.0-beta.2",
                 "prerelease": true,
                 "draft": false,
-                "html_url": "https://github.com/BigPizzaV3/CodexPlusPlus/releases/tag/v2.10.0-beta.2",
+                "html_url": "https://github.com/20km-shimakaze/AcronPlusPlus/releases/tag/v2.10.0-beta.2",
                 "body": "beta notes",
                 "assets": [
                     { "name": asset_name, "browser_download_url": format!("https://example.test/beta/{asset_name}") },
@@ -1783,7 +1721,7 @@ mod tests {
                 "tag_name": "v2.9.11",
                 "prerelease": false,
                 "draft": false,
-                "html_url": "https://github.com/BigPizzaV3/CodexPlusPlus/releases/tag/v2.9.11",
+                "html_url": "https://github.com/20km-shimakaze/AcronPlusPlus/releases/tag/v2.9.11",
                 "body": "stable notes",
                 "assets": [
                     { "name": asset_name, "browser_download_url": format!("https://example.test/stable/{asset_name}") }

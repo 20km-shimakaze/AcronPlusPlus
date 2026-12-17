@@ -20,7 +20,7 @@ export class PageErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
-    console.error("[Codex++] 页面渲染失败", error, info.componentStack);
+    console.error("[Acron++] 页面渲染失败", error, info.componentStack);
   }
 
   render() {

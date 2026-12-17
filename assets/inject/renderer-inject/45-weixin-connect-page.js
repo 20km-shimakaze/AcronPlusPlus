@@ -381,7 +381,7 @@
   function codexPlusWeixinPageHtml(state) {
     const data = state.data;
     const busy = Boolean(state.busy);
-    // 页面名在 Codex++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
+    // 页面名在 Acron++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
     const bannerText = state.error || (data?.connection?.state === "error" ? data.connection.message : "");
     const banner = [
       bannerText ? `<div class="codex-plus-remote-banner" data-tone="warn" role="alert">${escapeHtml(bannerText)}</div>` : "",
@@ -414,7 +414,7 @@
           `<span class="codex-plus-weixin-ellipsis codex-plus-weixin-status-message" title="${escapeHtml(message)}">${escapeHtml(message)}</span>
           <span class="codex-plus-weixin-meta-line">${ellipsis("账号", account)}<span class="codex-plus-weixin-meta">已处理消息 <b>${Number(connection.processedMessages) || 0}</b></span>${ellipsis("最近联系人", peer)}</span>`,
           `<span class="codex-plus-provider-badge" data-tone="${tone}" data-codex-weixin-state="${escapeHtml(runtime)}">${escapeHtml(codexPlusWeixinStateLabels[runtime] || runtime)}</span>${primary}${relogin}`)}
-        ${codexPlusWeixinRow("在手机上用", "微信连接由 Codex++ 管理工具托管：Codex 没开着也能在微信里发消息给 Codex。")}
+        ${codexPlusWeixinRow("在手机上用", "微信连接由 Acron++ 管理工具托管：Codex 没开着也能在微信里发消息给 Codex。")}
       </div>
     </section>`;
     const qr = state.qr;
@@ -479,7 +479,7 @@
     const moreSection = `<section class="codex-plus-settings-section" aria-label="更多设置">
       <h2 class="codex-plus-settings-section-title">更多设置</h2>
       <div class="codex-plus-settings-card">
-        ${codexPlusWeixinRow("登录凭据、连接参数、Codex CLI 路径", "登录凭据和账号扫码后自动填好，一般不用改；要手动改它们、iLink 地址或 Codex CLI 路径，到 Codex++ 管理工具的微信连接页。",
+        ${codexPlusWeixinRow("登录凭据、连接参数、Codex CLI 路径", "登录凭据和账号扫码后自动填好，一般不用改；要手动改它们、iLink 地址或 Codex CLI 路径，到 Acron++ 管理工具的微信连接页。",
           '<button type="button" class="codex-plus-action-button" data-codex-weixin-action="openManager">打开管理工具</button>')}
       </div>
     </section>`;
@@ -613,11 +613,11 @@
         try {
           const result = await postJson("/manager/open", { page: "weixin" });
           if (result?.status !== "ok") {
-            state.error = result?.message || "打开 Codex++ 管理工具失败";
+            state.error = result?.message || "打开 Acron++ 管理工具失败";
             renderCodexPlusWeixinPage();
           }
         } catch (error) {
-          state.error = error?.message || "打开 Codex++ 管理工具失败";
+          state.error = error?.message || "打开 Acron++ 管理工具失败";
           renderCodexPlusWeixinPage();
         }
         return;
@@ -672,8 +672,8 @@
       if (panel && codexPlusWeixinPageState.renderPending && !codexPlusWeixinEditing(panel)) renderCodexPlusWeixinPage();
     }, 0));
     mountCodexPlusPage(overlay, "weixin");
-    // 最左边保留 Codex++ 的分组栏：这一页是在 Codex++ 页面里面打开的（40-backend-settings.js）。
-    // 这一页的分组挂在 Codex++ 左栏「微信连接」下面，右边只显示选中的一组。
+    // 最左边保留 Acron++ 的分组栏：这一页是在 Acron++ 页面里面打开的（40-backend-settings.js）。
+    // 这一页的分组挂在 Acron++ 左栏「微信连接」下面，右边只显示选中的一组。
     installCodexPlusEmbeddedNav(overlay, codexPlusWeixinSectionNav);
     setCodexPlusSidebarNavActive(true, "weixin");
     const state = codexPlusWeixinPageState;

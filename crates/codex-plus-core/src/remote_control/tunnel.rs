@@ -581,7 +581,7 @@ async fn ensure_binary(state: &State) -> anyhow::Result<PathBuf> {
     let (asset, is_tgz) = download_asset_info()?;
     let url = format!("https://github.com/cloudflare/cloudflared/releases/latest/download/{asset}");
     let client = crate::http_client::proxied_client_for_url_with_timeouts(
-        "CodexPlusPlus-Tunnel",
+        "AcronPlusPlus-Tunnel",
         &url,
         Duration::from_secs(20),
         DOWNLOAD_TIMEOUT,

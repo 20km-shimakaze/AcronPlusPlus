@@ -699,10 +699,10 @@ fn chat_conversion_degrades_unmarked_or_invalid_compaction_history() {
     for content in [
         "OPAQUE_NATIVE",
         "unmarked legacy summary",
-        "codexplusplus:summary:v1:not-json",
-        "codexplusplus:summary:v1:{}",
-        "codexplusplus:summary:v1:\"\"",
-        "codexplusplus:summary:v2:\"future-format\"",
+        "acronplusplus:summary:v1:not-json",
+        "acronplusplus:summary:v1:{}",
+        "acronplusplus:summary:v1:\"\"",
+        "acronplusplus:summary:v2:\"future-format\"",
     ] {
         for input in [
             json!({"type": "compaction", "encrypted_content": content}),
@@ -1987,7 +1987,7 @@ async fn native_compaction_history_on_chat_upstream_degrades_to_placeholder() {
 }
 
 /// #3106：转换函数本身（Chat 与 Anthropic 桥接共用的第一跳）遇到原生加密压缩项不再报错，
-/// 换成占位说明；本地摘要（codexplusplus:summary:v1:）仍展开成原文，工具调用配对不受影响。
+/// 换成占位说明；本地摘要（acronplusplus:summary:v1:）仍展开成原文，工具调用配对不受影响。
 #[test]
 fn responses_to_chat_replaces_native_compaction_with_placeholder() {
     let body = json!({
@@ -1996,7 +1996,7 @@ fn responses_to_chat_replaces_native_compaction_with_placeholder() {
             native_fernet_compaction(),
             {
                 "type": "compaction",
-                "encrypted_content": "codexplusplus:summary:v1:\"LOCAL_SUMMARY\""
+                "encrypted_content": "acronplusplus:summary:v1:\"LOCAL_SUMMARY\""
             },
             { "type": "message", "role": "user", "content": "看一下目录" },
             { "type": "function_call", "call_id": "call_1", "name": "ls", "arguments": "{}" },

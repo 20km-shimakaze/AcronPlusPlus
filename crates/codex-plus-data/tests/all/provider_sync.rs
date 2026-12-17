@@ -550,7 +550,7 @@ fn thread_provider_prepare_honors_lifecycle_lock_and_pending_recovery() {
     guard.release().unwrap();
     let pending = home.join("backups_state/provider-sync/unfinished");
     fs::create_dir_all(&pending).unwrap();
-    fs::write(pending.join("metadata.json"), br#"{"version":2,"managedBy":"Codex++ provider sync","namespace":"provider-sync"}"#).unwrap();
+    fs::write(pending.join("metadata.json"), br#"{"version":2,"managedBy":"Acron++ provider sync","namespace":"provider-sync"}"#).unwrap();
     fs::write(pending.join("recovery-journal.json"), br#"{"version":1,"state":"prepared","entries":[]}"#).unwrap();
     let error = prepare_thread_provider(home, true, &thread_provider_prepare_request()).unwrap_err();
     assert!(error.to_string().contains("recovery is pending"), "{error}");
@@ -588,7 +588,7 @@ fn compressed_rollout_recovery_preserves_conflicts_without_blocking_an_unrelated
         "after_sha256": format!("{:x}", Sha256::digest(rewritten.as_bytes())),
         "original_meta_lines": [meta], "original_mtime": null, "applied": null, "restored": false
     })).collect();
-    fs::write(backup.join("metadata.json"), br#"{"version":2,"managedBy":"Codex++ provider sync","namespace":"provider-sync"}"#).unwrap();
+    fs::write(backup.join("metadata.json"), br#"{"version":2,"managedBy":"Acron++ provider sync","namespace":"provider-sync"}"#).unwrap();
     let journal = backup.join("recovery-journal.json");
     fs::write(&journal, json!({"version":1,"state":"prepared","entries":[],"rollouts":changes}).to_string()).unwrap();
     fs::write(archive("applied"), compressed(&rewritten)).unwrap();
@@ -631,7 +631,7 @@ fn thread_provider_prepare_blocks_overlapping_or_unverifiable_journals() {
     let db_before = fs::read(&db).unwrap();
     let backup = home.join("backups_state/provider-sync/unfinished");
     fs::create_dir_all(&backup).unwrap();
-    fs::write(backup.join("metadata.json"), br#"{"version":2,"managedBy":"Codex++ provider sync","namespace":"provider-sync"}"#).unwrap();
+    fs::write(backup.join("metadata.json"), br#"{"version":2,"managedBy":"Acron++ provider sync","namespace":"provider-sync"}"#).unwrap();
     let journal = backup.join("recovery-journal.json");
     for (meta, entries) in [
         (r#"{"type":"session_meta","payload":{"id":"thread-1"}}"#, json!([])),
@@ -667,7 +667,7 @@ fn pending_full_sync_journal_blocks_both_remote_control_writers_without_changes(
     let rollout=home.join("sessions/rollout-thread-1.jsonl");write_rollout(&rollout,"openai","thread-1","C:/workspace");
     let before_db=fs::read(&db).unwrap();let before_rollout=fs::read(&rollout).unwrap();
     let backup=home.join("backups_state/provider-sync/unfinished");fs::create_dir_all(&backup).unwrap();
-    fs::write(backup.join("metadata.json"),br#"{"version":2,"managedBy":"Codex++ provider sync","namespace":"provider-sync"}"#).unwrap();
+    fs::write(backup.join("metadata.json"),br#"{"version":2,"managedBy":"Acron++ provider sync","namespace":"provider-sync"}"#).unwrap();
     let journal=backup.join("recovery-journal.json");fs::write(&journal,br#"{"version":1,"state":"prepared","entries":[]}"#).unwrap();
     let catalog=run_remote_control_session_catalog_recovery_for_thread_with_target(Some(&home),"thread-1","apigather");
     let finalization=run_remote_control_session_finalization_for_thread_with_target(Some(&home),"thread-1","apigather");
@@ -1494,7 +1494,7 @@ fn provider_sync_rewrites_all_session_meta_model_providers() {
     let rollout = home.join("sessions/2026/rollout-multi-meta.jsonl");
     write_rollout_with_providers(
         &rollout,
-        &["openai", "ccx", "CodexPlusPlus"],
+        &["openai", "ccx", "AcronPlusPlus"],
         "thread-1",
         "C:/workspace",
     );
@@ -1975,7 +1975,7 @@ fn provider_sync_target_discovery_reads_all_session_meta_providers() {
     write_provider_config(&home, "custom");
     write_rollout_with_providers(
         &home.join("sessions/2026/rollout-multi-meta.jsonl"),
-        &["openai", "ccx", "CodexPlusPlus"],
+        &["openai", "ccx", "AcronPlusPlus"],
         "thread-1",
         "C:/workspace",
     );
@@ -1989,7 +1989,7 @@ fn provider_sync_target_discovery_reads_all_session_meta_providers() {
 
     assert!(ids.contains(&"openai"));
     assert!(ids.contains(&"ccx"));
-    assert!(ids.contains(&"CodexPlusPlus"));
+    assert!(ids.contains(&"AcronPlusPlus"));
 }
 
 #[test]
@@ -3976,7 +3976,7 @@ fn provider_sync_backup_metadata_contains_reference_fields_and_managed_marker() 
     assert_eq!(metadata["codexHome"], home.to_string_lossy().to_string());
     assert_eq!(metadata["targetProvider"], "apigather");
     assert_eq!(metadata["changedSessionFiles"], 1);
-    assert_eq!(metadata["managedBy"], "Codex++ provider sync");
+    assert_eq!(metadata["managedBy"], "Acron++ provider sync");
     assert!(metadata["createdAt"].as_str().unwrap().contains('T'));
     assert!(
         metadata["dbFiles"]
@@ -4283,7 +4283,7 @@ fn provider_sync_restores_global_state_when_later_step_fails() {
     fs::create_dir_all(home.join("backups_state/provider-sync/blocker")).unwrap();
     fs::write(
         home.join("backups_state/provider-sync/blocker/metadata.json"),
-        json!({"managedBy": "Codex++ provider sync"}).to_string(),
+        json!({"managedBy": "Acron++ provider sync"}).to_string(),
     )
     .unwrap();
 
@@ -4315,7 +4315,7 @@ fn provider_sync_skips_when_home_missing_or_lock_exists_and_prunes_backups() {
         fs::create_dir_all(&backup).unwrap();
         fs::write(
             backup.join("metadata.json"),
-            json!({"managedBy": "Codex++ provider sync"}).to_string(),
+            json!({"managedBy": "Acron++ provider sync"}).to_string(),
         )
         .unwrap();
     }

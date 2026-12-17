@@ -4,7 +4,7 @@
     document.addEventListener("compositionend", onConversationViewCompositionEnd, true);
     conversationViewState.ro = conversationViewState.ro || new ResizeObserver(() => scheduleConversationViewAlign());
     conversationViewState.mo = conversationViewState.mo || new MutationObserver((records) => {
-      // 跳过只发生在 Codex++ 自身节点内的变更，避免自喂排程。
+      // 跳过只发生在 Acron++ 自身节点内的变更，避免自喂排程。
       const touchesHost = records.some((record) => {
         const el = record.target?.nodeType === Node.ELEMENT_NODE ? record.target : record.target?.parentElement;
         return !el?.closest?.("[data-codex-plus-ext]");

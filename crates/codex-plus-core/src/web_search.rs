@@ -142,7 +142,7 @@ async fn execute_web_search_at(
     let connect_timeout = Duration::from_secs(5).min(timeout);
     let client = reqwest::Client::builder()
         .user_agent(format!(
-            "CodexPlusPlus-WebSearch/{}",
+            "AcronPlusPlus-WebSearch/{}",
             env!("CARGO_PKG_VERSION")
         ))
         .redirect(reqwest::redirect::Policy::none())

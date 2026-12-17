@@ -291,7 +291,7 @@ export function McpPage({ imageSettingsRequested, onImageRequestHandled, entries
   const allRows = mergeMcpRows(visibleCodexEntries, Object.fromEntries(
     writable.filter(id => id !== "codex").map(id => [id, agentConfigs[id].entries]),
   ));
-  // Codex++ 自带的 DeepSeek 工具、生图工具单独成一节（DeepSeek 的 Key 与能力在它自己的抽屉里设置），不混进通用列表。
+  // Acron++ 自带的 DeepSeek 工具、生图工具单独成一节（DeepSeek 的 Key 与能力在它自己的抽屉里设置），不混进通用列表。
   const rows = allRows.filter((row) => !isDeepseekRow(row)).filter((row) => !isImageRow(row));
   const deepseekRow: McpRow = allRows.find(isDeepseekRow) ?? { id: DEEPSEEK_SERVER_ID, body: "", byAgent: {} };
   const [deepseek, setDeepseek] = useState<DeepseekToolsStatus | null>(null);
@@ -394,7 +394,7 @@ export function McpPage({ imageSettingsRequested, onImageRequestHandled, entries
           action: "save", bodies: { ...JSON.parse(imageBodiesKey), [agent]: body }, agentModels: { [agent]: "" },
         }));
       }
-      if (saved && !on) await notify(t("生图工具"), image?.gatewayReady ? tf("已接入 {0}，新开会话后可用。", [agentLabel(agent)]) : t("已接入。生图要经过 Codex++ 本地服务：请在「Agent 接入」里为任一 Agent 打开本地服务模式。"), "ok");
+      if (saved && !on) await notify(t("生图工具"), image?.gatewayReady ? tf("已接入 {0}，新开会话后可用。", [agentLabel(agent)]) : t("已接入。生图要经过 Acron++ 本地服务：请在「Agent 接入」里为任一 Agent 打开本地服务模式。"), "ok");
       return saved;
     });
   };
@@ -420,7 +420,7 @@ export function McpPage({ imageSettingsRequested, onImageRequestHandled, entries
     return <CxRow
       icon={<CxStatusIcon tone={nativeOn || on.length ? "ok" : "off"}><ImageIcon size={16} /></CxStatusIcon>}
       title={t("生图工具")}
-      badges={<>{!status.gatewayReady ? <CxBadge tone="warn" title={t("生图要经过 Codex++ 本地服务：请在「Agent 接入」里为任一 Agent 打开本地服务模式")}>{t("本地服务未开启")}</CxBadge> : null}{stale.length ? <CxBadge tone="warn" title={t("Codex++ 的位置变了，这些 Agent 里的启动路径需要更新")}>{t("需更新")}</CxBadge> : null}</>}
+      badges={<>{!status.gatewayReady ? <CxBadge tone="warn" title={t("生图要经过 Acron++ 本地服务：请在「Agent 接入」里为任一 Agent 打开本地服务模式")}>{t("本地服务未开启")}</CxBadge> : null}{stale.length ? <CxBadge tone="warn" title={t("Acron++ 的位置变了，这些 Agent 里的启动路径需要更新")}>{t("需更新")}</CxBadge> : null}</>}
       detail={[t("Codex 使用原生生图，其他 Agent 通过 MCP 调用"), models, ...(status.config?.defaultSize ? [tf("默认尺寸 {0}", [status.config.defaultSize])] : []), ...(status.config?.defaultAspectRatio ? [tf("比例 {0}", [status.config.defaultAspectRatio])] : []), tf("图片默认保存到 {0}", [status.outputDir])].join(" · ")}
       onClick={busy ? undefined : () => setImageOpen(true)}
     >
@@ -445,7 +445,7 @@ export function McpPage({ imageSettingsRequested, onImageRequestHandled, entries
     return <CxRow
       icon={<CxStatusIcon tone={on.length ? "ok" : "off"}><Globe size={16} /></CxStatusIcon>}
       title={t("DeepSeek 搜索与网页读取")}
-      badges={<>{!status.config.configured ? <CxBadge tone="warn">{t("未设置 Key")}</CxBadge> : null}{stale.length ? <CxBadge tone="warn" title={t("Codex++ 的位置变了，这些 Agent 里的启动路径需要更新")}>{t("需更新")}</CxBadge> : null}</>}
+      badges={<>{!status.config.configured ? <CxBadge tone="warn">{t("未设置 Key")}</CxBadge> : null}{stale.length ? <CxBadge tone="warn" title={t("Acron++ 的位置变了，这些 Agent 里的启动路径需要更新")}>{t("需更新")}</CxBadge> : null}</>}
       detail={detail}
       onClick={busy ? undefined : () => setDeepseekOpen(true)}
     >
@@ -530,7 +530,7 @@ export function McpPage({ imageSettingsRequested, onImageRequestHandled, entries
     {kind === "mcp" && failedAgents.length ? <CxBanner tone="warn" icon={<TriangleAlert size={16} />} title={t("部分 Agent 的 MCP 配置读取失败")} detail={failedAgents.map((agent) => `${agentLabel(agent)}: ${t(agentErrors[agent] || "")}`).join("\n")}><button className="cx-secondary" type="button" disabled={agentsLoading} onClick={() => void loadAgents()}>{t("重试")}</button></CxBanner> : null}
     {visible.length || deepseekVisible || imageVisible ? <div className="cx-mcp-groups">
       <AgentColumnScroll />
-      {(deepseekVisible && deepseek) || (imageVisible && image) ? <CxSection title={t("Codex++ 提供")}><CxCard>{deepseekVisible && deepseek ? renderDeepseekRow(deepseek) : null}{imageVisible && image ? renderImageRow(image) : null}</CxCard></CxSection> : null}
+      {(deepseekVisible && deepseek) || (imageVisible && image) ? <CxSection title={t("Acron++ 提供")}><CxCard>{deepseekVisible && deepseek ? renderDeepseekRow(deepseek) : null}{imageVisible && image ? renderImageRow(image) : null}</CxCard></CxSection> : null}
       {connected.length ? <CxSection title={t("已连接")} count={connected.length} aside={updateCount(connected)}><CxCard>{connected.map(renderRow)}</CxCard></CxSection> : null}
       {idle.length ? <CxSection title={t("未启用")} count={idle.length} aside={updateCount(idle)}><CxCard>{idle.map(renderRow)}</CxCard></CxSection> : null}
     </div> : <CxCard>{!agents.length ? <CxEmpty title={t("没有可显示的 Agent")} /> : rows.length
@@ -602,7 +602,7 @@ export function McpPage({ imageSettingsRequested, onImageRequestHandled, entries
     })()}
   </div>;
 }
-/** DeepSeek 工具的 Key 与开放的能力。Key 只存在本机 Codex++ 状态目录，界面只拿得到末四位。 */
+/** DeepSeek 工具的 Key 与开放的能力。Key 只存在本机 Acron++ 状态目录，界面只拿得到末四位。 */
 function DeepseekToolsDrawer({ status, bodies, onClose, onSaved, notify }: { status: DeepseekToolsStatus; bodies: Record<string, string>; onClose: () => void; onSaved: (status: DeepseekToolsStatus) => void; notify: Notify }) {
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -640,7 +640,7 @@ function DeepseekToolsDrawer({ status, bodies, onClose, onSaved, notify }: { sta
     <Action primary onClick={() => void save()} disabled={Boolean(busy)}>{busy === "save" ? t("保存中…") : t("保存")}</Action>
   </>}>
     <p className="mg-muted">{t("把 DeepSeek 的联网搜索和网页读取作为 MCP 工具交给 Agent，和客户端自带的搜索并存。保存后在列表行里按 Agent 打开。")}</p>
-    <Field label="DeepSeek API Key" hint={t("在 platform.deepseek.com 创建。Key 只保存在本机 Codex++，不写进各 Agent 的配置，也不会出现在对话里。")}>
+    <Field label="DeepSeek API Key" hint={t("在 platform.deepseek.com 创建。Key 只保存在本机 Acron++，不写进各 Agent 的配置，也不会出现在对话里。")}>
       <div className="mg-input-action">
         <input type={showKey ? "text" : "password"} autoComplete="off" spellCheck={false} value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={status.config.configured ? tf("已保存 {0}，留空则不修改", [status.config.keyHint]) : "sk-…"} />
         <IconAction label={showKey ? t("隐藏 Key") : t("显示 Key")} onClick={() => setShowKey((old) => !old)}>{showKey ? <EyeOff size={15} /> : <Eye size={15} />}</IconAction>

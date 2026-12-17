@@ -77,7 +77,7 @@ fn binding(token: &str) -> AgentBinding {
 
 #[test]
 fn entry_points_at_this_program_state_dir_and_agent() {
-    let executable = Path::new("/Applications/Codex++.app/Contents/MacOS/CodexPlusPlus");
+    let executable = Path::new("/Applications/Acron++.app/Contents/MacOS/AcronPlusPlus");
     let state = Path::new("/Users/me/.codex-session-delete");
     let claude = image_mcp::mcp_toml_body(executable, state, &ToolId::Claude).unwrap();
     let form = parse_mcp_toml_body(&claude).unwrap();
@@ -87,7 +87,7 @@ fn entry_points_at_this_program_state_dir_and_agent() {
     assert!(form.env.is_empty() && form.bearer_token.is_empty());
     assert!(!claude.contains("tool_timeout_sec"));
     assert!(image_mcp::entry_is_current(&claude, executable, state, &ToolId::Claude));
-    assert!(!image_mcp::entry_is_current(&claude, Path::new("/old/CodexPlusPlus"), state, &ToolId::Claude));
+    assert!(!image_mcp::entry_is_current(&claude, Path::new("/old/AcronPlusPlus"), state, &ToolId::Claude));
     assert!(!image_mcp::entry_is_current(&claude, executable, state, &ToolId::Grok));
     assert!(!image_mcp::entry_is_current("not toml [", executable, state, &ToolId::Claude));
 
@@ -287,7 +287,7 @@ async fn gateway_errors_are_reported_to_the_agent() {
         .and(path("/gw/claude/v1/images/generations"))
         .respond_with(ResponseTemplate::new(400).set_body_json(json!({
             "type": "error",
-            "error": { "type": "invalid_request_error", "message": "Codex++ 本地服务里这个 Agent 的生图已关闭" },
+            "error": { "type": "invalid_request_error", "message": "Acron++ 本地服务里这个 Agent 的生图已关闭" },
         })))
         .mount(&mock)
         .await;
@@ -326,7 +326,7 @@ async fn gateway_errors_are_reported_to_the_agent() {
     );
     let response = call(&closed, json!({ "prompt": "x" })).await;
     assert!(is_error(&response));
-    assert!(text_of(&response).contains("连不上 Codex++ 本地服务"), "{response}");
+    assert!(text_of(&response).contains("连不上 Acron++ 本地服务"), "{response}");
 }
 
 #[tokio::test]

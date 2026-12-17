@@ -9,7 +9,7 @@
 
 ---
 
-## 一、主仓库 `BigPizzaV3/CodexPlusPlus`
+## 一、主仓库 `20km-shimakaze/AcronPlusPlus`
 
 ### ✅ #2224 会话视图对齐引擎改事件驱动收敛（已合并 `82fb0924`）
 
@@ -96,11 +96,11 @@
 
 | 仓库 | 开放 PR |
 |---|---|
-| `BigPizzaV3/CodexPlusPlus` | **1**（#2206 Taskboard，待修那 1 个失败测试） |
+| `20km-shimakaze/AcronPlusPlus` | **1**（#2206 Taskboard，待修那 1 个失败测试） |
 | `BigPizzaV3/CodexPlusPlusScriptMarket` | **0** |
 | `BigPizzaV3/CodexPlusPlus-Themes` | **0** |
 
-本地 `CodexPlusPlus` 工作区已恢复原状（`main` @ `82fb0924`，7 个未跟踪文件原样保留，
+本地 `AcronPlusPlus` 工作区已恢复原状（`main` @ `82fb0924`，7 个未跟踪文件原样保留，
 期间为切分支临时 stash 的 WIP 已 pop 回来）。
 
 ## 五、遗留项

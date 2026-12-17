@@ -97,7 +97,7 @@ impl Target {
 
     fn call(&self, token: &str, name: &str, arguments: &Value) -> anyhow::Result<String> {
         let body = serde_json::to_vec(&json!({ "name": name, "arguments": arguments }))?;
-        let mut stream = TcpStream::connect(("127.0.0.1", self.port)).context("连不上 Codex++ 远程控制服务")?;
+        let mut stream = TcpStream::connect(("127.0.0.1", self.port)).context("连不上 Acron++ 远程控制服务")?;
         stream.set_read_timeout(Some(CALL_TIMEOUT))?;
         let head = format!(
             "POST {} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",

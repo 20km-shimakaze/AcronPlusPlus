@@ -200,7 +200,7 @@
       .map(([id, label]) => `<button type="button" role="radio" aria-checked="${String(id === edit.network)}" data-codex-remote-robot-network="${id}" ${busy ? "disabled" : ""}>${label}</button>`)
       .join("")}</div>`;
     return `${head}
-      ${codexPlusRemoteRow("机器人 Webhook", "在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Codex++。",
+      ${codexPlusRemoteRow("机器人 Webhook", "在群里添加自定义机器人，复制它的 Webhook 地址。如果启用关键词校验，请添加 Acron++。",
         input("webhook", `${name} Webhook`, robot.hasWebhook ? "已保存，留空保留" : "https://…"))}
       ${codexPlusRemoteRow("机器人签名密钥", "使用加签的机器人请填写密钥。更换 Webhook 时同时填写新机器人的密钥。",
         `${input("secret", `${name} 机器人签名密钥`, robot.hasSecret ? "已保存，留空保留" : "可选", edit.clearSecret)}${clearSecret}`)}
@@ -233,7 +233,7 @@
     const state = codexPlusRemotePageState;
     const data = state.data;
     const busy = Boolean(state.busy);
-    // 页面名在 Codex++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
+    // 页面名在 Acron++ 左栏里，分组挂在它下面（installCodexPlusEmbeddedNav），右边每组第一节的标题就是大标题。
     const banner = [
       state.error || data?.error || data?.lan?.error ? `<div class="codex-plus-remote-banner" data-tone="warn" role="alert">${escapeHtml(state.error || data?.error || data?.lan?.error)}</div>` : "",
       state.notice ? `<div class="codex-plus-remote-banner" data-tone="ok" role="status">${escapeHtml(state.notice)}</div>` : "",
@@ -293,7 +293,7 @@
       <div class="codex-plus-settings-card">
         ${codexPlusRemoteRow("会话在哪里运行", "远程操作在这台电脑上执行。桌面未连接时，可用的会话由后台进程处理。")}
         ${codexPlusRemoteRow("审批与提问", "命令审批、模型提问会同时出现在这里和手机上，任一端处理即可。")}
-        ${codexPlusRemoteRow("不在同一网络时", "两台设备可加入同一个 Tailscale 网络，或在 Codex++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。")}
+        ${codexPlusRemoteRow("不在同一网络时", "两台设备可加入同一个 Tailscale 网络，或在 Acron++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。")}
         ${codexPlusRemoteRow("提醒", "手机页面开着时，需要审批、模型提问或一轮跑完会用标题、振动和系统通知提醒；页面关掉后收不到。")}
       </div>
     </section>`;
@@ -435,7 +435,7 @@
         return;
       }
       case "openBrowser":
-        // Electron 里 <a target=_blank> 不会交给系统浏览器，统一走 window.open（同 40 分片的推荐卡片）。
+        // Electron 里 <a target=_blank> 不会交给系统浏览器，统一走 window.open。
         if (state.data?.url) window.open(state.data.url, "_blank", "noopener,noreferrer");
         return;
       case "startPairing":
@@ -547,8 +547,8 @@
     overlay.addEventListener("click", (event) => { void codexPlusRemoteHandleClick(event); });
     overlay.addEventListener("input", codexPlusRemoteHandleInput);
     mountCodexPlusPage(overlay, "remote");
-    // 最左边保留 Codex++ 的分组栏：这一页是在 Codex++ 页面里面打开的（40-backend-settings.js）。
-    // 这一页的分组挂在 Codex++ 左栏「远程控制」下面，右边只显示选中的一组。
+    // 最左边保留 Acron++ 的分组栏：这一页是在 Acron++ 页面里面打开的（40-backend-settings.js）。
+    // 这一页的分组挂在 Acron++ 左栏「远程控制」下面，右边只显示选中的一组。
     installCodexPlusEmbeddedNav(overlay, codexPlusRemoteSectionNav);
     setCodexPlusSidebarNavActive(true, "remote");
     const state = codexPlusRemotePageState;

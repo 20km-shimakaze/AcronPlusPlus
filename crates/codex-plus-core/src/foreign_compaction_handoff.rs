@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 const CACHE_FILE: &str = "foreign-compaction-handoffs.json";
-const LOCAL_SUMMARY_PREFIX: &str = "codexplusplus:summary:v1:";
+const LOCAL_SUMMARY_PREFIX: &str = "acronplusplus:summary:v1:";
 const CACHE_VERSION: u64 = 1;
 const CACHE_LIMIT: usize = 64;
 const CACHE_TTL_SECONDS: u64 = 30 * 24 * 60 * 60;
@@ -248,7 +248,7 @@ pub(crate) fn checkpoint_digest(body: &Value) -> Option<String> {
 }
 
 /// 把外来 `compaction` 项原位换成普通 user 文本交接，保留前后消息顺序。
-/// Codex++ 自己生成的 `codexplusplus:summary:v1:` 明文压缩不被改动。
+/// Acron++ 自己生成的 `acronplusplus:summary:v1:` 明文压缩不被改动。
 pub(crate) fn replace_foreign_compactions(body: &mut Value, summary: &str) -> usize {
     let message = || {
         json!({
@@ -876,7 +876,7 @@ mod tests {
     fn local_plaintext_compaction_is_never_treated_as_foreign() {
         let mut body = json!({
             "input": [
-                { "type": "compaction", "encrypted_content": "codexplusplus:summary:v1:abc" },
+                { "type": "compaction", "encrypted_content": "acronplusplus:summary:v1:abc" },
                 { "type": "compaction", "encrypted_content": "opaque-provider-blob" }
             ]
         });

@@ -185,7 +185,7 @@ pub fn preview(
         files: Vec::new(),
         warnings: vec![
             "预览展示配置文件原文差异，密钥等敏感值也一并可见。".into(),
-            "断开还会更新 Codex++ 的绑定、供应商记录与恢复存档，这些内部状态不在配置 diff 中。"
+            "断开还会更新 Acron++ 的绑定、供应商记录与恢复存档，这些内部状态不在配置 diff 中。"
                 .into(),
         ],
         can_disconnect: true,
@@ -1251,7 +1251,7 @@ mod tests {
         let mut settings = BackendSettings::default();
         settings.relay_profiles = vec![crate::settings::RelayProfile {
             id: apply::CODEX_GATEWAY_RELAY_ID.into(),
-            name: "Codex++ 本地服务".into(),
+            name: "Acron++ 本地服务".into(),
             ..Default::default()
         }];
         settings.active_relay_id = apply::CODEX_GATEWAY_RELAY_ID.into();

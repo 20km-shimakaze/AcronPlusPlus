@@ -55,7 +55,7 @@ export const isKnownRoute = (target: string): target is Route => routes.some((it
  * 新增页面时**必须**想清楚归属：默认可见会让 Codex 专属功能在 Grok 下露出来。
  */
 export const routes: Array<{ id: Route; label: string; icon: LucideIcon; tool?: string; tools?: readonly string[] }> = [
-  // 首页：整个程序的落脚页，呈现双 Agent 启动台、工作台状态概览与精选推荐。
+  // 首页：整个程序的落脚页，呈现双 Agent 启动台、工作台状态概览。
   { id: "home", get label() { return t("首页"); }, icon: House },
   // 「Codex 连接」：连接方式（经网关 / 直连）+ 直连供应商 + 高级；原「旧版供应商配置」「旧版代理设置」合成这一页。
   { id: "relay", get label() { return t("连接与供应商"); }, icon: Cable, tool: "codex" },
@@ -80,9 +80,9 @@ export const routes: Array<{ id: Route; label: string; icon: LucideIcon; tool?: 
   { id: "enhance", get label() { return t("启动急救"); }, icon: LifeBuoy, tool: "codex" },
   // 旧入口：皮肤急救并进了「启动急救」页（dreamskin:// 确认与深链仍可能用到这条路由）。
   { id: "dreamSkin", get label() { return t("皮肤管理"); }, icon: Palette, tool: "codex" },
-  // Codex 的「万物皆拓展」：Codex++ 拓展。不再是侧栏里单独一项，按 Agent 拆开放进各自的页签（Claude Desktop 的是 claudeExtensions）。
+  // Codex 的「万物皆拓展」：Acron++ 拓展。不再是侧栏里单独一项，按 Agent 拆开放进各自的页签（Claude Desktop 的是 claudeExtensions）。
   { id: "userScripts", get label() { return t("万物皆拓展"); }, icon: FileCode2, tool: "codex" },
-  // Codex 官方插件目录（和 Codex++ 自己的「万物皆拓展」是两回事）。
+  // Codex 官方插件目录（和 Acron++ 自己的「万物皆拓展」是两回事）。
   { id: "pluginMarket", get label() { return t("Codex 插件"); }, icon: Store, tool: "codex" },
   // 缓存清理覆盖多个 AI 应用，属于应用级页面，在各工具下均可访问。
   { id: "agentCache", get label() { return t("AI Agent 缓存清理"); }, icon: Trash2 },
@@ -150,7 +150,7 @@ export const gatewayTabByRoute: Partial<Record<Route, GatewayTab>> = {
 export const gatewayRouteByTab = Object.fromEntries(Object.entries(gatewayTabByRoute).map(([route, tab]) => [tab, route])) as Record<GatewayTab, Route>;
 /**
  * 每个 Agent 在侧栏里的落脚页：点 Agent 名字先到这里。
- * Claude Code / Grok 的供应商不再在 Codex++ 里单独配置：要么经网关接入共享供应商（「Agent 接入」），
+ * Claude Code / Grok 的供应商不再在 Acron++ 里单独配置：要么经网关接入共享供应商（「Agent 接入」），
  * 要么不接入、照它自己的配置文件直连。
  */
 export const agentHomeRoute: Record<string, Route> = {
@@ -180,7 +180,7 @@ export function expandSidebarTools<T extends { id: string; name: string }>(tools
   return result;
 }
 /**
- * 侧栏 Agent 列表里不显示的工具。Grok 在 Codex++ 里没有专属的增强页面，只经网关接入，
+ * 侧栏 Agent 列表里不显示的工具。Grok 在 Acron++ 里没有专属的增强页面，只经网关接入，
  * 在「Agent 接入」里管理；请求日志、MCP 等跨 Agent 的页面照常支持它。
  */
 export const hiddenSidebarTools = new Set<string>(["grok"]);
@@ -218,7 +218,7 @@ export function routeSubtitle(route: Route) {
     multiLaunch: t("为不同供应商启动相互隔离的 Codex 实例"),
     claude: t("启动原版 Claude Desktop，选择 3p 或完整功能模式"),
     claudePatch: t("制作、更新与启动改过代码的 Desktop 副本；原件与 app.asar 不动"),
-    requestLog: t("所有 Agent 经 Codex++ 的请求：状态、模型、重试、token 用量与缓存命中"),
+    requestLog: t("所有 Agent 经 Acron++ 的请求：状态、模型、重试、token 用量与缓存命中"),
     sessions: t("Codex、Claude Code、Grok 的本地会话放在一起：在终端继续，Codex 会话还能删除、归档与修复"),
     context: t("同时管理 Codex、Claude Code、Grok 的 MCP 服务器：每列一个 Agent，打开即写入它的配置"),
     skills: t("从 GitHub 仓库安装 Skill，按 Agent 启用到 Codex、Claude Code 或 Grok"),
@@ -226,15 +226,15 @@ export function routeSubtitle(route: Route) {
     weixin: t("通过个人微信连接本机 Codex 会话"),
     enhance: t("Codex 打不开或显示异常时用：增强总开关、独立模式补丁、本地拓展与恢复默认皮肤"),
     dreamSkin: t("Codex 打不开或显示异常时用：增强总开关、独立模式补丁、本地拓展与恢复默认皮肤"),
-    userScripts: t("Codex++ 拓展：内置、精选、社区和自己做的拓展"),
+    userScripts: t("Acron++ 拓展：内置、精选、社区和自己做的拓展"),
     claudeExtensions: t("Claude Desktop 的拓展：往 Claude 页面加的页面扩展，以及 Code 会话里的按钮和工具"),
     pluginMarket: t("Codex 官方插件目录：检索插件，按需下载并安装到 Codex"),
-    agentCache: t("扫描 Codex、Claude 与 Codex++ 的已知缓存目录，由你选择清理项目。"),
+    agentCache: t("扫描 Codex、Claude 与 Acron++ 的已知缓存目录，由你选择清理项目。"),
     agentCollaboration: t("连接 Codex、DeepSeek Harness、Claude Code 与 Google Antigravity，派发任务并查看结果。"),
     computerUse: t("复用 ChatGPT.app 的 Computer Use 与 Chrome 控制，通过 MCP 接给 Claude Code、BaoCode、Antigravity、Claude Desktop、DeepSeek Harness、ZCode、WorkBuddy 与 Devin。"),
     remoteControl: t("在浏览器里查看和操控 Codex 桌面的会话：发消息、停止、审批命令、回答提问"),
-    hub: t("任意 Agent 经 Codex++ 接入任意供应商：谁在用、走哪家、是否健康，一屏看全"),
-    gateway: t("选择哪些 Agent 经 Codex++ 本地服务接入，以及它们默认用哪个模型"),
+    hub: t("任意 Agent 经 Acron++ 接入任意供应商：谁在用、走哪家、是否健康，一屏看全"),
+    gateway: t("选择哪些 Agent 经 Acron++ 本地服务接入，以及它们默认用哪个模型"),
     gatewayProviders: t("接入本地服务的 Agent 共用的供应商：多 Key 轮换、出错换下一家、协议自动转换"),
     gatewayRouting: t("多家都有的模型怎么分、你建的组怎么走：路由方式、会话固定、出错换谁"),
     gatewayUsage: t("调用统计与每条请求：按 Agent、供应商与模型汇总 token、缓存与费用"),

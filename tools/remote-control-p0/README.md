@@ -125,6 +125,6 @@ NODE_TLS_REJECT_UNAUTHORIZED=0 P1_PORT=57399 P1_TOKEN=$TOKEN P2_LAN_PORT=57398 \
 ## 已知限制
 
 - 只在 macOS 上验证过。Windows 的 IPC 是命名管道 `\\.\pipe\codex-ipc`，`defaultSocketPath()` 已按此返回，未实测。
-- 让桌面打开会话这一步在这里用 CDP 发页面消息；正式实现由 Codex++ 的注入脚本发同一条消息。
+- 让桌面打开会话这一步在这里用 CDP 发页面消息；正式实现由 Acron++ 的注入脚本发同一条消息。
 - 文件改动审批（`thread-follower-file-approval-decision`）、权限请求审批、MCP 表单回答已在协议里确认存在，
   假上游还没有触发它们的场景。

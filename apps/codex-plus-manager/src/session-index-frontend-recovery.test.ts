@@ -185,7 +185,7 @@ test("the default-off recovery switch is exposed in the Codex settings page and 
   assert.equal(entries.length, 1);
   assert.equal(entries[0].group, "chat");
   assert.equal(entries[0].control, "bool");
-  // 管理器只留增强总开关；这个开关只在 Codex 里的 Codex++ 设置页里。
+  // 管理器只留增强总开关；这个开关只在 Codex 里的 Acron++ 设置页里。
   assert.deepEqual(entries[0].surfaces, ["codex"]);
   assert.notEqual(entries[0].masterGated, false);
   assert.equal(entries[0].title, "历史轮次补载（实验）");

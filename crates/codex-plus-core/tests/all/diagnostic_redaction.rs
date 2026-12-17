@@ -60,7 +60,7 @@ GITHUB_PERSONAL_ACCESS_TOKEN = "{MCP_SECRET}"
             },
             RelayHeaderKeyValue {
                 key: "X-Title".to_string(),
-                value: "Codex++".to_string(),
+                value: "Acron++".to_string(),
             },
         ],
         ..RelayProfile::default()
@@ -92,7 +92,7 @@ GITHUB_PERSONAL_ACCESS_TOKEN = "{MCP_SECRET}"
     assert_eq!(config["model_providers"]["custom"]["env_key"], "OPENAI_API_KEY");
     assert_eq!(config["mcp_servers"]["github"]["command"], "npx");
     assert_eq!(profile["customHeaders"][0]["key"], "Authorization");
-    assert_eq!(profile["customHeaders"][1]["value"], "Codex++");
+    assert_eq!(profile["customHeaders"][1]["value"], "Acron++");
     assert_eq!(report["activeRelayId"], "relay-a");
 }
 

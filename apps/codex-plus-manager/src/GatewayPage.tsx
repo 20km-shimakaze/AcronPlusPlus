@@ -1,5 +1,5 @@
 import { confirmEnableBodyCapture } from "./request-capture-confirm";
-/** 本地网关：让 Claude Code、Grok 经 Codex++ 使用统一的共享供应商，支持多 Key 轮换与模型组。 */
+/** 本地网关：让 Claude Code、Grok 经 Acron++ 使用统一的共享供应商，支持多 Key 轮换与模型组。 */
 import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { closestCenter, DndContext, KeyboardSensor, pointerWithin, PointerSensor, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from "@dnd-kit/core";
@@ -177,7 +177,7 @@ export function GatewayPage({
         {payload && !payload.helperRunning && payload.agents.some((agent) => agent.enabled) ? (
           <div className="gw-alert" role="alert">
             <AlertTriangle className="h-4 w-4" />
-            <span>{t("Codex++ 本地服务当前没有运行，走本地服务的 Agent 会连不上。")}</span>
+            <span>{t("Acron++ 本地服务当前没有运行，走本地服务的 Agent 会连不上。")}</span>
             <button
               className="cx-secondary gw-alert-action"
               disabled={busy !== null}
@@ -1265,7 +1265,7 @@ type GatewayPortResult = { status: string; message: string } & Partial<GatewayPo
 
 /**
  * 「本地网关端口」（#3082）：端口和别的程序冲突时在这里换。只写持久化端口文件，
- * 重启 Codex++ 后才按新端口监听（运行中换端口会让连着旧端口的 Agent 一起断）。
+ * 重启 Acron++ 后才按新端口监听（运行中换端口会让连着旧端口的 Agent 一起断）。
  * 环境变量 CODEX_PLUS_PROTOCOL_PROXY_PORT 优先，设了就禁用输入。
  */
 function GatewayPortRow({ notify }: { notify: Notify }) {
@@ -1303,7 +1303,7 @@ function GatewayPortRow({ notify }: { notify: Notify }) {
         return;
       }
       accept(result);
-      await notify(t("本地服务端口已保存"), t("完全退出 Codex++（含托盘）后重新打开生效；走本地服务的 Agent 会在启动时改到新端口，没跟上的在「Agent 接入」里重新接入一次。"), "ok");
+      await notify(t("本地服务端口已保存"), t("完全退出 Acron++（含托盘）后重新打开生效；走本地服务的 Agent 会在启动时改到新端口，没跟上的在「Agent 接入」里重新接入一次。"), "ok");
     } catch (error) {
       await notify(t("调用失败"), String(error), "failed");
     } finally {
@@ -1315,14 +1315,14 @@ function GatewayPortRow({ notify }: { notify: Notify }) {
     : invalid
       ? tf("端口要在 {0}–{1} 之间。", [MIN_GATEWAY_PORT, MAX_GATEWAY_PORT])
       : info.restartRequired && info.runningPort
-        ? tf("已改为 {0}，当前仍在 {1} 上监听：需要重启 Codex++ 并重新接入 Agent 后生效。", [info.configuredPort, info.runningPort])
-        : tf("和其它程序端口冲突时换一个（默认 {0}）。保存后需要重启 Codex++ 并重新接入 Agent 后生效。", [info.defaultPort]);
+        ? tf("已改为 {0}，当前仍在 {1} 上监听：需要重启 Acron++ 并重新接入 Agent 后生效。", [info.configuredPort, info.runningPort])
+        : tf("和其它程序端口冲突时换一个（默认 {0}）。保存后需要重启 Acron++ 并重新接入 Agent 后生效。", [info.defaultPort]);
   return (
     <CxRow
       badges={info.restartRequired ? <CxBadge tone="warn">{t("待重启")}</CxBadge> : null}
       detail={detail}
       title={t("本地服务端口")}
-      tooltip={t("Agent 配置里写的是这个端口。保存时会检测端口是否被占用；旧端口会被记住，旧配置里的地址仍认作 Codex++ 的地址。")}
+      tooltip={t("Agent 配置里写的是这个端口。保存时会检测端口是否被占用；旧端口会被记住，旧配置里的地址仍认作 Acron++ 的地址。")}
     >
       <Input
         aria-invalid={invalid || undefined}
@@ -1384,7 +1384,7 @@ function GatewayView({
   const modelSuffix = payload.gateway.modelSuffix !== false;
   const localDiscovery = payload.gateway.localLoginDiscovery === true;
   const responsesWebsocket = payload.gateway.responsesWebsocket === true;
-  const websocketHint = t("Codex 与 Codex++ 之间改用 WebSocket 长连接，延迟更低。只建议上游是 ChatGPT 官方账号或 OpenAI API 时打开；第三方中转常不保留连接内的上下文，会导致工具调用后丢上下文。关着时走 HTTP，与 2.6 一致。新连接生效。");
+  const websocketHint = t("Codex 与 Acron++ 之间改用 WebSocket 长连接，延迟更低。只建议上游是 ChatGPT 官方账号或 OpenAI API 时打开；第三方中转常不保留连接内的上下文，会导致工具调用后丢上下文。关着时走 HTTP，与 2.6 一致。新连接生效。");
   const subagentFollow = payload.gateway.subagentModelFollowRequest === true;
   const redaction = payload.gateway.redaction ?? { enabled: false, builtinPatterns: true, rules: [] };
   const redactionEnabled = redaction.enabled === true;
@@ -1453,8 +1453,8 @@ function GatewayView({
     ? t("上游返回 401/403 认证错误时自动停用该 Key，直到更换 Key 或手动重置；适合多 Key 池快速避开失效密钥。")
     : t("401/403 认证错误不再停用 Key，仅短冷却 10 秒后自动恢复；适合自建中转偶发鉴权报错。");
   const restoreHint = restoreOnExit
-    ? t("本地服务只在 Codex++ 运行时可用。退出时把 Agent 切回直连，下次启动再自动指回本地服务。")
-    : t("Agent 一直指着本地服务：退出 Codex++ 后连不上，再打开就恢复。安装更新前照样会切回直连。");
+    ? t("本地服务只在 Acron++ 运行时可用。退出时把 Agent 切回直连，下次启动再自动指回本地服务。")
+    : t("Agent 一直指着本地服务：退出 Acron++ 后连不上，再打开就恢复。安装更新前照样会切回直连。");
   const suffixHint = modelSuffix
     ? t("多家都有的模型，在 Codex 的模型列表和输入框里显示成「GPT-6 Astra（ChatGPT Pro）」，自动组显示「（自动）」。")
     : t("只显示模型名「GPT-6 Astra」，看不出是哪一家；Codex 选择器里仍按供应商分组。");
@@ -1497,8 +1497,8 @@ function GatewayView({
             onToggle={() => saveOptions(mode, restoreOnExit, !disableOnAuthError)}
           />
         </CxRow>
-        <CxRow detail={restoreHint} title={t("退出 Codex++ 时恢复直连")}>
-          <Switch pending={busy !== null} label={t("退出 Codex++ 时恢复直连")} on={restoreOnExit} onToggle={() => saveOptions(mode, !restoreOnExit)} />
+        <CxRow detail={restoreHint} title={t("退出 Acron++ 时恢复直连")}>
+          <Switch pending={busy !== null} label={t("退出 Acron++ 时恢复直连")} on={restoreOnExit} onToggle={() => saveOptions(mode, !restoreOnExit)} />
         </CxRow>
         <details className="cx-set-disclosure" open={defaultAdvancedOpen || undefined}>
           <summary>

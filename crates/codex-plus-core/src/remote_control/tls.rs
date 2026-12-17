@@ -236,7 +236,7 @@ pub fn wanted_names(addresses: &[IpAddr]) -> Vec<String> {
 
 pub fn generate(names: &[String], now: time::OffsetDateTime) -> anyhow::Result<StoredCertificate> {
     let mut params = rcgen::CertificateParams::new(names.to_vec()).context("证书地址无效")?;
-    params.distinguished_name.push(rcgen::DnType::CommonName, "Codex++ Remote Control");
+    params.distinguished_name.push(rcgen::DnType::CommonName, "Acron++ Remote Control");
     params.extended_key_usages = vec![rcgen::ExtendedKeyUsagePurpose::ServerAuth];
     params.not_before = now - time::Duration::days(1);
     params.not_after = now + time::Duration::days(VALID_DAYS);

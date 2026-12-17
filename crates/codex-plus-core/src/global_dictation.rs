@@ -57,7 +57,7 @@ pub fn apply_config(config: &GlobalDictationConfig) -> anyhow::Result<()> {
         .lock()
         .ok()
         .and_then(|slot| *slot)
-        .ok_or_else(|| anyhow::anyhow!("Codex++ 管理器未运行，暂时不能修改全局听写热键；请先打开 Codex++。"))?;
+        .ok_or_else(|| anyhow::anyhow!("Acron++ 管理器未运行，暂时不能修改全局听写热键；请先打开 Acron++。"))?;
     host(config)
 }
 

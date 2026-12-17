@@ -11,22 +11,22 @@ use codex_plus_core::resource_import_link::{
 #[test]
 fn matches_supported_resource_import_url_bases_case_insensitively() {
     for valid in [
-        "codexplusplus://v1/import/mcp?id=demo&command=npx",
-        "codexplusplus://import/mcp/?id=demo&command=npx",
-        "CODEXPLUSPLUS://V1/IMPORT/MCP?id=demo",
-        "codexplusplus://v1/import/skill?repo=owner/repo",
-        "codexplusplus://import/skill/?repo=owner/repo",
-        "codexplusplus://v1/import/prompt?name=demo&content=hello",
-        "codexplusplus://import/prompt/?name=demo&content=hello",
+        "acronplusplus://v1/import/mcp?id=demo&command=npx",
+        "acronplusplus://import/mcp/?id=demo&command=npx",
+        "ACRONPLUSPLUS://V1/IMPORT/MCP?id=demo",
+        "acronplusplus://v1/import/skill?repo=owner/repo",
+        "acronplusplus://import/skill/?repo=owner/repo",
+        "acronplusplus://v1/import/prompt?name=demo&content=hello",
+        "acronplusplus://import/prompt/?name=demo&content=hello",
     ] {
         assert!(is_resource_import_url(valid), "应当识别为资源导入链接：{valid}");
     }
 
     for invalid in [
         "",
-        "codexplusplus://v1/import/provider?name=demo",
-        "codexplusplus://v2/import/mcp?id=demo",
-        "codexplusplus://v1/extension/install?repo=owner/repo",
+        "acronplusplus://v1/import/provider?name=demo",
+        "acronplusplus://v2/import/mcp?id=demo",
+        "acronplusplus://v1/extension/install?repo=owner/repo",
         "https://example.com/v1/import/mcp?id=demo",
     ] {
         assert!(
@@ -39,7 +39,7 @@ fn matches_supported_resource_import_url_bases_case_insensitively() {
 #[test]
 fn parses_mcp_structured_stdio_and_http_params() {
     let stdio_url = concat!(
-        "codexplusplus://v1/import/mcp",
+        "acronplusplus://v1/import/mcp",
         "?id=context7",
         "&command=npx",
         "&args=%5B%22-y%22%2C%22%40upstash%2Fcontext7-mcp%22%5D",
@@ -67,7 +67,7 @@ fn parses_mcp_structured_stdio_and_http_params() {
 
     // 逗号与空格分隔的 args 均可解析，未传 agents 时默认 codex。
     let csv_args = parse_resource_import_url(
-        "codexplusplus://import/mcp?name=fs&command=npx&args=-y,@modelcontextprotocol/server-filesystem,/tmp",
+        "acronplusplus://import/mcp?name=fs&command=npx&args=-y,@modelcontextprotocol/server-filesystem,/tmp",
     )
     .unwrap();
     let ResourceImportRequest::Mcp(csv_payload) = csv_args else {
@@ -81,7 +81,7 @@ fn parses_mcp_structured_stdio_and_http_params() {
     );
 
     let space_args = parse_resource_import_url(
-        "codexplusplus://import/mcp?id=echo&command=uvx&args=mcp-server-git%20--repository%20.",
+        "acronplusplus://import/mcp?id=echo&command=uvx&args=mcp-server-git%20--repository%20.",
     )
     .unwrap();
     let ResourceImportRequest::Mcp(space_payload) = space_args else {
@@ -94,7 +94,7 @@ fn parses_mcp_structured_stdio_and_http_params() {
 
     // HTTP 结构化参数
     let http_url = concat!(
-        "codexplusplus://v1/import/mcp",
+        "acronplusplus://v1/import/mcp",
         "?id=linear",
         "&url=https%3A%2F%2Fmcp.linear.app%2Fsse",
         "&headers=%7B%22X-Api-Key%22%3A%22top-secret%22%7D",
@@ -131,7 +131,7 @@ fn parses_mcp_config_b64_and_rejects_invalid_url_schemes() {
         }
     }"#;
     let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(claude_json);
-    let url = format!("codexplusplus://v1/import/mcp?configB64={b64}&agents=codex,claude");
+    let url = format!("acronplusplus://v1/import/mcp?configB64={b64}&agents=codex,claude");
 
     let ResourceImportRequest::Mcp(payload) = parse_resource_import_url(&url).unwrap() else {
         panic!("expected Mcp request");
@@ -158,7 +158,7 @@ fn parses_mcp_config_b64_and_rejects_invalid_url_schemes() {
     ] {
         assert!(
             parse_resource_import_url(&format!(
-                "codexplusplus://v1/import/mcp?id=evil&url={bad_url}"
+                "acronplusplus://v1/import/mcp?id=evil&url={bad_url}"
             ))
             .is_err(),
             "应拒绝非法 URL：{bad_url}"
@@ -172,7 +172,7 @@ fn parses_mcp_config_b64_and_rejects_invalid_url_schemes() {
         let bad_b64 = base64::engine::general_purpose::STANDARD.encode(bad_json);
         assert!(
             parse_resource_import_url(&format!(
-                "codexplusplus://v1/import/mcp?configB64={bad_b64}"
+                "acronplusplus://v1/import/mcp?configB64={bad_b64}"
             ))
             .is_err(),
             "configB64 中也应拒绝非法 URL：{bad_url}"
@@ -184,7 +184,7 @@ fn parses_mcp_config_b64_and_rejects_invalid_url_schemes() {
     let huge_b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(huge);
     assert!(
         parse_resource_import_url(&format!(
-            "codexplusplus://v1/import/mcp?configB64={huge_b64}"
+            "acronplusplus://v1/import/mcp?configB64={huge_b64}"
         ))
         .is_err()
     );
@@ -196,7 +196,7 @@ fn mcp_explicit_unknown_agents_never_default_to_codex() {
     for ids in [vec!["cursor".to_string()], vec!["grok".to_string(), "cursor".to_string()]] {
         assert!(build_mcp_import_url("one", r#"command = "test""#, &ids).is_err());
     }
-    assert!(parse_resource_import_url("codexplusplus://v1/import/mcp?id=one&command=test&agents=cursor").is_err());
+    assert!(parse_resource_import_url("acronplusplus://v1/import/mcp?id=one&command=test&agents=cursor").is_err());
 }
 
 #[test]
@@ -213,7 +213,7 @@ startup_timeout_sec = 30
         &["codex".to_string(), "claude".to_string()],
     )
     .unwrap();
-    assert!(stdio_url.starts_with("codexplusplus://v1/import/mcp?configB64="));
+    assert!(stdio_url.starts_with("acronplusplus://v1/import/mcp?configB64="));
     assert!(stdio_url.contains("&agents=codex,claude"));
 
     let ResourceImportRequest::Mcp(stdio_parsed) = parse_resource_import_url(&stdio_url).unwrap()
@@ -255,7 +255,7 @@ bearer_token = "tok-1"
 #[test]
 fn parses_skill_url_rejects_traversal_and_roundtrips() {
     let default_branch =
-        parse_resource_import_url("codexplusplus://import/skill?repo=BigPizzaV3/codex-skills")
+        parse_resource_import_url("acronplusplus://import/skill?repo=BigPizzaV3/codex-skills")
             .unwrap();
     let ResourceImportRequest::Skill(skill) = default_branch else {
         panic!("expected Skill request");
@@ -269,20 +269,20 @@ fn parses_skill_url_rejects_traversal_and_roundtrips() {
 
     // 路径穿越与非法 slug 必须全部拒绝
     for bad in [
-        "codexplusplus://v1/import/skill",
-        "codexplusplus://v1/import/skill?repo=../evil",
-        "codexplusplus://v1/import/skill?repo=owner/..",
-        "codexplusplus://v1/import/skill?repo=.hidden/repo",
-        "codexplusplus://v1/import/skill?repo=owner/a..b",
-        "codexplusplus://v1/import/skill?repo=owner/name/extra",
-        "codexplusplus://v1/import/skill?repo=owner/name&subdir=../etc",
-        "codexplusplus://v1/import/skill?repo=owner/name&subdir=/etc/passwd",
-        "codexplusplus://v1/import/skill?repo=owner/name&subdir=skills/../secret",
-        "codexplusplus://v1/import/skill?repo=owner/name&subdir=skills%5Csecret",
-        "codexplusplus://v1/import/skill?repo=owner/name&branch=../main",
-        "codexplusplus://v1/import/skill?repo=owner/name&branch=-bad",
-        "codexplusplus://v1/import/skill?repo=owner/name&id=../escape",
-        "codexplusplus://v1/import/skill?repo=owner/name&skill=.hidden",
+        "acronplusplus://v1/import/skill",
+        "acronplusplus://v1/import/skill?repo=../evil",
+        "acronplusplus://v1/import/skill?repo=owner/..",
+        "acronplusplus://v1/import/skill?repo=.hidden/repo",
+        "acronplusplus://v1/import/skill?repo=owner/a..b",
+        "acronplusplus://v1/import/skill?repo=owner/name/extra",
+        "acronplusplus://v1/import/skill?repo=owner/name&subdir=../etc",
+        "acronplusplus://v1/import/skill?repo=owner/name&subdir=/etc/passwd",
+        "acronplusplus://v1/import/skill?repo=owner/name&subdir=skills/../secret",
+        "acronplusplus://v1/import/skill?repo=owner/name&subdir=skills%5Csecret",
+        "acronplusplus://v1/import/skill?repo=owner/name&branch=../main",
+        "acronplusplus://v1/import/skill?repo=owner/name&branch=-bad",
+        "acronplusplus://v1/import/skill?repo=owner/name&id=../escape",
+        "acronplusplus://v1/import/skill?repo=owner/name&skill=.hidden",
     ] {
         assert!(
             parse_resource_import_url(bad).is_err(),
@@ -311,7 +311,7 @@ fn parses_skill_url_rejects_traversal_and_roundtrips() {
 #[test]
 fn parses_prompt_content_and_b64_and_roundtrips() {
     let plain = parse_resource_import_url(
-        "codexplusplus://v1/import/prompt?name=PR%20Review&description=Check%20diff&content=Please%20review%20carefully&tags=review,git,review&agents=codex,gemini,unknown",
+        "acronplusplus://v1/import/prompt?name=PR%20Review&description=Check%20diff&content=Please%20review%20carefully&tags=review,git,review&agents=codex,gemini,unknown",
     )
     .unwrap();
     let ResourceImportRequest::Prompt(prompt) = plain else {
@@ -327,18 +327,18 @@ fn parses_prompt_content_and_b64_and_roundtrips() {
     let long_name = "a".repeat(121);
     assert!(
         parse_resource_import_url(&format!(
-            "codexplusplus://v1/import/prompt?name={long_name}&content=ok"
+            "acronplusplus://v1/import/prompt?name={long_name}&content=ok"
         ))
         .is_err()
     );
     assert!(
-        parse_resource_import_url("codexplusplus://v1/import/prompt?name=ok&content=%20%20")
+        parse_resource_import_url("acronplusplus://v1/import/prompt?name=ok&content=%20%20")
             .is_err()
     );
     let huge_content = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode("x".repeat(129 * 1024));
     assert!(
         parse_resource_import_url(&format!(
-            "codexplusplus://v1/import/prompt?name=huge&contentB64={huge_content}"
+            "acronplusplus://v1/import/prompt?name=huge&contentB64={huge_content}"
         ))
         .is_err()
     );
@@ -375,7 +375,7 @@ fn pending_resource_import_fingerprint_verify_mismatch_and_dismiss() {
     let path = dir.path().join("pending-resource-import.json");
 
     let first_req = parse_resource_import_url(
-        "codexplusplus://v1/import/skill?repo=alice/first-skill&branch=main",
+        "acronplusplus://v1/import/skill?repo=alice/first-skill&branch=main",
     )
     .unwrap();
     save_pending_resource_import_at(&path, &first_req).unwrap();
@@ -394,7 +394,7 @@ fn pending_resource_import_fingerprint_verify_mismatch_and_dismiss() {
 
     // 新链接覆盖后，旧指纹 take 应返回 PendingResourceImportChanged 且不删新文件
     let second_req = parse_resource_import_url(
-        "codexplusplus://v1/import/prompt?name=Second&content=hello",
+        "acronplusplus://v1/import/prompt?name=Second&content=hello",
     )
     .unwrap();
     save_pending_resource_import_at(&path, &second_req).unwrap();

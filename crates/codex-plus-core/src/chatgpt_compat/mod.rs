@@ -787,7 +787,7 @@ async fn handle_connection(
         stream.shutdown().await?;
         return Ok(());
     }
-    // 原生语音听写（`POST /backend-api/transcribe`）：复用 Codex++ 语音转写后端
+    // 原生语音听写（`POST /backend-api/transcribe`）：复用 Acron++ 语音转写后端
     // （同时支持云端 OpenAI 兼容 ASR 与本地 SenseVoice 多格式解码）。音频与文本不落日志。
     if method.eq_ignore_ascii_case("POST") && path_only.ends_with("/transcribe") {
         let (status, reply_body) = if req.body_too_large {
@@ -817,7 +817,7 @@ async fn handle_connection(
         );
         return Ok(());
     }
-    // 插件目录和插件包用 Codex++ 的缓存现答（见 [`plugins`]），其余走录制 / 合成应答。
+    // 插件目录和插件包用 Acron++ 的缓存现答（见 [`plugins`]），其余走录制 / 合成应答。
     if let Some(reply) = plugins::reply(&method, &path, &request, &body).await {
         write_body(&mut stream, reply.status, reply.content_type, &reply.body).await?;
         stream.shutdown().await?;
@@ -864,7 +864,7 @@ async fn transcribe_reply(headers: &str, body: &[u8]) -> (u16, String) {
                 json!({
                     "detail": {
                         "code": "transcription_failed",
-                        "message": "无法读取 Codex++ 语音输入设置",
+                        "message": "无法读取 Acron++ 语音输入设置",
                     }
                 })
                 .to_string(),
@@ -886,7 +886,7 @@ async fn transcribe_reply_with_settings(
             json!({
                 "detail": {
                     "code": "transcription_failed",
-                    "message": "请先在 Codex++「设置 → 语音输入」中启用并配置语音服务",
+                    "message": "请先在 Acron++「设置 → 语音输入」中启用并配置语音服务",
                 }
             })
             .to_string(),

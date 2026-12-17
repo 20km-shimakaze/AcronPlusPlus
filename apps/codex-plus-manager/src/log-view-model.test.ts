@@ -69,7 +69,7 @@ test("崩溃摘要区分未请求、读取失败、没有记录和最近一次�
   assert.equal(summary({ status: "ok", events: [] })[0].status, "未找到相关记录");
   const facts = summary({ status: "ok", events: [
     { timeMs: 1797000000456, app: "codex.exe", module: "KERNELBASE.dll", exceptionCode: "0xC0000409" },
-    { timeMs: 1797000000123, app: "codex-plus-plus.exe", exceptionCode: "0xC0000409" },
+    { timeMs: 1797000000123, app: "acron-plus-plus.exe", exceptionCode: "0xC0000409" },
   ] });
   assert.equal(facts.length, 1);
   assert.equal(facts[0].tone, "warn");
@@ -83,13 +83,13 @@ test("诊断报告挑出版本、Codex 应用、快捷方式和最近启动；�
     overview: {
       codex_app: { status: "found", path: "/Applications/ChatGPT.app" },
       codex_version: "26.1027.61615",
-      silent_shortcut: { status: "missing", path: "/Applications/Codex++.app" },
-      management_shortcut: { status: "missing", path: "/Applications/Codex++.app" },
+      silent_shortcut: { status: "missing", path: "/Applications/Acron++.app" },
+      management_shortcut: { status: "missing", path: "/Applications/Acron++.app" },
       latest_launch: { status: "stopped", phase: "user_stopped" },
     },
   });
   const facts = diagnosticFacts(report);
-  assert.deepEqual(facts.map((fact) => fact.label), ["Codex++ 版本", "Codex 应用", "Codex 版本", "静默启动入口", "管理入口", "最近一次启动"]);
+  assert.deepEqual(facts.map((fact) => fact.label), ["Acron++ 版本", "Codex 应用", "Codex 版本", "静默启动入口", "管理入口", "最近一次启动"]);
   // 状态词翻成中文，路径原样。
   assert.equal(facts[1].status, "已找到");
   assert.equal(facts[1].value, "/Applications/ChatGPT.app");

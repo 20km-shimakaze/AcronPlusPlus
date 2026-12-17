@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add upstream branch choices to Codex App's native start-new-chat branch dropdown so `New worktree` can start from `upstream/<base>` without a separate Codex++ dialog.
+**Goal:** Add upstream branch choices to Codex App's native start-new-chat branch dropdown so `New worktree` can start from `upstream/<base>` without a separate Acron++ dialog.
 
-**Architecture:** Extend the existing upstream worktree backend defaults with structured upstream refs, then add a conservative renderer adapter that injects `Upstream` options into native branch menus and records the selected upstream ref for the existing native-create interception path. Keep the manual Codex++ dialog as fallback for now, but make the native dropdown path the primary UX.
+**Architecture:** Extend the existing upstream worktree backend defaults with structured upstream refs, then add a conservative renderer adapter that injects `Upstream` options into native branch menus and records the selected upstream ref for the existing native-create interception path. Keep the manual Acron++ dialog as fallback for now, but make the native dropdown path the primary UX.
 
 **Tech Stack:** Rust `codex-plus-core`, JSON bridge routes, plain JavaScript renderer injection, `cargo test`, `node --check`.
 
@@ -412,14 +412,14 @@ Expected: DMG created under `dist/macos/`.
 - [ ] **Step 4: Install and sign local app**
 
 ```bash
-hdiutil attach "dist/macos/CodexPlusPlus-1.1.5-local-upstream-dropdown-macos-$(uname -m).dmg" -nobrowse -readonly
-ditto "/Volumes/Codex++/Codex++.app" "/Applications/Codex++.app"
-ditto "/Volumes/Codex++/Codex++ 管理工具.app" "/Applications/Codex++ 管理工具.app"
-codesign --force --deep --sign - "/Applications/Codex++.app"
-codesign --force --deep --sign - "/Applications/Codex++ 管理工具.app"
-codesign --verify --deep --strict --verbose=2 "/Applications/Codex++.app"
-codesign --verify --deep --strict --verbose=2 "/Applications/Codex++ 管理工具.app"
-hdiutil detach "/Volumes/Codex++"
+hdiutil attach "dist/macos/AcronPlusPlus-1.1.5-local-upstream-dropdown-macos-$(uname -m).dmg" -nobrowse -readonly
+ditto "/Volumes/Acron++/Acron++.app" "/Applications/Acron++.app"
+ditto "/Volumes/Acron++/Acron++ 管理工具.app" "/Applications/Acron++ 管理工具.app"
+codesign --force --deep --sign - "/Applications/Acron++.app"
+codesign --force --deep --sign - "/Applications/Acron++ 管理工具.app"
+codesign --verify --deep --strict --verbose=2 "/Applications/Acron++.app"
+codesign --verify --deep --strict --verbose=2 "/Applications/Acron++ 管理工具.app"
+hdiutil detach "/Volumes/Acron++"
 ```
 
 Expected: both apps verify.
@@ -432,7 +432,7 @@ If `npm install` created untracked files, remove only untracked generated depend
 python3 - <<'PY'
 from pathlib import Path
 import shutil
-root = Path('/Users/carson/.codex/worktrees/b4e7/CodexPlusPlus')
+root = Path('/Users/carson/.codex/worktrees/b4e7/AcronPlusPlus')
 for rel in ['apps/codex-plus-manager/node_modules', 'apps/codex-plus-manager/package-lock.json']:
     path = root / rel
     if path.is_dir():

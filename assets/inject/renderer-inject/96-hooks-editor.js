@@ -382,9 +382,9 @@
   }
 
   async function codexPlusHooksEditorBackend(path, payload) {
-    if (typeof postJson !== "function") throw new Error("Codex++ 后端还没就绪");
+    if (typeof postJson !== "function") throw new Error("Acron++ 后端还没就绪");
     const result = await postJson(path, payload || {});
-    if (!result || result.status !== "ok") throw new Error(result?.message || "Codex++ 后端没有响应");
+    if (!result || result.status !== "ok") throw new Error(result?.message || "Acron++ 后端没有响应");
     return result;
   }
 
@@ -427,7 +427,7 @@
 
   /**
    * issue #3235：工作位置选 WSL 时 app-server 在 WSL 里运行，读的是 WSL 侧 ~/.codex；
-   * Codex++ 管理的用户层 hooks.json 在 Windows 侧 CODEX_HOME，hooks/list 因此一条都不回。
+   * Acron++ 管理的用户层 hooks.json 在 Windows 侧 CODEX_HOME，hooks/list 因此一条都不回。
    * 这不是 hook 丢了，不能静默空列表：Windows 侧用户层有 hook 而 app-server 一条都看不到时，
    * 判定为两份 CODEX_HOME，返回用户层 hook 条数供提示。app-server 只要回出任何指向用户层
    * 文件的 hook（sourcePath 与用户层文件路径一致），就证明两边同源，不提示。
@@ -461,7 +461,7 @@
 
   /**
    * 当前工作位置是否真的在 WSL（纯函数，不凭猜）：平台是 Windows，且
-   *   - 用户层文件是 Windows 路径（Codex++ 管理的 Windows 侧 CODEX_HOME），并且
+   *   - 用户层文件是 Windows 路径（Acron++ 管理的 Windows 侧 CODEX_HOME），并且
    *   - app-server 回出的某个 sourcePath 是 POSIX 路径（Windows 宿主上 app-server
    *     用的是 Windows 路径；只有跑在 WSL 里才会回 POSIX 路径），或者
    *   - 某个项目层 root 本身是 POSIX 路径或 WSL UNC（\wsl.localhost\…、//wsl$/…），
@@ -490,11 +490,11 @@
    */
   function codexPlusHooksEditorHomeMismatchMessage(helperHome, count, wsl = false) {
     if (!wsl) {
-      return `Codex++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到（app-server 没有读到这份用户层文件）。`
+      return `Acron++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到（app-server 没有读到这份用户层文件）。`
         + ` 请检查 hook 配置是否合法、app-server 是否加载成功；app-server 若在使用另一份 CODEX_HOME，请直接在它使用的 CODEX_HOME 里配置 hooks。`;
     }
-    return `Codex++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到。`
-      + ` 工作位置为 WSL 时 app-server 使用 WSL 内的 ~/.codex，与 Codex++ 管理的 ${helperHome || "Windows 侧 CODEX_HOME"} 不是同一份 CODEX_HOME。`
+    return `Acron++ 用户层 hooks.json 里有 ${count} 条 hook，但当前 app-server 一条都看不到。`
+      + ` 工作位置为 WSL 时 app-server 使用 WSL 内的 ~/.codex，与 Acron++ 管理的 ${helperHome || "Windows 侧 CODEX_HOME"} 不是同一份 CODEX_HOME。`
       + ` 可在 WSL 中把 ~/.codex 软链到共享目录（例如 /mnt/<盘>/Codex），或在此工作位置单独配置 hooks。`;
   }
 
@@ -521,12 +521,12 @@
     }
   }
 
-  // 配色、圆角、开关复用 Codex++ 设置页（10-style.js :root）的变量，与左栏其它分组一致。
+  // 配色、圆角、开关复用 Acron++ 设置页（10-style.js :root）的变量，与左栏其它分组一致。
   function codexPlusHooksEditorStyles() {
     return `
       .codex-plus-hooks-editor {
         display: flex; flex-direction: column; gap: 12px;
-        /* 标题与外边距由 Codex++ 设置页的分组外壳给（registerSettingsSection）。 */
+        /* 标题与外边距由 Acron++ 设置页的分组外壳给（registerSettingsSection）。 */
         box-sizing: border-box; width: 100%;
         padding: 0;
         color: var(--codex-plus-text);

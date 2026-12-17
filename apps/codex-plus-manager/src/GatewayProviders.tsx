@@ -1,4 +1,4 @@
-/** 本地网关 · 供应商：网关自己的共享供应商（可开关、排序、编辑、删除），右上角「添加供应商」打开目录弹窗。
+/** 本地网关 · 供应商：网关自己的共享供应商（可开关、排序、编辑、删除），右上角「自定义配置」直接打开表单。
  *
  * 这里的增删改只动 gateway.json；「导入…」是把 Claude、Grok 等来源的供应商复制一份过来。Codex 的直连供应商不用导：
  * 能共享的默认就以引用的方式在这里（卡片上标「来自 Codex」），地址、Key、模型在 Codex「连接与供应商」里改，这里只读、不能删。
@@ -34,7 +34,6 @@ import {
   connectedAgents,
   failureLabel,
   formatRemaining,
-  gatewayPresets,
   groupModeLabel,
   groupStickyLabel,
   globMatches,
@@ -43,7 +42,6 @@ import {
   memberStatus,
   pendingImportCount,
   pendingImports,
-  presetAdded,
   presetHost,
   poolExcludeToggle,
   protocolLabel,
@@ -56,8 +54,6 @@ import {
   type GatewayAgentId,
   type GatewayPayload,
   type GatewayPoolEntry,
-  type GatewayPreset,
-  type PresetSection,
   type ProviderDraft,
   type ProviderPrice,
   maskAccountName,
@@ -87,7 +83,6 @@ import { takeGatewayJump, useGatewayViewState } from "./gateway-store";
 import { useEscapeLayer } from "./use-escape-layer";
 import { useModalShell } from "./use-modal-shell";
 import { MAGPIE_UPSTREAM_ID, togglePoolPick } from "./third-party-import-model";
-import { useSponsorPresets } from "./sponsor-store";
 
 /** 计算删除共享池供应商时受影响的 Agent 绑定与自定义模型组（无影响时返回空串）。 */
 export function poolProviderDeleteImpact(payload: GatewayPayload | null | undefined, entry: GatewayPoolEntry | null | undefined): string {
@@ -353,7 +348,7 @@ export function ProvidersView({
     jumpedTo.current = null;
     if (id) document.querySelector(`[data-pool-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" });
   }, []);
-  const [adding, setAdding] = useState<false | "catalog" | "import">(false);
+  const [adding, setAdding] = useState<false | "custom" | "import" | "login">(false);
   const pendingImports = pendingImportCount(payload);
   const [dragging, setDragging] = useState<string | null>(null);
   // 拖动用 dnd-kit：行跟手移动、松手时有位移动画；按住把手稍微一动（4px）才算拖，单击照样展开。
@@ -367,7 +362,7 @@ export function ProvidersView({
   }, [dragging]);
   // 编辑已有供应商的表单；新添加走 ProviderAdder。
   const [form, setForm] = useState<FormState | null>(null);
-  const openCatalog = () => setAdding("catalog");
+  const openCustom = () => setAdding("custom");
   // 拖动排序中的临时顺序；松手后提交，等新数据回来再清掉。
   const [order, setOrder] = useState<string[] | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -455,10 +450,11 @@ export function ProvidersView({
           <Search className="h-4 w-4" />
           <input onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("查找供应商")} value={query} />
         </label>
+        <button className="gw-soft-button" onClick={() => setAdding("login")} type="button">{t("订阅登录")}</button>
         {pool.length ? (
-          <button className="gw-primary-button" onClick={openCatalog} type="button">
+          <button className="gw-primary-button" onClick={openCustom} type="button">
             <Plus className="h-4 w-4" />
-            {t("添加供应商")}
+            {t("自定义配置")}
           </button>
         ) : null}
       </div>
@@ -495,14 +491,14 @@ export function ProvidersView({
                 {tf("从直连模式导入 {0} 个", [pendingImports])}
               </button>
             ) : null}
-            <button className={pendingImports ? "gw-soft-button" : "gw-primary-button"} onClick={openCatalog} type="button">
+            <button className={pendingImports ? "gw-soft-button" : "gw-primary-button"} onClick={openCustom} type="button">
               <Plus className="h-4 w-4" />
-              {t("添加供应商")}
+              {t("自定义配置")}
             </button>
           </div>
         </div>
       ) : null}
-      {adding ? <ProviderAdder busy={busy} notify={notify} onClose={() => setAdding(false)} payload={payload} run={run} startWith={adding === "import" ? "import" : "catalog"} /> : null}
+      {adding ? <ProviderAdder busy={busy} notify={notify} onClose={() => setAdding(false)} payload={payload} run={run} startWith={adding} /> : null}
       {loginDialog}
       {form?.mode === "edit" ? (
         <ProviderFormDialog
@@ -729,7 +725,7 @@ function LocalLoginsCard({ found, busy, pending, onImport, onDismiss }: { found:
   );
 }
 
-/** 「添加供应商」整套流程：目录弹窗 → 填写表单或订阅登录，顶部可选给哪些 Agent 用。
+/** 自定义、导入和订阅登录各自打开对应弹窗，顶部可选给哪些 Agent 用。
  * 共享供应商和总览都用它；流程结束（添加成功、取消或登录结束）时调 `onClose`。 */
 export function ProviderAdder({
   payload,
@@ -737,7 +733,7 @@ export function ProviderAdder({
   run,
   notify,
   onClose,
-  startWith = "catalog",
+  startWith = "custom",
   includeAgents = [],
   owner,
   scope,
@@ -750,7 +746,7 @@ export function ProviderAdder({
   notify: Notify;
   onClose: () => void;
   /** 「import」：引导卡片点进来，直接打开从直连模式导入。 */
-  startWith?: "catalog" | "import";
+  startWith?: "custom" | "import" | "login";
   /** 不管「添加供应商时自动加入」怎么设都预先勾上的 Agent（从 Claude 页添加时勾上 Claude Desktop）。 */
   includeAgents?: GatewayAgentId[];
   /** 从哪个 Agent 的页面加的：Claude 页传 `claude`，记进供应商，两边的「显示其他 Agent 的供应商」按它筛。 */
@@ -772,9 +768,9 @@ export function ProviderAdder({
     return [...new Set([...defaultProviderAgents(payload), ...includeAgents])];
   });
   const skipAgents = skippedAgents(payload, picked);
-  const [catalogOpen, setCatalogOpen] = useState(startWith === "catalog");
+  const [loginOpen, setLoginOpen] = useState(startWith === "login");
   const [importOnly, setImportOnly] = useState(startWith === "import");
-  const [form, setForm] = useState<FormState | null>(null);
+  const form: FormState | null = startWith === "custom" ? { mode: "custom" } : null;
   const [pasteAuthOpen, setPasteAuthOpen] = useState(false);
   const [pasteAuthText, setPasteAuthText] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
@@ -782,7 +778,7 @@ export function ProviderAdder({
   const agentPicks = effectiveScope ? null : <AgentPicks onChange={setPicked} payload={payload} picked={picked} />;
   const defaultProtocol = effectiveScope === "claude" || effectiveScope === "claude-desktop" ? "anthropicMessages" : effectiveScope === "codex" ? "responses" : undefined;
   const submit = async (draft: ProviderDraft) => {
-    if (!form || form.mode === "edit") return;
+    if (!form) return;
     if (onSubmitDraft) {
       const outcome = await onSubmitDraft(draft);
       if (outcome === "done") {
@@ -792,25 +788,23 @@ export function ProviderAdder({
       if (outcome === "cancel") return;
     }
     const input = providerInput(draft);
-    if (await run("add:create", "create_gateway_provider", { input, source: form.mode === "preset" ? `preset:${form.preset.key}` : "custom", skipAgents, ...(owner ? { owner } : {}) }, t("添加供应商"))) onClose();
+    if (await run("add:create", "create_gateway_provider", { input, source: "custom", skipAgents, ...(owner ? { owner } : {}) }, t("自定义配置"))) onClose();
   };
   return (
     <>
-      {catalogOpen ? (
-        <ProviderCatalog
+      {loginOpen ? (
+        <AccountPickerDialog
           agentPicks={agentPicks}
           busy={busy}
           directOnly={directOnly}
           notify={notify}
           onClose={onClose}
-          onCustom={() => { setCatalogOpen(false); setForm({ mode: "custom" }); }}
           onLogin={(kind) => {
-            setCatalogOpen(false);
+            setLoginOpen(false);
             setLoggingIn(true);
             void login(kind, skipAgents).finally(onClose);
           }}
-          onPasteAuthJson={() => { setCatalogOpen(false); setPasteAuthOpen(true); }}
-          onPreset={(preset) => { setCatalogOpen(false); setForm({ mode: "preset", preset }); }}
+          onPasteAuthJson={() => { setLoginOpen(false); setPasteAuthOpen(true); }}
           owner={owner}
           payload={payload}
           run={run}
@@ -856,13 +850,9 @@ export function ProviderAdder({
           busy={busy}
           defaultProtocol={defaultProtocol}
           form={form}
-          onCancel={() => {
-            setForm(null);
-            if (startWith === "catalog") setCatalogOpen(true);
-            else onClose();
-          }}
+          onCancel={onClose}
           onSubmit={(draft) => void submit(draft)}
-          submitLabel={effectiveScope ? t("添加供应商") : t("添加到共享供应商")}
+          submitLabel={effectiveScope ? t("保存供应商") : t("添加到共享供应商")}
         />
       ) : null}
     </>
@@ -1276,7 +1266,7 @@ function PoolRow({
                     className="gw-text-button"
                     disabled={busy !== null}
                     onClick={() => void copyProviderImportLink(entry, notify)}
-                    title={t("复制 codexplusplus:// 一键导入链接（API Key 已替换为占位符，不含真实密钥）")}
+                    title={t("复制 acronplusplus:// 一键导入链接（API Key 已替换为占位符，不含真实密钥）")}
                     type="button"
                   >
                     {t("复制导入链接")}
@@ -1438,15 +1428,13 @@ function EditAgentPicks({ payload, busy, run, entry }: { payload: GatewayPayload
   );
 }
 
-/** 「添加供应商」目录：三列微卡片网格、分类胶囊筛选、顶部一键自定义配置；按所在 Agent 页独立归属。 */
-function ProviderCatalog({
+/** 单独的订阅登录入口。 */
+function AccountPickerDialog({
   payload,
   busy,
   run,
   notify: _notify,
   onClose,
-  onPreset,
-  onCustom,
   onLogin,
   onPasteAuthJson,
   agentPicks,
@@ -1460,8 +1448,6 @@ function ProviderCatalog({
   run: Run;
   notify: Notify;
   onClose: () => void;
-  onPreset: (preset: GatewayPreset) => void;
-  onCustom: () => void;
   onLogin: (kind: AccountKind) => void;
   onPasteAuthJson?: () => void;
   agentPicks: ReactNode;
@@ -1476,19 +1462,8 @@ function ProviderCatalog({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [importing, setImporting] = useState(false);
-  const sponsors = useSponsorPresets();
-  const presets = useMemo(() => gatewayPresets(sponsors), [sponsors]);
   const needle = query.trim().toLowerCase();
   const hit = (...values: string[]) => !needle || values.some((value) => value.toLowerCase().includes(needle));
-  const presetItems = (section: PresetSection): CatalogItem[] => presets
-    .filter((preset) => preset.section === section && hit(preset.name, preset.baseUrl))
-    .map((preset) => ({
-      key: preset.key,
-      name: preset.name,
-      sub: presetHost(preset.baseUrl),
-      added: presetAdded(payload, preset),
-      onClick: () => onPreset(preset),
-    }));
   const loggedIn = (kind: AccountKind) => Boolean(payload?.pool.some((entry) => entry.account === kind));
   // 直连模式下保留支持官方直连的 ChatGPT 订阅账号，只隐藏必须经本地服务代登录的订阅（#3475）。
   const subscriptions: CatalogItem[] = (
@@ -1528,11 +1503,7 @@ function ProviderCatalog({
       onClick: () => onLogin(item.kind),
     }));
   const allSections: Array<{ key: string; tabLabel: string; title: string; hint: string; items: CatalogItem[] }> = [
-    { key: "sponsor", tabLabel: t("赞助商"), title: t("赞助商"), hint: t("支持 Codex++ 的服务商"), items: presetItems("sponsor") },
     { key: "subscription", tabLabel: t("订阅登录"), title: t("订阅"), hint: t("登录即可，无需密钥；与 Codex 自己的登录互不影响"), items: subscriptions },
-    { key: "vendor", tabLabel: t("模型厂商"), title: t("模型厂商"), hint: t("模型厂商的 API"), items: presetItems("vendor") },
-    { key: "relay", tabLabel: t("中转"), title: t("中转"), hint: t("一个密钥用多家模型"), items: presetItems("relay") },
-    { key: "local", tabLabel: t("本机"), title: t("本机"), hint: t("本机运行的模型服务"), items: presetItems("local") },
     { key: "experimental", tabLabel: t("实验订阅"), title: t("实验订阅"), hint: t("冒用官方客户端身份调用未公开的接口，可能随时失效，也有账号被限制的风险；不再新增"), items: experimentalSubscriptions },
   ].filter((section) => section.items.length);
 
@@ -1550,7 +1521,7 @@ function ProviderCatalog({
       <div {...dialogProps} className="gw-modal gw-catalog-modal">
         <header className="gw-catalog-head">
           <div className="gw-catalog-title-row">
-            <strong id={titleId}>{t("添加供应商")}</strong>
+            <strong id={titleId}>{t("订阅登录")}</strong>
             {scopeLabel ? <span className="gw-catalog-scope">{scopeLabel}</span> : null}
           </div>
           <div className="gw-catalog-head-actions">
@@ -1563,10 +1534,6 @@ function ProviderCatalog({
             <Search className="h-4 w-4" />
             <input autoFocus data-autofocus onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("查找供应商…")} value={query} />
           </label>
-          <button className="gw-catalog-custom-btn" disabled={busy !== null} onClick={onCustom} type="button">
-            <Plus className="h-3.5 w-3.5" />
-            <span>{t("自定义配置")}</span>
-          </button>
         </div>
         {allSections.length > 1 ? (
           <div className="gw-catalog-tabs" role="tablist" aria-label={t("供应商分类")}>
@@ -1618,10 +1585,6 @@ function ProviderCatalog({
           {visibleSections.length === 0 ? (
             <div className="gw-empty">
               <p>{t("没有匹配的供应商")}</p>
-              <button className="gw-catalog-custom-btn" disabled={busy !== null} onClick={onCustom} type="button">
-                <Plus className="h-3.5 w-3.5" />
-                <span>{t("自定义配置")}</span>
-              </button>
             </div>
           ) : null}
         </div>

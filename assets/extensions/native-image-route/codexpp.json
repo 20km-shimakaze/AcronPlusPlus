@@ -2,7 +2,7 @@
   "id": "native-image-route",
   "name": "ChatGPT 原生图片路由",
   "version": "0.2.0",
-  "description": "需要配套 Codex++ 宿主。生图模型跟随 Codex 当前的 API 网关设置。",
+  "description": "需要配套 Acron++ 宿主。生图模型跟随 Codex 当前的 API 网关设置。",
   "engines": { "codexpp": 1 },
   "backend": {
     "script": "backend/policy.mjs",

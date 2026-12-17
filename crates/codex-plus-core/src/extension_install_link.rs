@@ -1,5 +1,5 @@
-//! 网页一键安装拓展深度链接：`codexplusplus://v1/extension/install?repo=owner/repo`
-//! （亦支持 `&id=<curated_id>&channel=curated` 或简写 `codexplusplus://extension/install?repo=...`）。
+//! 网页一键安装拓展深度链接：`acronplusplus://v1/extension/install?repo=owner/repo`
+//! （亦支持 `&id=<curated_id>&channel=curated` 或简写 `acronplusplus://extension/install?repo=...`）。
 //!
 //! 链接到达时只落盘成待确认安装请求，绝不静默安装；管理器界面读到后跳转到拓展页、
 //! 走标准的 `prepare` / `preparePackage` 校验流程并弹出完整权限确认框。
@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::user_scripts::validate_extension_id;
 
-pub const EXTENSION_INSTALL_URL_V1: &str = "codexplusplus://v1/extension/install";
-pub const EXTENSION_INSTALL_URL_SHORT: &str = "codexplusplus://extension/install";
+pub const EXTENSION_INSTALL_URL_V1: &str = "acronplusplus://v1/extension/install";
+pub const EXTENSION_INSTALL_URL_SHORT: &str = "acronplusplus://extension/install";
 const PENDING_FILE_NAME: &str = "pending-extension-install.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -43,7 +43,7 @@ pub fn is_extension_install_url(url: &str) -> bool {
 pub fn parse_extension_install_url(raw_url: &str) -> anyhow::Result<ExtensionInstallLink> {
     let trimmed = raw_url.trim();
     if !is_extension_install_url(trimmed) {
-        bail!("不是有效的 Codex++ 拓展安装链接");
+        bail!("不是有效的 Acron++ 拓展安装链接");
     }
     let parsed = reqwest::Url::parse(trimmed).context("拓展安装链接格式无效")?;
     let mut repo = String::new();
@@ -170,7 +170,7 @@ mod tests {
     #[test]
     fn parses_valid_repo_and_curated_urls() {
         let link = parse_extension_install_url(
-            "codexplusplus://v1/extension/install?repo=BigPizzaV3/codexpp-request-toasts&source=web-plaza",
+            "acronplusplus://v1/extension/install?repo=BigPizzaV3/codexpp-request-toasts&source=web-plaza",
         )
         .unwrap();
         assert_eq!(link.repo, "BigPizzaV3/codexpp-request-toasts");
@@ -178,7 +178,7 @@ mod tests {
         assert_eq!(link.source, "web-plaza");
 
         let curated = parse_extension_install_url(
-            "codexplusplus://extension/install?id=usage-statusline&channel=curated",
+            "acronplusplus://extension/install?id=usage-statusline&channel=curated",
         )
         .unwrap();
         assert_eq!(curated.id, "usage-statusline");
@@ -187,10 +187,10 @@ mod tests {
 
     #[test]
     fn rejects_invalid_or_traversal_urls() {
-        assert!(parse_extension_install_url("codexplusplus://v1/import/provider?name=a").is_err());
-        assert!(parse_extension_install_url("codexplusplus://v1/extension/install").is_err());
-        assert!(parse_extension_install_url("codexplusplus://v1/extension/install?repo=../evil").is_err());
-        assert!(parse_extension_install_url("codexplusplus://v1/extension/install?id=../bad").is_err());
+        assert!(parse_extension_install_url("acronplusplus://v1/import/provider?name=a").is_err());
+        assert!(parse_extension_install_url("acronplusplus://v1/extension/install").is_err());
+        assert!(parse_extension_install_url("acronplusplus://v1/extension/install?repo=../evil").is_err());
+        assert!(parse_extension_install_url("acronplusplus://v1/extension/install?id=../bad").is_err());
     }
 
     #[test]
@@ -198,7 +198,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let saved = save_pending_extension_install_in(
             dir.path(),
-            "codexplusplus://v1/extension/install?repo=alice/codexpp-demo",
+            "acronplusplus://v1/extension/install?repo=alice/codexpp-demo",
         )
         .unwrap();
         assert_eq!(saved.repo, "alice/codexpp-demo");

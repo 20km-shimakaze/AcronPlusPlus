@@ -75,12 +75,12 @@ function fixture(layout = "sidebar") {
   const context = vm.createContext({ document, window: { __codexPlusBackendGeneration: 1 }, codexPlusBackendGeneration: 1, Element, HTMLElement: Element,
     codexPlusSidebarPluginMarketId: "codex-plus-sidebar-plugin-market", codexPlusRailPluginMarketId: "codex-plus-rail-plugin-market",
     codexPlusSidebarNavId: "codex-plus-sidebar-nav", codexPlusMenuId: "codex-plus-menu", codexPlusPageClass: "codex-plus-page",
-    codexPlusRailNavId: "codex-plus-rail-nav", codexPlusRailExtensionsId: "codex-plus-rail-extensions", codexPlusRailSponsorId: "codex-plus-rail-sponsor", codexPlusRailProviderId: "codex-plus-rail-provider", codexPlusRailRemoteId: "codex-plus-rail-remote", codexPlusRailWeixinId: "codex-plus-rail-weixin", codexPlusRailTasksId: "codex-plus-rail-tasks",
+    codexPlusRailNavId: "codex-plus-rail-nav", codexPlusRailExtensionsId: "codex-plus-rail-extensions", codexPlusRailProviderId: "codex-plus-rail-provider", codexPlusRailRemoteId: "codex-plus-rail-remote", codexPlusRailWeixinId: "codex-plus-rail-weixin", codexPlusRailTasksId: "codex-plus-rail-tasks",
     codexPlusRailSelector: 'nav[data-app-navigation-rail]', codexPlusRailDestinationSelector: "[data-sidebar-destination]",
     codexPlusDefaultExtensionIconPath: "", codexPlusExtensionConstants: { extensionAttribute: "data-codex-plus-ext" },
     codexPlusBackendStatus: { status: "ok" }, codexPlusActiveEntry: () => "", setCodexPlusSidebarNavActive() {},
     returnFromCodexPlusPage() { pageReturns++; }, closeCodexPlusPageAfterNativeNavigation() {}, clearPluginMarketplaceQueryCache() {},
-    openCodexPlusPage() {}, openCodexPlusExtensions() {}, openCodexPlusSponsor() {}, openCodexPlusProviderPage() {}, openCodexPlusRemoteControlPage() {}, openCodexPlusWeixinConnectPage() {}, openCodexPlusTaskBoardPage() {},
+    openCodexPlusPage() {}, openCodexPlusExtensions() {}, openCodexPlusProviderPage() {}, openCodexPlusRemoteControlPage() {}, openCodexPlusWeixinConnectPage() {}, openCodexPlusTaskBoardPage() {},
     // 拓展的图标栏入口随内置入口一起补画，这里只记次数。
     refreshCodexPlusRailNavigation: () => { railRefreshes += 1; },
     attachCodexPlusRailTooltip() {},
@@ -256,7 +256,7 @@ test("wide chat history and rail use the same registry through late mount, rebui
   f.install();
   const first = page();
   assert.deepEqual(sidebar().children.map(n => (n.querySelector("button") || n).getAttribute("aria-label")),
-    ["Codex++", "任务面板", "拓展", "推荐内容", "<action>", "插件"]);
+    ["Acron++", "任务面板", "拓展", "<action>", "插件"]);
   assert.equal(first.parentElement, sidebar());
   for (const item of sidebar().children) {
     const button = item.querySelector("button") || item;
@@ -290,23 +290,21 @@ test("wide chat history and rail use the same registry through late mount, rebui
 });
 
 
-test("自定义宽栏只允许三个入口参与编辑，旧数据也不能隐藏或移动推荐内容", () => {
-  const ids = ["home", "tasks", "extensions", "sponsor"];
-  const rows = new Map(ids.map(id => [id, { hidden: id === "sponsor", style: { order: "9" } }]));
+test("自定义宽栏只允许三个入口参与编辑", () => {
+  const ids = ["home", "tasks", "extensions"];
+  const rows = new Map(ids.map(id => [id, { hidden: false, style: { order: "9" } }]));
   const wrapper = { querySelector: selector => rows.get(selector.split('"')[1]) };
   const list = { querySelector: () => null, append(node) { this.group = node; } };
-  const storage = { order: ["sponsor", "tasks", "other", "tasks"], hidden: ["tasks", "sponsor", "other"] };
+  const storage = { order: ["tasks", "other", "tasks"], hidden: ["tasks", "other"] };
   const node = () => ({ children: [], dataset: {}, setAttribute() {}, addEventListener() {}, append(...children) { this.children.push(...children); } });
   let saved;
   const sync = vm.runInNewContext(`(${extract(navigation, "syncCodexPlusSidebarCustomization")})`, {
-    codexPlusNavEntrySpecs: () => ids.map(id => ({ id, label: id })), codexPlusRailSponsorId: "sponsor",
+    codexPlusNavEntrySpecs: () => ids.map(id => ({ id, label: id })),
     createCodexPlusSidebarButton: spec => ({ ...node(), ...spec }),
     localStorage: { getItem: () => JSON.stringify(storage), setItem: (_, value) => { saved = JSON.parse(value); } },
     document: { querySelector: () => list, createElement: node }, window: { addEventListener() {} },
   });
   sync(wrapper, { querySelectorAll: () => [] });
-  assert.equal(rows.get("sponsor").hidden, false);
-  assert.equal(rows.get("sponsor").style.order, "");
   assert.equal(rows.get("tasks").hidden, true);
   assert.equal(list.group.dataset.codexPlusExt, "sidebar");
   assert.deepEqual(list.group.children.map(row => row.children[0].id), ["tasks", "home", "extensions"]);

@@ -1,7 +1,7 @@
 //! Claude 页面里的 `window.codexPlus` 与 Codex 里那份的契约。
 //!
 //! Claude 的页面运行时在 claude-local 里另写了一份（ClaudeMom 仓库 `runtime/page-runtime.js`），它有哪些成员写在
-//! `page-api.json` 里（那边的测试保证运行时和清单一致）。这里守住另一头：清单里的每个名字都得是 Codex++ 公开类型
+//! `page-api.json` 里（那边的测试保证运行时和清单一致）。这里守住另一头：清单里的每个名字都得是 Acron++ 公开类型
 //! 里的成员，常量的键和共用的取值得和 Codex 里的一样。这样一份拓展代码两边都能跑，谁也不会悄悄多出一个对方没有的名字。
 
 use serde_json::Value;
@@ -68,7 +68,7 @@ fn constants_keep_the_same_keys_and_the_shared_values() {
         .collect();
     assert_eq!(names(&contract, "constants"), codex_keys, "常量的键两边要一样");
 
-    // Codex++ 自己的类名和属性名两边取同一个值；rail 两项指向各自宿主的入口，不在此列。
+    // Acron++ 自己的类名和属性名两边取同一个值；rail 两项指向各自宿主的入口，不在此列。
     let prelude = repo_file("assets/inject/renderer-inject/00-prelude.js");
     for (key, value) in contract["sharedConstants"].as_object().unwrap() {
         let literal = format!("\"{}\"", value.as_str().unwrap());

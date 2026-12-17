@@ -18,7 +18,7 @@ test("native predictions is an experimental opt-in shown only on the Codex setti
   assert.equal(item.group, "input");
   assert.equal(item.control, "bool");
   assert.equal(item.title, "原生输入预测（实验）");
-  // 管理器只留增强总开关，内置拓展的开关只在 Codex 里的 Codex++ 设置页里。
+  // 管理器只留增强总开关，内置拓展的开关只在 Codex 里的 Acron++ 设置页里。
   assert.deepEqual(item.surfaces, ["codex"]);
   for (const phrase of ["实验", "默认关闭", "额度", "API Key / 自定义供应商", "本机对话", "重新启动 Codex 后生效"]) {
     assert.ok(item.description.includes(phrase), phrase);

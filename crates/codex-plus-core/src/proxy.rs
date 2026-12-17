@@ -13,10 +13,10 @@ pub fn has_proxy_environment(env: &HashMap<String, String>) -> bool {
     .any(|name| env.get(name).is_some_and(|value| !value.is_empty()))
 }
 
-/// 回环地址：Codex++ 的网关、协议代理、helper 都只监听在本机。
+/// 回环地址：Acron++ 的网关、协议代理、helper 都只监听在本机。
 const LOOPBACK_NO_PROXY_HOSTS: [&str; 3] = ["localhost", "127.0.0.1", "::1"];
 
-/// Codex++ 启动 Codex 时给它的 `NO_PROXY`（#3131）。
+/// Acron++ 启动 Codex 时给它的 `NO_PROXY`（#3131）。
 ///
 /// Codex 的 app-server 用 reqwest 的系统代理：先读 `HTTP(S)_PROXY` / `NO_PROXY` 环境变量，
 /// Windows 上再读 WinINET 注册表（`ProxyEnable` / `ProxyServer`，`NO_PROXY` 为空时才用
@@ -272,7 +272,7 @@ fn windows_pac_proxy(url: &str, policy: AutoProxyPolicy) -> Option<String> {
         }
         let mode = auto_proxy_mode(&pac, auto_detect, policy)?;
         let pac = pac.trim();
-        let session = WinHttpOpen(w!("CodexPlusPlus"), WINHTTP_ACCESS_TYPE_NO_PROXY,
+        let session = WinHttpOpen(w!("AcronPlusPlus"), WINHTTP_ACCESS_TYPE_NO_PROXY,
             PCWSTR::null(), PCWSTR::null(), 0);
         if session.is_null() { return None; }
         let _ = WinHttpSetTimeouts(session, 5000, 5000, 5000, 5000);

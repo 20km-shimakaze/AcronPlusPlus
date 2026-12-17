@@ -93,7 +93,7 @@ async fn get_json(
     query: &[(&str, &str)],
 ) -> anyhow::Result<Value> {
     let key = api_key(relay)?;
-    let client = crate::http_client::proxied_client_for_relay("CodexPlusPlus", relay)?;
+    let client = crate::http_client::proxied_client_for_relay("AcronPlusPlus", relay)?;
     let response = client
         .get(url)
         .query(query)

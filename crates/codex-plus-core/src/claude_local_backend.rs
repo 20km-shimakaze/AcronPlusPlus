@@ -1,7 +1,7 @@
-//! Codex++ 的 Claude Desktop 完整功能模式。
+//! Acron++ 的 Claude Desktop 完整功能模式。
 //!
 //! 核心（本地兼容服务、证书、profile 切换、启动 / 停止）在 claude-local（ClaudeMom 仓库，两边共用一份）；
-//! 这里是 Codex++ 的宿主实现：设置存在 settings.json 的 `claudeDesktopLocal`，上游走 Codex++ 本地服务的
+//! 这里是 Acron++ 的宿主实现：设置存在 settings.json 的 `claudeDesktopLocal`，上游走 Acron++ 本地服务的
 //! `claude-desktop-local` 绑定，听写走常驻 helper，关掉完整功能模式时经网关启动 3p 模式。
 //! 对外仍是原来的 `status` / `configure` / `perform` 等函数，调用方不用改。
 
@@ -73,7 +73,7 @@ pub fn upstream_problem() -> Option<String> {
     }
 }
 
-/// 页面扩展（注入 Claude 页面的 js / css 包，格式与 ClaudeMom 相同，装在 Codex++ 的状态目录里）。
+/// 页面扩展（注入 Claude 页面的 js / css 包，格式与 ClaudeMom 相同，装在 Acron++ 的状态目录里）。
 /// 完整功能模式由本地服务插进页面；补丁副本在启动时由主进程 hook 注入（见 claude_localization）。
 pub use claude_local::extensions::{ExtensionInfo as PageExtensionInfo, Imported as PageExtensionImported, PageAsset};
 
@@ -132,7 +132,7 @@ pub fn page_status() -> serde_json::Map<String, Value> {
     claude_local::extensions::page_status()
 }
 
-/// 补丁副本里经环境变量生效的增强：Claude Code 的 Bash 时限，以及 Codex++ 的 Claude 拓展插件。
+/// 补丁副本里经环境变量生效的增强：Claude Code 的 Bash 时限，以及 Acron++ 的 Claude 拓展插件。
 /// Cowork 的 Bash 时限要改主进程代码，只有副本做得到，这里不管。
 fn enhancement_env(
     settings: &crate::settings::BackendSettings,
@@ -162,7 +162,7 @@ impl Host for CodexPlusHost {
     }
 
     fn ca_name(&self) -> &str {
-        "Codex++ Claude Local CA"
+        "Acron++ Claude Local CA"
     }
 
     fn load_config(&self) -> Result<ClaudeLocalSettings> {
@@ -331,7 +331,7 @@ fn available_models(gateway: &GatewaySettings) -> Vec<String> {
     models
 }
 
-/// Claude 模型选择器的显示名：有组显示名用组名，否则把 slug 拼得像样点（不再是 `jojocodemax/gpt-6.1-sol`）；
+/// Claude 模型选择器的显示名：有组显示名用组名，否则把 slug 拼得像样点（不再是 `relaydemo/gpt-6.1-sol`）；
 /// 副标题放供应商显示名（取不到就用前缀原文）。发给网关的 model id 不变。
 fn model_names(
     gateway: &GatewaySettings,
@@ -371,7 +371,7 @@ fn is_internal_review_model(model: &str) -> bool {
 /// Claude Code 的上下文窗口是一份**全局环境变量**（`CLAUDE_CODE_MAX_CONTEXT_TOKENS`），
 /// 启动时按默认模型算一次；在 Claude 里切到窗口更小的模型时它不会跟着变小，
 /// auto-compact 会一直等到大窗口才触发，请求先被上游顶回来。所以只暴露窗口
-/// 不小于默认模型的模型，其余的仍留在 Codex++ 的默认模型选择器里。
+/// 不小于默认模型的模型，其余的仍留在 Acron++ 的默认模型选择器里。
 fn exposed_models(
     gateway: &GatewaySettings,
     binding: &AgentBinding,
@@ -891,13 +891,13 @@ mod tests {
     #[test]
     fn model_names_prefers_friendly_names_and_vendor_label() {
         let mut gateway = crate::gateway::store::GatewaySettings::default();
-        let mut provider = provider("jojo", "gpt-6.1-sol");
-        provider.relay.name = "Jojo Codemax".into();
+        let mut provider = provider("relaydemo", "gpt-6.1-sol");
+        provider.relay.name = "Relay Demo".into();
         gateway.providers.push(provider);
-        let names = model_names(&gateway, &["jojo/gpt-6.1-sol".to_string()]);
-        let entry = &names["jojo/gpt-6.1-sol"];
+        let names = model_names(&gateway, &["relaydemo/gpt-6.1-sol".to_string()]);
+        let entry = &names["relaydemo/gpt-6.1-sol"];
         assert_eq!(entry["name"], "GPT-6.1 Sol");
-        assert_eq!(entry["description"], "Jojo Codemax");
+        assert_eq!(entry["description"], "Relay Demo");
     }
 
 

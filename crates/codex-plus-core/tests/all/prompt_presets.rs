@@ -12,7 +12,7 @@ use codex_plus_core::prompt_presets::{
 use crate::common::global_state_lock;
 
 const EXT_BLOCK_START: &str =
-    "<!-- codexpp-extensions:start（由 Codex++ 拓展管理，请勿手改这一段） -->";
+    "<!-- codexpp-extensions:start（由 Acron++ 拓展管理，请勿手改这一段） -->";
 const EXT_BLOCK_END: &str = "<!-- codexpp-extensions:end -->";
 
 struct EnvVarGuard {

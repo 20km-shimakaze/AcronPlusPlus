@@ -5,7 +5,7 @@
 - **页面部分**（`renderer`、`styles`、`methods`）：脚本和样式注入 Claude 的页面，Chat、Cowork、Code 页面都生效。脚本里用的是和 Codex 同名的 `window.codexPlus` 接口，可以读配置、存数据、调自己的后台。见下文「页面部分」。
 - **Code 会话部分**（`buttons`、`events`、`tools`）：通过官方 Claude Code Mods 接入 Code 本地会话，支持输入框上方的按钮、模型可调用的后台工具，以及会话和回合事件。远程会话不在范围内。
 
-在「万物皆拓展」顶部切换到 **Claude**，开启「启用 Claude 拓展」。「已安装」里列出两类：装在页面扩展目录里的（页面扩展和拓展包，格式与扩展市场和 ClaudeMom 相同），和 Codex++ 拓展目录里声明了 `claudeDesktop` 的拓展包。Claude 的总开关和每项开关与 Codex 独立；Claude 总开关默认关闭，只管 Codex++ 拓展目录里的拓展包。
+在「万物皆拓展」顶部切换到 **Claude**，开启「启用 Claude 拓展」。「已安装」里列出两类：装在页面扩展目录里的（页面扩展和拓展包，格式与扩展市场和 ClaudeMom 相同），和 Acron++ 拓展目录里声明了 `claudeDesktop` 的拓展包。Claude 的总开关和每项开关与 Codex 独立；Claude 总开关默认关闭，只管 Acron++ 拓展目录里的拓展包。
 
 两部分的生效时机不同：
 
@@ -14,7 +14,7 @@
 
 Claude Code 需支持 Mods 及 `$.mcp.connect`；Code 会话部分已在 Claude Code 2.1.314 的官方插件校验和测试引擎中验证。请使用带有相应能力的 Claude Desktop，较旧版本不保证兼容。
 
-**兼容提醒**：`renderer`、`styles`、`methods` 是 2.9.0 新增的字段。更早的 Codex++ 不认识它们，会把整个包判成清单有误（Codex 那边也不加载）。要兼顾旧版用户时，在清单里写 `"engines": { "codexpp": ">=2.9.0" }`，旧版会给出「版本不满足」而不是「清单有误」。
+**兼容提醒**：`renderer`、`styles`、`methods` 是 2.9.0 新增的字段。更早的 Acron++ 不认识它们，会把整个包判成清单有误（Codex 那边也不加载）。要兼顾旧版用户时，在清单里写 `"engines": { "codexpp": ">=2.9.0" }`，旧版会给出「版本不满足」而不是「清单有误」。
 
 ## 页面部分
 
@@ -63,7 +63,7 @@ if (codexPlus.supports?.("registerComposerAction") ?? true) { /* 有输入框按
 | `registerSlot` | `composer.above` / `composer.below`、`thread.top` / `thread.bottom`、`turn.after`、`sidebar.top` / `sidebar.bottom`、`titlebar`、`sessionRow.suffix`、`overlay` |
 | `registerRowAction` | 最近对话列表每一行「更多选项」旁边（都画成行上的图标按钮，Claude 的「更多」菜单不动） |
 | `registerSidePanel` | 开关在对话页头部，面板在右侧；没有头部的页面上用返回的句柄打开 |
-| `registerMenuItem` / `registerSettingsSection` / `registerSettingsPanel` | Claude 里没有 Codex++ 的菜单和拓展详情页，这三样集中在侧栏的「拓展」页里 |
+| `registerMenuItem` / `registerSettingsSection` / `registerSettingsPanel` | Claude 里没有 Acron++ 的菜单和拓展详情页，这三样集中在侧栏的「拓展」页里 |
 
 拓展实例与生命周期（`codexPlus.extension`、`ctx.effect`、`ctx.on` / `emit`、`ctx.intercept` / `waterfall`、`ctx.provide` / `get` / `inject`、`ctx.listen`、`ctx.setTimeout` / `setInterval`、`ctx.onScan`、`ctx.dispose`）和数据接口（`ctx.config`、`ctx.storage`、`ctx.locale`、`ctx.backend.call` / `on`、`ctx.call`）与 Codex 里同名同义；`ctx.call` 只开放 `/diagnostics/log`、`/backend/status`，同样要在 `permissions.routes` 里声明。
 
@@ -79,9 +79,9 @@ if (codexPlus.supports?.("registerComposerAction") ?? true) { /* 有输入框按
 
 ### 页面调后台
 
-`ctx.backend.call(方法, 参数)` 只能调 `claudeDesktop.methods` 里列的方法，每次调用都会重新核对总开关、拓展开关和声明。后台脚本和 Code 会话部分用的是同一个 `backend.script`；Codex++ 开着时两边调到的是同一个后台实例，状态是通的。Codex++ 没开时：
+`ctx.backend.call(方法, 参数)` 只能调 `claudeDesktop.methods` 里列的方法，每次调用都会重新核对总开关、拓展开关和声明。后台脚本和 Code 会话部分用的是同一个 `backend.script`；Acron++ 开着时两边调到的是同一个后台实例，状态是通的。Acron++ 没开时：
 
-- 完整功能模式、补丁版的页面调用都会失败，并说明「拓展后台由 Codex++ 托管，但它没有在运行」。
+- 完整功能模式、补丁版的页面调用都会失败，并说明「拓展后台由 Acron++ 托管，但它没有在运行」。
 - Code 会话里的按钮、工具照旧可用（退回各自会话进程里托管）。
 
 一个拓展的脚本有语法错误或运行出错，只影响它自己：别的拓展和 Claude 页面照常工作，原因显示在「万物皆拓展」的那一行。

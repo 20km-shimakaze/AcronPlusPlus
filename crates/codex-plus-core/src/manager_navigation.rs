@@ -129,7 +129,7 @@ fn normalize_navigation(
         navigation.page = "enhance".to_string();
     }
     match (navigation.page.as_str(), navigation.section.as_deref()) {
-        // weixin：Codex 里「微信连接」页的「在 Codex++ 管理工具里打开更多设置」。
+        // weixin：Codex 里「微信连接」页的「在 Acron++ 管理工具里打开更多设置」。
         ("settings" | "pluginMarket" | "weixin" | "sessions", None) | ("enhance", None | Some("stepwise" | "dictation")) => Ok(navigation),
         // 只打开发布前检查界面，发布操作仍由用户在管理器里确认。
         ("userScripts", Some(section)) if section.starts_with("publish:") => {

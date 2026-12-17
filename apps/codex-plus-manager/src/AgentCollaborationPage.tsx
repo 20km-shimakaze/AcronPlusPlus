@@ -558,7 +558,7 @@ export function AgentCollaborationPage({ defaultCwd = "" }: { defaultCwd?: strin
             />
           </CxRow>
           <CxRow
-            detail="只影响经 Codex++ 委派工具启动的 Codex CLI 任务；按下方角色组选择模型。"
+            detail="只影响经 Acron++ 委派工具启动的 Codex CLI 任务；按下方角色组选择模型。"
             title="Codex CLI 子任务经 Gateway 路由"
           >
             <Switch
@@ -642,9 +642,9 @@ export function AgentCollaborationPage({ defaultCwd = "" }: { defaultCwd?: strin
                 <AppSelect ariaLabel={tf("{0} 同时执行任务数", [agent.name])} className="cx-set-select" disabled={!snapshot || busy === "save_config"} id={`agent-collaboration-concurrency-${agent.id}`} onChange={(next) => editAgent(agent.id, { maxConcurrentTasks: normalizeConcurrency(Number(next), concurrencyMax) }, true)} options={Array.from({ length: concurrencyMax }, (_, index) => ({ value: String(index + 1), label: index === 0 ? t("1（逐个执行，其余排队）") : String(index + 1) }))} size="sm" value={String(agent.maxConcurrentTasks)} />
               </CxRow>
               {agent.id === "deepseek" && <CxRow
-                detail={t("由 dsh 自行读取，Codex++ 不读取或保存")}
+                detail={t("由 dsh 自行读取，Acron++ 不读取或保存")}
                 title={t("复用 DSH 已保存的登录与密钥")}
-                tooltip={t("默认关闭。开启后由 dsh 自行读取已保存的认证，Codex++ 不读取或保存登录与密钥；不会自动选择桌面当前使用的模型。")}
+                tooltip={t("默认关闭。开启后由 dsh 自行读取已保存的认证，Acron++ 不读取或保存登录与密钥；不会自动选择桌面当前使用的模型。")}
               >
                 <Switch disabled={!snapshot || busy === "save_config"} label={t("复用 DSH 已保存的登录与密钥")} on={agent.reuseSavedAuth} onToggle={() => editAgent(agent.id, { reuseSavedAuth: !agent.reuseSavedAuth }, true)} />
               </CxRow>}
@@ -681,7 +681,7 @@ export function AgentCollaborationPage({ defaultCwd = "" }: { defaultCwd?: strin
           })()}
           <CxRow
             badges={<CxBadge tone={runtimeTone}>{runtimeTitle}</CxBadge>}
-            detail={runtimeRefreshing ? t("正在重新加载本机 MCP 配置、检查子 Agent 工具并刷新列表缓存。") : runtime?.status === "unavailable" ? t("请用 Codex++ 启动或接管 Codex 后重试，也可在 Codex 中手动重新加载 MCP。") : runtime?.message || t("检查子 Agent 工具是否已在本机 Codex 中加载")}
+            detail={runtimeRefreshing ? t("正在重新加载本机 MCP 配置、检查子 Agent 工具并刷新列表缓存。") : runtime?.status === "unavailable" ? t("请用 Acron++ 启动或接管 Codex 后重试，也可在 Codex 中手动重新加载 MCP。") : runtime?.message || t("检查子 Agent 工具是否已在本机 Codex 中加载")}
             title={t("运行中的 Codex")}
             tooltip={[
               runtime && !runtimeRefreshing ? [

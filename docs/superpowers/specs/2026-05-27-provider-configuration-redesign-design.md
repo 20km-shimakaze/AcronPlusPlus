@@ -2,7 +2,7 @@
 
 ## Summary
 
-CodexPlusPlus will replace the current relay-profile-centered provider management with a cc-switch-style provider system. Providers become the primary persisted entity, the manager UI edits providers directly, and runtime configuration is generated from the active provider instead of reading `relayProfiles` as the source of truth.
+AcronPlusPlus will replace the current relay-profile-centered provider management with a cc-switch-style provider system. Providers become the primary persisted entity, the manager UI edits providers directly, and runtime configuration is generated from the active provider instead of reading `relayProfiles` as the source of truth.
 
 The redesign aims for high compatibility with cc-switch’s provider model and import semantics without copying every peripheral feature. The focus is provider CRUD, migration from existing relay profiles, active-provider selection, runtime config generation, and external import compatibility.
 
@@ -77,7 +77,7 @@ This keeps runtime behavior deterministic while decoupling editing/storage from 
 
 ### Provider structure
 
-The new provider entity should preserve high-value compatibility with cc-switch while staying scoped to CodexPlusPlus needs.
+The new provider entity should preserve high-value compatibility with cc-switch while staying scoped to AcronPlusPlus needs.
 
 Recommended fields:
 
@@ -88,7 +88,7 @@ Recommended fields:
 - `notes: Option<String>`
 - `meta: Option<ProviderMeta>`
 
-`ProviderMeta` should start intentionally small and only cover fields that CodexPlusPlus will consume in this phase. It may include compatibility placeholders for future interop, but implementation should not depend on unused surface area.
+`ProviderMeta` should start intentionally small and only cover fields that AcronPlusPlus will consume in this phase. It may include compatibility placeholders for future interop, but implementation should not depend on unused surface area.
 
 Initial meta candidates:
 

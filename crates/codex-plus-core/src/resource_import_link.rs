@@ -1,9 +1,9 @@
-//! 一键深度链接导入（MCP / Skill / Prompt）：扩展 `codexplusplus://` 协议。
+//! 一键深度链接导入（MCP / Skill / Prompt）：扩展 `acronplusplus://` 协议。
 //!
 //! 支持的链接前缀（忽略大小写，兼容末尾 `/`）：
-//! - `codexplusplus://v1/import/mcp` 与 `codexplusplus://import/mcp`
-//! - `codexplusplus://v1/import/skill` 与 `codexplusplus://import/skill`
-//! - `codexplusplus://v1/import/prompt` 与 `codexplusplus://import/prompt`
+//! - `acronplusplus://v1/import/mcp` 与 `acronplusplus://import/mcp`
+//! - `acronplusplus://v1/import/skill` 与 `acronplusplus://import/skill`
+//! - `acronplusplus://v1/import/prompt` 与 `acronplusplus://import/prompt`
 //!
 //! 链接到达时只落盘成待确认请求（`pending-resource-import.json`），绝不静默写入用户配置；
 //! 前端弹窗展示时读取内容与 SHA-256 指纹，用户确认或取消时带回指纹比对，避免被新链接悄悄覆盖。
@@ -22,12 +22,12 @@ use crate::mcp_config::{
     parse_mcp_toml_body,
 };
 
-pub const MCP_IMPORT_URL_V1: &str = "codexplusplus://v1/import/mcp";
-pub const MCP_IMPORT_URL_SHORT: &str = "codexplusplus://import/mcp";
-pub const SKILL_IMPORT_URL_V1: &str = "codexplusplus://v1/import/skill";
-pub const SKILL_IMPORT_URL_SHORT: &str = "codexplusplus://import/skill";
-pub const PROMPT_IMPORT_URL_V1: &str = "codexplusplus://v1/import/prompt";
-pub const PROMPT_IMPORT_URL_SHORT: &str = "codexplusplus://import/prompt";
+pub const MCP_IMPORT_URL_V1: &str = "acronplusplus://v1/import/mcp";
+pub const MCP_IMPORT_URL_SHORT: &str = "acronplusplus://import/mcp";
+pub const SKILL_IMPORT_URL_V1: &str = "acronplusplus://v1/import/skill";
+pub const SKILL_IMPORT_URL_SHORT: &str = "acronplusplus://import/skill";
+pub const PROMPT_IMPORT_URL_V1: &str = "acronplusplus://v1/import/prompt";
+pub const PROMPT_IMPORT_URL_SHORT: &str = "acronplusplus://import/prompt";
 
 const PENDING_RESOURCE_IMPORT_FILE: &str = "pending-resource-import.json";
 const DEFAULT_SKILL_BRANCH: &str = "main";
@@ -181,7 +181,7 @@ pub fn is_resource_import_url(url: &str) -> bool {
 pub fn parse_resource_import_url(url: &str) -> anyhow::Result<ResourceImportRequest> {
     let trimmed = url.trim();
     let kind = match_resource_import_kind(trimmed)
-        .context("不是有效的 Codex++ 资源导入链接（仅支持 mcp / skill / prompt）")?;
+        .context("不是有效的 Acron++ 资源导入链接（仅支持 mcp / skill / prompt）")?;
     let parsed = reqwest::Url::parse(trimmed).context("资源导入链接格式无效")?;
     let mut values = BTreeMap::<String, String>::new();
     for (key, value) in parsed.query_pairs() {

@@ -85,7 +85,7 @@ export function SkillInPlaceUpdateDrawer({ id, repoKey, localPath, onClose, onQu
         <summary>{t("仓库中没有以下本地文件，更新后仅保留在备份中")} ({preview.localOnlyFiles.length})</summary>
         <ul className="mg-path-list">{preview.localOnlyFiles.map(path => <li key={path}>{path}</li>)}</ul>
       </details>}
-      {!preview.identical && !preview.conflicts.length && <p className="mg-muted">{t("更新后由 Codex++ 维护此位置，未选中的独立安装不变。")}</p>}
+      {!preview.identical && !preview.conflicts.length && <p className="mg-muted">{t("更新后由 Acron++ 维护此位置，未选中的独立安装不变。")}</p>}
       <details><summary>{t("内容标识")}</summary><dl className="mg-detail"><dt>{t("更新基线")}</dt><dd>{preview.currentHash || t("未记录")}</dd><dt>{t("仓库版本")}</dt><dd>{preview.nextHash}</dd></dl></details>
       {!!preview.managedPaths?.length && <div><strong>{t("将同步的受控副本")}</strong><ul className="mg-path-list">{preview.managedPaths.map((path) => <li key={path}>{path}</li>)}</ul></div>}
       {!!preview.followedPaths?.length && <div><strong>{t("将随原件或受控副本更新的路径")}</strong><ul className="mg-path-list">{preview.followedPaths.map((path) => <li key={path}>{path}</li>)}</ul></div>}

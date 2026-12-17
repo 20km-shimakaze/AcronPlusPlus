@@ -101,7 +101,7 @@ test("external provider detection respects the model catalog guard rails",()=>{
     // 官方供应商不解锁。
     {status:"ok",model_provider:"openai"},
     {status:"ok",model_provider:""},
-    // Codex++ 托管的供应商不算外部。
+    // Acron++ 托管的供应商不算外部。
     {status:"ok",model_provider:"codex_plus_managed"},
     {status:"ok",model_provider:"codex-plus-gateway"},
     {status:"ok",model_provider:"my-relay"},

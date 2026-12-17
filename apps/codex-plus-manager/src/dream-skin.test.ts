@@ -73,7 +73,7 @@ describe("dream skin theme helpers", () => {
   });
 
   it("keeps only the rescue entry and the dreamskin:// confirmation in the manager", async () => {
-    // 皮肤界面已移到 Codex 里（Codex++ → 设置 → 皮肤）；管理器不再列主题、激活主题。
+    // 皮肤界面已移到 Codex 里（Acron++ → 设置 → 皮肤）；管理器不再列主题、激活主题。
     const app = readAppSource();
 
     assert.doesNotMatch(app, /"list_dream_skin_themes"/);
@@ -81,7 +81,7 @@ describe("dream skin theme helpers", () => {
     assert.match(app, /"restore_dream_skin"/);
     assert.match(app, /"activate_installed_dream_skin_theme"/);
     assert.match(app, /"confirm_pending_dream_skin_community"/);
-    assert.match(app, /皮肤已移到 Codex 里：打开 Codex 左侧的 Codex\+\+ → 设置 → 皮肤/);
+    assert.match(app, /皮肤已移到 Codex 里：打开 Codex 左侧的 Acron\+\+ → 设置 → 皮肤/);
     // 网页一键换肤确认框的安装中状态：进度条不带具体数值（不确定进度）。
     assert.match(app, /installPending=\{dreamSkinCommunityInstalling\}/);
     assert.match(app, /className="dream-skin-install-progress-bar" role="progressbar"/);
@@ -118,9 +118,6 @@ describe("dream skin theme helpers", () => {
       appearance: "dark",
       art: { focusX: 0.72, focusY: 0.45, safeArea: "left", taskMode: "ambient" },
       palette: { accent: "#123456", custom: "keep" },
-      promoTitle: "Sponsor",
-      promoSub: "sponsor.example",
-      promoUrl: "https://sponsor.example",
       companion: {
         dataUrl: "data:image/webp;base64,UklGRg==",
         width: 96,

@@ -41,7 +41,7 @@
 .mg-warning { color:hsl(var(--status-warning)) }
 .mg-check-line { display:inline-flex;align-items:center;gap:7px;cursor:pointer }
 
-/* Codex++ 自有视觉层：沿用管理页信息架构，但避免与参考产品的中性平面样式重合。 */
+/* Acron++ 自有视觉层：沿用管理页信息架构，但避免与参考产品的中性平面样式重合。 */
 .mg-page{background:radial-gradient(900px 360px at 90% -10%,hsl(var(--brand-accent)/.12),transparent 62%),hsl(var(--background))}.mg-button,.mg-icon-button{border-radius:9px}.mg-primary{background:linear-gradient(135deg,hsl(var(--brand-accent)),hsl(var(--brand-accent-2)));border-color:transparent;box-shadow:0 5px 16px hsl(var(--brand-accent)/.22)}.mg-search{width:340px;min-width:240px;border-radius:10px;background:hsl(var(--surface-sunken)/.38)}.mg-switch.is-on{background:linear-gradient(90deg,hsl(var(--brand-accent)),hsl(var(--brand-accent-2)))}.mg-segmented,.mg-tabs{border:1px solid hsl(var(--brand-accent)/.18);background:hsl(var(--brand-accent)/.06);border-radius:10px}.mg-segmented button[data-active="true"],.mg-tabs button[data-active="true"]{color:hsl(var(--brand-accent));box-shadow:0 2px 10px hsl(var(--brand-accent)/.14)}.mg-drawer{width:min(600px,100vw);background:hsl(var(--surface-raised))}.mg-drawer>header{height:64px;min-height:64px;background:linear-gradient(90deg,hsl(var(--brand-accent)/.08),transparent 72%)}.mg-drawer h2{letter-spacing:-.02em}@media (max-width:760px){.mg-content{padding-inline:16px}.mg-search{width:100%}}
 .mg-write-to{flex-wrap:wrap}.mg-write-to small{flex-basis:100%;color:hsl(var(--muted-foreground))}
 

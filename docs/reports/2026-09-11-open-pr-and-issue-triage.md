@@ -9,11 +9,11 @@
 
 | PR | 作者 | 状态 | 结论 |
 |---|---|---|---|
-| [#2136](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2136) 恒写 `wire_api = "responses"` | zzr767299 | MERGEABLE/UNSTABLE | **建议直接合** |
-| [#2137](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2137) 自定义 Responses provider 始终生成 catalog | zzr767299 | MERGEABLE/UNSTABLE | **可以合，但须先 rebase 到含 #2136 的 main** |
-| [#1770](https://github.com/BigPizzaV3/CodexPlusPlus/pull/1770) 纯标准 OpenAI 协议开关 | Story19240 | MERGEABLE（base 落后 37 commit） | **先 rebase，需补 UI 入口缺失** |
-| [#2084](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2084) 历史会话流式修复 | liulinboyi | CONFLICTING/DIRTY | **不能按现状合，需按每会话架构重建** |
-| [#2128](https://github.com/BigPizzaV3/CodexPlusPlus/pull/2128) 会话任务树 userscript | Songjun113 | DRAFT | 草稿，未审 |
+| [#2136](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2136) 恒写 `wire_api = "responses"` | zzr767299 | MERGEABLE/UNSTABLE | **建议直接合** |
+| [#2137](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2137) 自定义 Responses provider 始终生成 catalog | zzr767299 | MERGEABLE/UNSTABLE | **可以合，但须先 rebase 到含 #2136 的 main** |
+| [#1770](https://github.com/20km-shimakaze/AcronPlusPlus/pull/1770) 纯标准 OpenAI 协议开关 | Story19240 | MERGEABLE（base 落后 37 commit） | **先 rebase，需补 UI 入口缺失** |
+| [#2084](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2084) 历史会话流式修复 | liulinboyi | CONFLICTING/DIRTY | **不能按现状合，需按每会话架构重建** |
+| [#2128](https://github.com/20km-shimakaze/AcronPlusPlus/pull/2128) 会话任务树 userscript | Songjun113 | DRAFT | 草稿，未审 |
 
 ### #2136 — 建议直接合 ✅
 
@@ -30,7 +30,7 @@
 
 **遗留一点风险（不阻塞）**：`custom_responses_provider` 的语义被改动后，其它路径若还有"从 config 文本反推上游协议"的做法会同样失真。`protocol_proxy` 内部走的是 `relay.protocol`（[protocol_proxy.rs:1160](crates/codex-plus-core/src/protocol_proxy.rs:1160)），没有这个问题；建议合并后再 grep 一轮同类模式。
 
-**关联 issue**：[#2150](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2150)（chat 协议好几个版本无法使用，grok/claude 接不进来）、[#1476](https://github.com/BigPizzaV3/CodexPlusPlus/issues/1476)、[#1795](https://github.com/BigPizzaV3/CodexPlusPlus/issues/1795)。#2150 的现象高度吻合，但里面提到 grok/claude，可能还有上游侧独立问题，合并时建议引用而不断言已修复。
+**关联 issue**：[#2150](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2150)（chat 协议好几个版本无法使用，grok/claude 接不进来）、[#1476](https://github.com/20km-shimakaze/AcronPlusPlus/issues/1476)、[#1795](https://github.com/20km-shimakaze/AcronPlusPlus/issues/1795)。#2150 的现象高度吻合，但里面提到 grok/claude，可能还有上游侧独立问题，合并时建议引用而不断言已修复。
 
 ### #2137 — 可以合，但别单独合 ⚠️
 
@@ -96,18 +96,18 @@
 
 | issue | 问题 | 备注 |
 |---|---|---|
-| [#2146](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2146) | 整个 `%USERPROFILE%\.codex` 被永久删除，454MB 会话历史只剩 1.1% | **数据不可逆，最高优先** |
-| [#2123](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2123) | `invalid transport in mcp_servers.codex_app` + `model_catalog_json` 指向不存在文件致整份配置加载失败 | 两个独立故障点，附了最小复现 |
-| [#2147](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2147) | 通用配置合并丢 Obsidian MCP（`url` + `http_headers`），且"编辑通用配置"打不开 | 与 #2123 同源 |
-| [#2142](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2142) | 删除会话后重启出现幽灵索引，`local_thread_catalog` 有行、rollout 已无 | #2092 可能未完全覆盖 |
-| [#2134](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2134) / [#1948](https://github.com/BigPizzaV3/CodexPlusPlus/issues/1948) / [#1980](https://github.com/BigPizzaV3/CodexPlusPlus/issues/1980) | 历史会话/项目批量消失 | 与 #2146 同族 |
-| [#2140](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2140) | 启动报 `找不到包。 (0x80073CF1)` | MSIX 包标识问题 |
-| [#2148](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2148) | 1.3.0 重启报 `0x80270254` | 日志显示包名已变 `OpenAI.ChatGPT-Desktop` |
-| [#2074](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2074) | 环境变量误判、图标丢失、API 配置不注入 | |
-| [#2072](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2072) | 市场迁移后 GitHub 已装插件不在列表/会话工具中 | |
-| [#1310](https://github.com/BigPizzaV3/CodexPlusPlus/issues/1310) / [#2076](https://github.com/BigPizzaV3/CodexPlusPlus/issues/2076) | helper 端口 57321 绑定失败 / 端口排除范围 | 硬编码端口类 |
+| [#2146](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2146) | 整个 `%USERPROFILE%\.codex` 被永久删除，454MB 会话历史只剩 1.1% | **数据不可逆，最高优先** |
+| [#2123](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2123) | `invalid transport in mcp_servers.codex_app` + `model_catalog_json` 指向不存在文件致整份配置加载失败 | 两个独立故障点，附了最小复现 |
+| [#2147](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2147) | 通用配置合并丢 Obsidian MCP（`url` + `http_headers`），且"编辑通用配置"打不开 | 与 #2123 同源 |
+| [#2142](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2142) | 删除会话后重启出现幽灵索引，`local_thread_catalog` 有行、rollout 已无 | #2092 可能未完全覆盖 |
+| [#2134](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2134) / [#1948](https://github.com/20km-shimakaze/AcronPlusPlus/issues/1948) / [#1980](https://github.com/20km-shimakaze/AcronPlusPlus/issues/1980) | 历史会话/项目批量消失 | 与 #2146 同族 |
+| [#2140](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2140) | 启动报 `找不到包。 (0x80073CF1)` | MSIX 包标识问题 |
+| [#2148](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2148) | 1.3.0 重启报 `0x80270254` | 日志显示包名已变 `OpenAI.ChatGPT-Desktop` |
+| [#2074](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2074) | 环境变量误判、图标丢失、API 配置不注入 | |
+| [#2072](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2072) | 市场迁移后 GitHub 已装插件不在列表/会话工具中 | |
+| [#1310](https://github.com/20km-shimakaze/AcronPlusPlus/issues/1310) / [#2076](https://github.com/20km-shimakaze/AcronPlusPlus/issues/2076) | helper 端口 57321 绑定失败 / 端口排除范围 | 硬编码端口类 |
 
-**#2146 值得单独说**：这是一条风险预警而非可复现 bug，报告质量很高（DiskGenius 目录项 + 逐文件校验 + 完整时间线，删于 `2026-09-10 14:39:48`，`.codex` 重建于 14:59）。我按 AGENTS.md 的安全规则扫了一遍递归删除点：`skills.rs` 的 `remove_link` 对软链用 `remove_file`/`remove_dir`、只对实体目录用 `remove_dir_all`，注释里明确写了"绝不能用 remove_dir_all 顺着链接删"；`plugin_marketplace.rs` / `skills.rs` 的 `remove_dir_all` 都指向 staging/backup 目录。**没有找到能删整个 `.codex` 的代码路径**。但用户环境是 `launchMode: "patch"` + Codex 桌面版当天自动更新 + Codex++ 自更新三者同时发生，最可疑的是更新流程里的路径失效后回退。建议：加一道"拒绝删除 `CODEX_HOME` 本身及其祖先目录"的硬校验，无论触发源是什么。
+**#2146 值得单独说**：这是一条风险预警而非可复现 bug，报告质量很高（DiskGenius 目录项 + 逐文件校验 + 完整时间线，删于 `2026-09-10 14:39:48`，`.codex` 重建于 14:59）。我按 AGENTS.md 的安全规则扫了一遍递归删除点：`skills.rs` 的 `remove_link` 对软链用 `remove_file`/`remove_dir`、只对实体目录用 `remove_dir_all`，注释里明确写了"绝不能用 remove_dir_all 顺着链接删"；`plugin_marketplace.rs` / `skills.rs` 的 `remove_dir_all` 都指向 staging/backup 目录。**没有找到能删整个 `.codex` 的代码路径**。但用户环境是 `launchMode: "patch"` + Codex 桌面版当天自动更新 + Acron++ 自更新三者同时发生，最可疑的是更新流程里的路径失效后回退。建议：加一道"拒绝删除 `CODEX_HOME` 本身及其祖先目录"的硬校验，无论触发源是什么。
 
 ### C. 聚类 → 一份改动能关一片（约 50 条）
 

@@ -69,7 +69,7 @@ export type GatewaySettings = {
   modelSuffix?: boolean;
   /** 发现本机已登录的订阅账号，供应商页提示导入（旧版后端没有，视为关）。 */
   localLoginDiscovery?: boolean;
-  /** Codex 与 Codex++ 之间用 Responses WebSocket（默认关，走 HTTP/SSE）。 */
+  /** Codex 与 Acron++ 之间用 Responses WebSocket（默认关，走 HTTP/SSE）。 */
   responsesWebsocket?: boolean;
   /** 模型收藏（管理器模型下拉里的星标），Codex 的选择器里也显示。 */
   favoriteModels?: string[];
@@ -447,7 +447,7 @@ export type GatewayAgentView = {
   drift?: { by?: string | null; endpoint: string } | null;
   /** 配置与最近实际请求的联合诊断；旧版后端没有。 */
   diagnostics?: GatewayAgentDiagnostics | null;
-  /** Agent 自带的模型：用它自己的登录或 Key 直连厂商，不经 Codex++；选中即断开网关。 */
+  /** Agent 自带的模型：用它自己的登录或 Key 直连厂商，不经 Acron++；选中即断开网关。 */
   ownModels?: OwnModels | null;
   /** Claude Code 没接入、正直连共享供应商里的一家时，那一家的 id。 */
   directPoolProvider?: string | null;
@@ -719,7 +719,7 @@ export function foreignCompactionDropped(reasons: string[] | null | undefined): 
   return (reasons ?? []).includes(FOREIGN_COMPACTION_DROPPED_REASON);
 }
 
-/** 这次请求因 Codex++ 本地限速排队了多久（毫秒）；没排过队返回 null。 */
+/** 这次请求因 Acron++ 本地限速排队了多久（毫秒）；没排过队返回 null。 */
 export function queueWaitMs(reasons: string[] | null | undefined): number | null {
   const reason = (reasons ?? []).find((item) => item.startsWith(QUEUE_REASON_PREFIX));
   if (reason === undefined) return null;
@@ -1033,7 +1033,7 @@ export type PickerItem = {
   sub: string;
   avatar: string;
   custom?: boolean;
-  /** Agent 自带的模型：直连的对象（不经 Codex++）。 */
+  /** Agent 自带的模型：直连的对象（不经 Acron++）。 */
   direct?: string;
 };
 
@@ -1570,7 +1570,7 @@ export function modelDispatch(payload: GatewayPayload | null): DispatchRow[] {
 /* —————————————— 内置厂商预设 —————————————— */
 
 export type GatewayProtocol = GatewayPoolEntry["protocol"];
-export type PresetSection = "sponsor" | "vendor" | "relay" | "local";
+export type PresetSection = "vendor" | "relay" | "local";
 
 export type GatewayPreset = {
   key: string;
@@ -1674,18 +1674,12 @@ export function toGatewayPreset(preset: ProviderPreset, section: PresetSection):
   };
 }
 
-/**
- * 「添加供应商」里的全部预设：赞助商单独一组放在最前（来自远端推荐清单，见 sponsorPresets），
- * 然后是厂商（官方 / 国内官方）、中转、本机。
- */
-export function gatewayPresets(sponsors: ProviderPreset[] = []): GatewayPreset[] {
-  const sponsorIds = new Set(sponsors.map((preset) => preset.id));
-  const shared = PRESETS.filter((preset) => !sponsorIds.has(preset.id)).map((preset) =>
+export function gatewayPresets(): GatewayPreset[] {
+  const shared = PRESETS.map((preset) =>
     toGatewayPreset(preset, preset.category === "official" || preset.category === "cn_official" ? "vendor" : "relay"));
   const vendors = [...GATEWAY_EXTRA_PRESETS.filter((preset) => preset.section === "vendor"), ...shared.filter((preset) => preset.section === "vendor")];
   const relays = [...GATEWAY_EXTRA_PRESETS.filter((preset) => preset.section === "relay"), ...shared.filter((preset) => preset.section === "relay")];
   return [
-    ...sponsors.map((preset) => toGatewayPreset(preset, "sponsor")),
     ...vendors,
     ...relays,
     ...GATEWAY_EXTRA_PRESETS.filter((preset) => preset.section === "local"),

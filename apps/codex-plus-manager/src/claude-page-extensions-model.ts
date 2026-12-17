@@ -1,6 +1,6 @@
 import type { ExtensionConfigField } from "./extension-config-schema.ts";
 
-/** Claude 页面扩展（与 claude-local 的 extensions::ExtensionInfo、Codex++ 的 claude_page_market::MarketEntry 对应）。 */
+/** Claude 页面扩展（与 claude-local 的 extensions::ExtensionInfo、Acron++ 的 claude_page_market::MarketEntry 对应）。 */
 export type PageExtension = {
   id: string;
   name: string;
@@ -10,7 +10,7 @@ export type PageExtension = {
   builtin: boolean;
   enabled: boolean;
   error?: string | null;
-  /** manifest：页面扩展（js / css）；codexpp：Codex++ 拓展包（带页面接口、配置、后台）。老版本没有这个字段，按 manifest。 */
+  /** manifest：页面扩展（js / css）；codexpp：Acron++ 拓展包（带页面接口、配置、后台）。老版本没有这个字段，按 manifest。 */
   format?: "manifest" | "codexpp";
   /** page / styles / backend / mods / codexOnly */
   capabilities?: string[];

@@ -28,7 +28,7 @@ export function resolveProviderName(contents: string, provider: string): string 
 
 // 供应商头像上的两个字。规则：先取第一个字；第二个字优先取「另一种类型」的字
 // （中文 / 英文字母 / 数字之间互为不同类型），例如「哈基米 国模 kimi」→「哈K」、「供应商 4」→「供4」。
-// 名字里只有一种类型时：多个词取第二个词的首字（「Max JOJO Code」→「MJ」、「哈基米 国模」→「哈国」）；
+// 名字里只有一种类型时：多个词取第二个词的首字（「Max Demo API」→「MJ」、「哈基米 国模」→「哈国」）；
 // 单个英文词取驼峰的下一个大写字母（「DeepSeek」→「DS」），否则取第二个字。
 type AvatarCharKind = "han" | "latin" | "digit";
 

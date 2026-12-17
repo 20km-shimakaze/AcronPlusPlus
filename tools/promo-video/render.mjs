@@ -1,7 +1,7 @@
 // 渲染宣传片：无头 Chrome 逐帧截图 → Swift/AVFoundation 编码 H.264 → 并入配乐。
 // 先跑 capture-shots.mjs 拿到当前界面截图。产物都在 dist/promo/。
 // 用法：
-//   node tools/promo-video/render.mjs                 出整片 dist/promo/codex-plus-plus-promo.mp4
+//   node tools/promo-video/render.mjs                 出整片 dist/promo/acron-plus-plus-promo.mp4
 //   node tools/promo-video/render.mjs --stills 9,23,47  只出几张关键帧 PNG 到 dist/promo/stills/
 //   node tools/promo-video/render.mjs --from 40 --to 52 出一段（不带配乐，快速检查）
 import { spawn, spawnSync } from "node:child_process";
@@ -80,7 +80,7 @@ try {
     enc.stdin.end();
     await done;
     if (!partial) {
-      const final = path.join(out, "codex-plus-plus-promo.mp4");
+      const final = path.join(out, "acron-plus-plus-promo.mp4");
       const r = spawnSync(encoder, ["mux", silent, music, final], { stdio: "inherit" });
       if (r.status !== 0) process.exit(1);
     }

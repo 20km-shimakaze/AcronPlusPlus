@@ -275,14 +275,14 @@ describe("供应商页（43 分片）", () => {
 
   it("新入口登记进所有写死内置 id 的地方", () => {
     assert.match(renderer, /codexPlusRailProviderId = "codex-plus-rail-provider"/);
-    // 图标栏只留 Codex++：供应商收进它左栏的「页面」一节，旧入口摘掉。
+    // 图标栏只留 Acron++：供应商收进它左栏的「页面」一节，旧入口摘掉。
     assert.match(renderer, /\{ entry: "provider", label: "供应商", icon: icons\.provider, open: \(\) => openCodexPlusProviderPage\(\) \}/);
-    assert.match(renderer, /\[codexPlusRailNavId, \["home", \.\.\.codexPlusFoldedPages\(\)\.map\(\(page\) => page\.entry\)\]\],/, "打开时亮 Codex++ 入口");
-    assert.match(pageSource, /mountCodexPlusPage\(overlay, "provider"\);\n(?:\s*\/\/[^\n]*\n)*\s*installCodexPlusEmbeddedNav\(overlay(?:, codexPlus\w+SectionNav)?\);/, "在 Codex++ 页面里面打开：最左边保留 Codex++ 分组栏");
+    assert.match(renderer, /\[codexPlusRailNavId, \["home", \.\.\.codexPlusFoldedPages\(\)\.map\(\(page\) => page\.entry\)\]\],/, "打开时亮 Acron++ 入口");
+    assert.match(pageSource, /mountCodexPlusPage\(overlay, "provider"\);\n(?:\s*\/\/[^\n]*\n)*\s*installCodexPlusEmbeddedNav\(overlay(?:, codexPlus\w+SectionNav)?\);/, "在 Acron++ 页面里面打开：最左边保留 Acron++ 分组栏");
     assert.match(renderer, /if \(tab === codexPlusProviderTab\) return "provider";/);
-    assert.match(renderer, /\[codexPlusRailNavId, codexPlusRailProviderId, codexPlusRailRemoteId, codexPlusRailWeixinId, codexPlusRailTasksId, codexPlusRailExtensionsId, codexPlusRailSponsorId, codexPlusRailPluginMarketId\]\.forEach/);
+    assert.match(renderer, /\[codexPlusRailNavId, codexPlusRailProviderId, codexPlusRailRemoteId, codexPlusRailWeixinId, codexPlusRailTasksId, codexPlusRailExtensionsId, codexPlusRailPluginMarketId\]\.forEach/);
     // 旧外壳的一处共享图标栏监听排除内置入口。
-    assert.equal(renderer.split("#${codexPlusRailNavId}, #${codexPlusRailProviderId}, #${codexPlusRailExtensionsId}, #${codexPlusRailSponsorId}").length - 1, 1);
+    assert.equal(renderer.split("#${codexPlusRailNavId}, #${codexPlusRailProviderId}, #${codexPlusRailExtensionsId}").length - 1, 1);
     assert.match(renderer, /for \(const \{ id \} of codexPlusNavEntrySpecs\(\)\) \{[\s\S]{0,250}cursor = node;[\s\S]{0,80}entries\.forEach/, "两种侧栏都将第三方入口排在内置入口之后");
     assert.match(renderer, /#\$\{codexPlusRailProviderId\} > button/);
     assert.match(pageSource, /data-codex-plus-active-tab="\$\{codexPlusProviderTab\}"/);

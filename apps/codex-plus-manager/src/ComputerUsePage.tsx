@@ -510,7 +510,7 @@ function ComputerUseMacPage() {
   const removeCustomTarget = async (target: CuCustomTarget) => {
     if (lock.current) return;
     const confirmed = await appConfirm(
-      tf("删除后会先移除写入 {0} 的 Codex++ 条目（别人写的不动），再从列表里去掉。", [target.configPath]),
+      tf("删除后会先移除写入 {0} 的 Acron++ 条目（别人写的不动），再从列表里去掉。", [target.configPath]),
       { title: t("删除自定义目标"), confirmText: t("删除"), danger: true },
     );
     if (!confirmed || !mounted.current) return;
@@ -888,7 +888,7 @@ function ComputerUseMacPage() {
       {activeTab === "overview" && <>
         {codexLeftover ? (
           <div role="alert">
-            <CxBanner icon={<AlertTriangle />} title={t("Codex 配置里残留了旧版本写入的 Codex++ Computer Use 条目，会和 Codex 自带的重复，可能出现 ambiguous 报错。移除后重启 Codex 生效。")} tone="warn">
+            <CxBanner icon={<AlertTriangle />} title={t("Codex 配置里残留了旧版本写入的 Acron++ Computer Use 条目，会和 Codex 自带的重复，可能出现 ambiguous 报错。移除后重启 Codex 生效。")} tone="warn">
               <button className="cx-secondary" type="button" disabled={locked} onClick={() => void mutateTarget("codex", "uninstall")}>{t("移除")}</button>
             </CxBanner>
           </div>
@@ -918,7 +918,7 @@ function ComputerUseMacPage() {
         ) : null}
 
         {/* 工具最终操作的是什么：本机桌面应用经当前所选 Computer Use 包，Chrome 经官方扩展。 */}
-        <CxSection title={<span title={t("Codex++ 把所选 Computer Use 运行时（ChatGPT.app 或 Claude Desktop）与 Chrome 扩展，通过 MCP（codex-plus-cu、codex-plus-browser）转给其它 AI 客户端。")}>{t("能操作的对象")}</span>}>
+        <CxSection title={<span title={t("Acron++ 把所选 Computer Use 运行时（ChatGPT.app 或 Claude Desktop）与 Chrome 扩展，通过 MCP（codex-plus-cu、codex-plus-browser）转给其它 AI 客户端。")}>{t("能操作的对象")}</span>}>
           <CxCard>
             <CxRow
               badges={!status ? null : <CxBadge tone={found ? "ok" : "warn"}>{found ? t("可用") : t("未找到")}</CxBadge>}
@@ -980,8 +980,8 @@ function ComputerUseMacPage() {
               <CxRow
                 key={key}
                 badges={<CxBadge tone={entry.decision !== "allow" ? "danger" : "ok"}
-                  title={entry.source === "computer-use" ? t("Computer Use 自己记的，Codex 也读这一份；撤销后 Codex 里也会重新询问。") : t("旧版 Codex++ 记录，只对 Codex++ 生效。")}>
-                  {entry.decision !== "allow" ? t("拒绝") : entry.source === "computer-use" ? t("与 Codex 共用") : t("Codex++ 旧记录")}
+                  title={entry.source === "computer-use" ? t("Computer Use 自己记的，Codex 也读这一份；撤销后 Codex 里也会重新询问。") : t("旧版 Acron++ 记录，只对 Acron++ 生效。")}>
+                  {entry.decision !== "allow" ? t("拒绝") : entry.source === "computer-use" ? t("与 Codex 共用") : t("Acron++ 旧记录")}
                 </CxBadge>}
                 detail={entry.displayName ? <code className="cx-set-path" title={key}>{key}</code> : null}
                 title={entry.displayName || key}

@@ -12,7 +12,7 @@ const show = (value: WslText) =>
   value.text === "{0}" ? (value.args[0] ?? "") : value.args.length ? tf(value.text, value.args) : t(value.text);
 
 /** 「工作位置：WSL」配置同步（#3235）。只在 Windows 上显示：WSL 里的 app-server 读的是另一份 CODEX_HOME，
- *  开启后把 Codex++ 写在 Windows 侧的模型、供应商、插件启用和 hooks 信任同步过去。 */
+ *  开启后把 Acron++ 写在 Windows 侧的模型、供应商、插件启用和 hooks 信任同步过去。 */
 export function CodexWslSyncSection() {
   const [status, setStatus] = useState<WslSyncStatus | null>(null);
   const [busy, setBusy] = useState(false);

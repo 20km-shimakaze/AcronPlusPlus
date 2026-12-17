@@ -28,7 +28,7 @@ export type SkillInstallers = {
   discover: (force?: boolean) => void;
 };
 
-const consentKey = (name: string) => `codex-plus-plus.installer-check.npm.${name}`;
+const consentKey = (name: string) => `acron-plus-plus.installer-check.npm.${name}`;
 const automaticCheck = (link: InstallerLink) => link.autoCheck || localStorage.getItem(consentKey(link.package)) === "yes";
 function needsUpdate(info: InstallerInfo, latest: string) {
   const comparison = latest.localeCompare(info.version, "en", { numeric: true });

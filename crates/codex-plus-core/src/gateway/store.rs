@@ -1037,7 +1037,7 @@ impl AgentRole {
 pub struct MultiAgentRouting {
     #[serde(default, skip_serializing_if = "is_false")]
     pub enabled: bool,
-    /// 只把经 Codex++ 委派的 Codex CLI 子任务按角色模型组启动。
+    /// 只把经 Acron++ 委派的 Codex CLI 子任务按角色模型组启动。
     #[serde(default, skip_serializing_if = "is_false")]
     pub route_codex_cli_tasks: bool,
     #[serde(default)]
@@ -1068,9 +1068,9 @@ pub struct GatewaySettings {
     pub bindings: BTreeMap<String, AgentBinding>,
     #[serde(default)]
     pub key_policy: KeyPolicy,
-    /// 退出 Codex++ 时把走网关的 Agent 恢复成直连，避免网关不在时连不上。
+    /// 退出 Acron++ 时把走网关的 Agent 恢复成直连，避免网关不在时连不上。
     ///
-    /// 默认关：Agent 一直指着网关，下次打开 Codex++ 就能接着用，不用每次退出、启动都改一遍 Agent 的配置。
+    /// 默认关：Agent 一直指着网关，下次打开 Acron++ 就能接着用，不用每次退出、启动都改一遍 Agent 的配置。
     /// 安装更新前不看这个开关，照样还原（见 [`crate::gateway::apply::restore_all_for_exit`]）。
     /// 2.0.0 发布前的开发版默认开、文件里总会写出 `true`，读的时候统一迁移成关，见 [`read_store`]。
     #[serde(default)]
@@ -1116,7 +1116,7 @@ pub struct GatewaySettings {
     /// 开着时供应商页提示可以导入。默认关（opt-in）：关着时不读这些登录文件。
     #[serde(default)]
     pub local_login_discovery: bool,
-    /// Codex 与 Codex++（直连本地代理和网关）之间用 Responses WebSocket（2.7.0 起支持）。
+    /// Codex 与 Acron++（直连本地代理和网关）之间用 Responses WebSocket（2.7.0 起支持）。
     /// 默认关（opt-in）：握手阶段回 426，Codex 改走 HTTP/SSE，与 2.6 一致。WS 续接依赖上游保留
     /// 连接内状态：第三方中转接受了升级却不保留状态时续接请求会丢推理和上下文（#3175），
     /// 闲置后上游断开也会让续接失败（#3169）。需要更低延迟、上游确实支持时在网关选项里打开。
@@ -1144,7 +1144,7 @@ pub struct GatewaySettings {
         skip_serializing_if = "crate::gateway::images::ImageGenerationConfig::is_empty"
     )]
     pub image_config: crate::gateway::images::ImageGenerationConfig,
-    /// 模型下拉里不列自带模型（直连，不经 Codex++）的 Agent（默认都列，见 [`Self::shows_own_models_for`]）。
+    /// 模型下拉里不列自带模型（直连，不经 Acron++）的 Agent（默认都列，见 [`Self::shows_own_models_for`]）。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hide_own_models: Vec<String>,
     /// 子智能体按 Codex 实际请求的模型发送（#2987）。默认关：没有显式供应商身份的
@@ -1161,7 +1161,7 @@ pub struct GatewaySettings {
         skip_serializing_if = "crate::gateway::redaction::RedactionSettings::is_default"
     )]
     pub redaction: crate::gateway::redaction::RedactionSettings,
-    /// 原生子智能体与显式使用 Codex++ Gateway 的 Codex CLI 协作角色路由；默认关闭。
+    /// 原生子智能体与显式使用 Acron++ Gateway 的 Codex CLI 协作角色路由；默认关闭。
     #[serde(default, skip_serializing_if = "is_default_multi_agent_routing")]
     pub multi_agent_routing: MultiAgentRouting,
     /// 请求报文抓包与重放开关（默认关闭，仅存内存环形缓冲区，重启清空）。
@@ -1188,7 +1188,7 @@ pub struct GatewaySettings {
     /// 旧版的全局生图模型，读的时候迁移给 Codex（见 [`read_store`]），之后不再写。
     #[serde(default, skip_serializing)]
     pub image_model: String,
-    /// 最后写这个文件的 Codex++ 版本。降级到旧版时旧版不会跑这里的代码，只留个记录方便排查。
+    /// 最后写这个文件的 Acron++ 版本。降级到旧版时旧版不会跑这里的代码，只留个记录方便排查。
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub app_version: String,
     /// 不认识的字段（更新版本写的）原样保留，保存时写回。

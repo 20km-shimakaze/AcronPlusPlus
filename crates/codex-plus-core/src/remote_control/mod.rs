@@ -53,7 +53,7 @@ const THREAD_NAME: &str = "codex-plus-remote-control";
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(10);
 const RUNTIME_SHUTDOWN_GRACE: Duration = Duration::from_secs(1);
 pub(crate) const WEIXIN_FOCUS_BUSY: &str = "Codex 会话服务正在切换，请稍后重试";
-pub(crate) const WEIXIN_FOCUS_DISABLED: &str = "请先在 Codex++ 打开远程控制，或在「微信连接 → 权限」开启「允许微信专注操作桌面会话」。";
+pub(crate) const WEIXIN_FOCUS_DISABLED: &str = "请先在 Acron++ 打开远程控制，或在「微信连接 → 权限」开启「允许微信专注操作桌面会话」。";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -132,7 +132,7 @@ pub fn load_state_from(path: &std::path::Path) -> RemoteControlState {
 
 /// 桌面镜像要 Codex 在后台、被别的窗口挡住时照常出画面。Chromium 默认会：
 /// 给被完全遮挡的窗口停帧 / 降帧、给后台渲染进程降优先级、节流后台计时器。焦点模拟（见 `mirror`）只骗过页面，
-/// 管不到窗口遮挡这一层，所以从 Codex++ 启动 Codex 时就带上这三个开关。
+/// 管不到窗口遮挡这一层，所以从 Acron++ 启动 Codex 时就带上这三个开关。
 pub const MIRROR_LAUNCH_ARGS: &[&str] = &[
     "--disable-backgrounding-occluded-windows",
     "--disable-renderer-backgrounding",
@@ -950,7 +950,7 @@ pub fn mark_hosted_by_this_process() {
 /// 不在拓展路由白名单里：能开关服务、发配对码、移除设备。
 pub fn bridge_route(payload: &Value) -> anyhow::Result<Value> {
     if !HOSTED.load(std::sync::atomic::Ordering::SeqCst) {
-        anyhow::bail!("Codex++ 管理器未运行，暂时不能在 Codex 里操作远程控制；请先打开 Codex++。");
+        anyhow::bail!("Acron++ 管理器未运行，暂时不能在 Codex 里操作远程控制；请先打开 Acron++。");
     }
     let action = payload.get("action").and_then(Value::as_str).unwrap_or("status");
     anyhow::ensure!(
@@ -969,7 +969,7 @@ pub fn bridge_route(payload: &Value) -> anyhow::Result<Value> {
 /// 所以同样只在管理器进程里放行。不在拓展路由白名单里。
 pub async fn robots_bridge_route(payload: &Value) -> anyhow::Result<Value> {
     if !HOSTED.load(std::sync::atomic::Ordering::SeqCst) {
-        anyhow::bail!("Codex++ 管理器未运行，暂时不能在 Codex 里设置钉钉与飞书通知；请先打开 Codex++。");
+        anyhow::bail!("Acron++ 管理器未运行，暂时不能在 Codex 里设置钉钉与飞书通知；请先打开 Acron++。");
     }
     let field = |key: &str| payload.get(key).filter(|value| !value.is_null()).cloned();
     let provider = field("provider").map(serde_json::from_value).transpose().context("不支持的机器人平台")?;

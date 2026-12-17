@@ -140,7 +140,7 @@ fn main() {
     #[cfg(target_os = "macos")]
     if launched_from_legacy_manager_compat_bundle() {
         // 旧版更新器要求 DMG 中有第二个 manager bundle，并会在替换后打开它。
-        // 兼容壳只满足身份校验；让真正的统一 Codex++ app 接管界面。
+        // 兼容壳只满足身份校验；让真正的统一 Acron++ app 接管界面。
         return;
     }
     // 开机启动也只打开界面；禁用开机项不影响用户主动双击。
@@ -149,31 +149,6 @@ fn main() {
         codex_plus_core::watcher::default_watcher_disabled_flag().exists(),
     ) {
         return;
-    }
-    #[cfg(target_os = "macos")]
-    {
-        let args: Vec<_> = std::env::args_os().collect();
-        if args
-            .get(1)
-            .is_some_and(|arg| arg == "--apply-codex-plus-update")
-        {
-            let result = if args.len() == 3 {
-                codex_plus_core::update::macos::run_update_helper(std::path::Path::new(&args[2]))
-            } else {
-                Err(anyhow::anyhow!(
-                    "更新 helper 需要且仅接受一个计划文件路径。"
-                ))
-            };
-            if let Err(error) = result {
-                eprintln!("更新 helper 失败：{error:#}");
-                let _ = codex_plus_core::diagnostic_log::append_diagnostic_log(
-                    "update.macos.helper_failed",
-                    serde_json::json!({ "message": error.to_string() }),
-                );
-                std::process::exit(1);
-            }
-            return;
-        }
     }
     for arg in std::env::args() {
         if arg.starts_with("dreamskin://") {
@@ -188,11 +163,6 @@ fn main() {
             codex_plus_manager_lib::focus_existing_manager_window();
         }
     }
-    if std::env::args().any(|arg| arg == "--show-update") {
-        unsafe {
-            std::env::set_var("CODEX_PLUS_SHOW_UPDATE", "1");
-        }
-    }
     codex_plus_manager_lib::run();
 }
 
@@ -200,7 +170,7 @@ fn main() {
 fn launched_from_legacy_manager_compat_bundle() -> bool {
     std::env::current_exe()
         .ok()
-        .map(|path| path.to_string_lossy().contains("Codex++ 管理工具.app"))
+        .map(|path| path.to_string_lossy().contains("Acron++ 管理工具.app"))
         .unwrap_or(false)
 }
 
@@ -275,9 +245,9 @@ mod tests {
     #[test]
     fn disabling_login_startup_still_allows_opening_the_gui() {
         for args in [
-            vec!["codex-plus-plus"],
-            vec!["codex-plus-plus", "--background"],
-            vec!["codex-plus-plus", "--helper-only"],
+            vec!["acron-plus-plus"],
+            vec!["acron-plus-plus", "--background"],
+            vec!["acron-plus-plus", "--helper-only"],
         ] {
             assert!(!should_skip_autostart(
                 args.into_iter().map(String::from),
@@ -285,11 +255,11 @@ mod tests {
             ));
         }
         assert!(should_skip_autostart(
-            ["codex-plus-plus", "--autostart"].map(String::from),
+            ["acron-plus-plus", "--autostart"].map(String::from),
             true
         ));
         assert!(!should_skip_autostart(
-            ["codex-plus-plus", "--autostart"].map(String::from),
+            ["acron-plus-plus", "--autostart"].map(String::from),
             false
         ));
     }

@@ -223,7 +223,7 @@ async fn subscription_models(
 ) -> anyhow::Result<Vec<String>> {
     let fetched = async {
         if subscriptions::kind_of(relay).is_none() {
-            bail!("不认识的订阅类型 {kind}：请升级 Codex++ 或重新登录这个账号");
+            bail!("不认识的订阅类型 {kind}：请升级 Acron++ 或重新登录这个账号");
         }
         let (item, credentials, http) = subscriptions::server::ready_in(store, &relay.id).await?;
         let models: Vec<String> = item

@@ -317,7 +317,7 @@ fn scratch_dirs_are_not_offered_as_projects() {
     ] {
         assert!(is_scratch_dir(path), "{path}");
     }
-    for path in ["/Users/me/code/CodexPlusPlus", "/Users/me/Codex/notes", "/Users/me/tmpfiles", "D:\\work\\repo"] {
+    for path in ["/Users/me/code/AcronPlusPlus", "/Users/me/Codex/notes", "/Users/me/tmpfiles", "D:\\work\\repo"] {
         assert!(!is_scratch_dir(path), "{path}");
     }
 }

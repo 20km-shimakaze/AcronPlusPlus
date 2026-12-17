@@ -317,7 +317,7 @@ export function RemoteControlPage({ running, pending, onConnect }: {
             title={t("会话连接")}
             detail={backend === "desktop" ? t("复用 Codex 桌面连接，远控不会切换当前窗口。")
               : backend === "follower" ? t("旧版桌面使用跟随模式，其余会话由后台执行。")
-              : backend === "background" ? t("未接入桌面，当前使用后台进程。通过 Codex++ 启动后将自动重连。")
+              : backend === "background" ? t("未接入桌面，当前使用后台进程。通过 Acron++ 启动后将自动重连。")
               : t("正在检测桌面连接…")}
             badges={backend && <CxBadge tone={backend === "background" ? "neutral" : "ok"}>
               {backend === "desktop" ? t("桌面原生") : backend === "follower" ? t("旧版跟随") : t("后台执行")}
@@ -664,7 +664,7 @@ export function RemoteControlPage({ running, pending, onConnect }: {
           />
           <CxRow
             title={t("不在同一网络时")}
-            detail={<span style={{ whiteSpace: "normal" }}>{t("两台设备可加入同一个 Tailscale 网络，或在 Codex++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。")}</span>}
+            detail={<span style={{ whiteSpace: "normal" }}>{t("两台设备可加入同一个 Tailscale 网络，或在 Acron++ 管理器的「远程控制」中选择手机 App 或浏览器跨网连接。")}</span>}
           />
           <CxRow
             title={t("提醒")}

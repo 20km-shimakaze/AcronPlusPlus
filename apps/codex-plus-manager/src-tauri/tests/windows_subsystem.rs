@@ -148,7 +148,7 @@ fn manager_keeps_a_visible_brand_tray_and_click_menu_when_hiding_the_macos_dock_
     assert!(lib_rs.contains(".icon_as_template(true)"));
     assert!(lib_rs.contains("tauri::include_image!(\"icons/icon.png\")"));
     assert!(lib_rs.contains(".show_menu_on_left_click(true)"));
-    assert!(lib_rs.contains(".tooltip(\"Codex++\")"));
+    assert!(lib_rs.contains(".tooltip(\"Acron++\")"));
 }
 
 // 返回 needle 之前文本最近的 #[cfg(...)] 属性。前提是设置语句与其平台门控
@@ -209,7 +209,7 @@ fn manager_second_instance_activates_existing_macos_bundle() {
 }
 
 #[test]
-fn manager_queues_codexplusplus_provider_urls_for_confirmation_on_startup() {
+fn manager_queues_acronplusplus_provider_urls_for_confirmation_on_startup() {
     // 导入链接的处理抽成了 lib.rs 里的 handle_provider_import_url，启动参数与 macOS 的 Opened 事件共用。
     let main_rs = [
         std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/main.rs"))
@@ -219,7 +219,7 @@ fn manager_queues_codexplusplus_provider_urls_for_confirmation_on_startup() {
     ]
     .concat();
 
-    assert!(main_rs.contains("codexplusplus://"));
+    assert!(main_rs.contains("acronplusplus://"));
     assert!(main_rs.contains("provider_import::save_pending_provider_import_from_url"));
     assert!(!main_rs.contains("provider_import::import_provider_from_url"));
     assert!(main_rs.contains("manager.provider_import_url.pending"));
@@ -239,7 +239,7 @@ fn only_the_gui_binary_is_built_with_the_codex_icon() {
     assert!(launcher.contains("autobins = false"));
     assert!(launcher.contains("build = false"));
     assert!(!launcher.contains("[[bin]]"));
-    assert!(manager.contains("name = \"codex-plus-plus\""));
+    assert!(manager.contains("name = \"acron-plus-plus\""));
     assert!(config.contains("icons/icon.ico"));
 }
 
@@ -261,7 +261,7 @@ fn windows_binaries_run_as_invoker_without_administrator_privileges() {
         .and_then(std::path::Path::parent)
         .and_then(std::path::Path::parent)
         .unwrap()
-        .join("scripts/installer/windows/CodexPlusPlus.nsi");
+        .join("scripts/installer/windows/AcronPlusPlus.nsi");
     let windows_installer =
         std::fs::read_to_string(&windows_installer).expect("read windows installer");
 
@@ -276,7 +276,7 @@ fn windows_binaries_run_as_invoker_without_administrator_privileges() {
 }
 
 #[test]
-fn windows_entrypoints_register_codexplusplus_url_protocol() {
+fn windows_entrypoints_register_acronplusplus_url_protocol() {
     let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let windows_install = manifest_dir
         .parent()
@@ -287,7 +287,7 @@ fn windows_entrypoints_register_codexplusplus_url_protocol() {
     let windows_install =
         std::fs::read_to_string(&windows_install).expect("read windows install source");
 
-    assert!(windows_install.contains("Software\\Classes\\codexplusplus"));
+    assert!(windows_install.contains("Software\\Classes\\acronplusplus"));
     assert!(windows_install.contains("URL Protocol"));
     assert!(windows_install.contains("%1"));
 }
@@ -324,16 +324,16 @@ fn macos_packager_builds_one_visible_native_gui_with_legacy_update_shim() {
     assert!(script.contains("<key>LSUIElement</key>"));
     assert!(script.contains("ARCH=\"${2:-$(uname -m)}\""));
     assert!(script.contains("BINARY_DIR=\"${BINARY_DIR:-$ROOT/target/release}\""));
-    assert!(script.contains("CodexPlusPlus-${VERSION}-macos-${ARCH}.dmg"));
+    assert!(script.contains("AcronPlusPlus-${VERSION}-macos-${ARCH}.dmg"));
     assert!(script.contains(
-        "create_app \"Codex++\" \"CodexPlusPlus\" \"$BINARY_DIR/codex-plus-plus\" \"com.bigpizzav3.codexplusplus\" \"false\""
+        "create_app \"Acron++\" \"AcronPlusPlus\" \"$BINARY_DIR/acron-plus-plus\" \"com.shimakaze20km.acronplusplus\" \"false\""
     ));
     assert!(script.contains(
-        "create_app \"Codex++ 管理工具\" \"CodexPlusPlusManager\" \"$BINARY_DIR/codex-plus-legacy-shim\" \"com.bigpizzav3.codexplusplus.manager\" \"true\""
+        "create_app \"Acron++ 管理工具\" \"AcronPlusPlusManager\" \"$BINARY_DIR/codex-plus-legacy-shim\" \"com.shimakaze20km.acronplusplus.manager\" \"true\""
     ));
-    assert!(script.contains("printf '%s\\n' \"Codex++ 管理工具.app\" > \"$STAGE/.hidden\""));
-    assert!(script.contains("chflags hidden \"$STAGE/Codex++ 管理工具.app\""));
-    assert!(script.contains("set visible of item \"Codex++ 管理工具.app\" to false"));
+    assert!(script.contains("printf '%s\\n' \"Acron++ 管理工具.app\" > \"$STAGE/.hidden\""));
+    assert!(script.contains("chflags hidden \"$STAGE/Acron++ 管理工具.app\""));
+    assert!(script.contains("set visible of item \"Acron++ 管理工具.app\" to false"));
     assert!(script.contains("<key>CodexPlusUnifiedApp</key>"));
 }
 

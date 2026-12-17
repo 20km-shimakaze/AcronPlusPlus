@@ -2,7 +2,6 @@
 import {
   ArrowLeft,
   BookOpen,
-  Download,
   Info,
   ScrollText,
   GitBranch,
@@ -86,7 +85,6 @@ export function settingsNavEntries(codexAvailable: boolean): SettingsNavEntry[] 
     { key: "general", label: t("通用"), icon: Settings, route: "settings", sections: ["app-settings-general"], group: "app", keywords: "theme mode tour agent hide sidebar claude codex 主题 模式 引导 托盘 隐藏 侧栏" },
     { key: "config", label: t("配置文件"), icon: FileCode2, route: "settings", sections: ["app-settings-config"], group: "app", keywords: "backup import export 备份 导入 导出 路径" },
     { key: "doctor", label: t("配置体检"), icon: Stethoscope, route: "settings", sections: ["app-settings-doctor"], group: "app", keywords: "doctor ai config check health 体检 检查 诊断 配置" },
-    { key: "update", label: t("版本与更新"), icon: Download, route: "settings", sections: ["app-settings-update"], group: "app", keywords: "update version 更新 版本" },
     { key: "logs", label: t("日志与诊断"), icon: ScrollText, route: "settings", sections: ["app-settings-logs", "app-settings-diagnostics"], group: "app", keywords: "logs diagnostics 日志 诊断" },
     { key: "about", label: t("关于"), icon: Info, route: "settings", sections: ["app-settings-about"], group: "app", keywords: "about github 关于" },
     { key: "codex", label: "Codex", icon: AppWindow, route: "agentSettings", group: "agent", keywords: "codex launch args takeover 启动参数 接管 维护 修复" },
@@ -125,7 +123,7 @@ export function CustomizeTabs({ route, activeTool, onNavigate }: { route: Route;
  * 主模式：
  * - 顶部是 ⌘K 搜索；其后几个常用入口：总览、供应商、Agent 接入、用量、自定义（拓展 / MCP / Skills）、会话；
  * - 「Agent」：每个 Agent 一行（状态点表示接入方式），它自己的页面在内容区顶部的胶囊里；
- * - 底部是网关状态卡和「Codex++ 版本 · 齿轮」。
+ * - 底部是网关状态卡和「Acron++ 版本 · 齿轮」。
  *
  * 设置模式（停在设置类页面时）：「返回」+ 搜索设置 + 平铺的设置分类，语言与主题在底部。
  */
@@ -139,10 +137,6 @@ export function AppSidebar({
   onNavigate,
   onToggleTheme,
   onOpenPalette,
-  pendingUpdateVersion,
-  pendingUpdateReady = false,
-  pendingUpdateProgress = null,
-  onOpenUpdate,
   codexRun,
   claudeRun,
   extensionPages = [],
@@ -175,13 +169,6 @@ export function AppSidebar({
   onNavigate: (route: Route) => void;
   onToggleTheme: () => void;
   onOpenPalette: () => void;
-  /** 后台检查到的新版本号；没有新版本时为 null。 */
-  pendingUpdateVersion: string | null;
-  /** 新版本的安装包已经在后台下好：卡片直接写「点击安装」。 */
-  pendingUpdateReady?: boolean;
-  /** 后台正在下载安装包：0–100，进度未知时为 -1；没在下载为 null。 */
-  pendingUpdateProgress?: number | null;
-  onOpenUpdate: () => void;
   /** 整体设置页当前显示的卡片。 */
   settingsSections?: string[];
   /** 打开某个设置分类（整体设置页的分类带卡片 id）。 */
@@ -260,8 +247,6 @@ export function AppSidebar({
                     >
                       {entry.key === "codex" ? <AgentGlyph agent="codex" className="cx-side-icon" /> : <Icon aria-hidden="true" className="cx-side-icon" />}
                       <span className="cx-side-label">{entry.label}</span>
-                      {/* 有新版本：「版本与更新」后面一个点，进设置也看得到。 */}
-                      {entry.key === "update" && pendingUpdateVersion ? <i aria-label={tf("新版本 {0}", [pendingUpdateVersion])} className="side-dot" data-tone="ok" title={tf("新版本 {0}", [pendingUpdateVersion])} /> : null}
                     </button>
                   );
                 })}
@@ -271,7 +256,7 @@ export function AppSidebar({
           {!shown.length ? <p className="cx-side-empty">{t("没有匹配的设置")}</p> : null}
         </nav>
         <footer className="cx-side-foot">
-          <span className="cx-side-version">{version ? `Codex++ ${version}` : "Codex++"}</span>
+          <span className="cx-side-version">{version ? `Acron++ ${version}` : "Acron++"}</span>
           <button aria-label={languageLabel} className="cx-icon-button" onClick={() => void toggleLanguage()} title={languageLabel} type="button">
             <Languages aria-hidden="true" />
           </button>
@@ -284,7 +269,7 @@ export function AppSidebar({
   }
 
   // 主模式的入口：每项对应一条路由，match 里的路由都算选中（用量的两个页签、工具与提示词 的两个胶囊）。
-  // 第一组是首页（赞助商推荐）、总览（实时拓扑与最近请求）、工具与提示词、Computer Use（仅 macOS）、会话、用量、本地服务。万物皆拓展按 Agent 拆开，在 Codex / Claude Desktop 各自的页签里。
+  // 第一组是首页、总览（实时拓扑与最近请求）、工具与提示词、Computer Use（仅 macOS）、会话、用量、本地服务。万物皆拓展按 Agent 拆开，在 Codex / Claude Desktop 各自的页签里。
   type SideEntry = { key: string; route: Route; label: string; icon: LucideIcon; match: Route[]; tour?: string };
   // 用量也记直连代理的请求，不算网关专属。
   const general: SideEntry[] = [
@@ -365,11 +350,11 @@ export function AppSidebar({
             const title = tool.switchable
               ? tf("{0}｜{1}｜{2} 个供应商", [displayName, tool.homeDir || t("未配置目录"), tool.relayCount])
               : tf("{0}｜{1}｜供应商配置尚未接入", [displayName, tool.homeDir || t("未配置目录")]);
-            // 状态点表示接入方式：接入网关为绿色；Codex 没接入网关时是直连，由 Codex++ 直接管理供应商配置。
+            // 状态点表示接入方式：接入网关为绿色；Codex 没接入网关时是直连，由 Acron++ 直接管理供应商配置。
             const access = connectedAgents.has(tool.id)
-              ? { tone: "ok", label: t("已经通过 Codex++ 本地服务接入") }
+              ? { tone: "ok", label: t("已经通过 Acron++ 本地服务接入") }
               : tool.id === "codex"
-                ? { tone: "direct", label: t("Codex 的供应商配置由 Codex++ 直接管理") }
+                ? { tone: "direct", label: t("Codex 的供应商配置由 Acron++ 直接管理") }
                 : { tone: "off", label: t("未接入本地服务") };
             return (
               <Fragment key={tool.id}>
@@ -409,7 +394,7 @@ export function AppSidebar({
                       data-unavailable={!codexRun.running && Boolean(codexRun.unavailableReason)}
                       disabled={codexRun.busy || (!codexRun.running && Boolean(codexRun.unavailableReason))}
                       onClick={unattached ? codexRun.onRestart : codexRun.running ? codexRun.onStop : codexRun.onStart}
-                      title={codexRun.busy ? t("处理中…") : unattached ? t("Codex 不是经 Codex++ 启动的，增强脚本未挂载 · 点此重启并挂载") : codexRun.running ? t("停止 Codex") : codexRun.unavailableReason ?? t("启动 Codex")}
+                      title={codexRun.busy ? t("处理中…") : unattached ? t("Codex 不是经 Acron++ 启动的，增强脚本未挂载 · 点此重启并挂载") : codexRun.running ? t("停止 Codex") : codexRun.unavailableReason ?? t("启动 Codex")}
                       type="button"
                     >
                       {codexRun.busy ? <Loader2 aria-hidden="true" className="animate-spin" /> : unattached ? <RotateCcw aria-hidden="true" /> : codexRun.running ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
@@ -493,20 +478,10 @@ export function AppSidebar({
         ) : null}
       </nav>
 
-      {/* 底部状态卡（对应 Cursor 的 Getting Started）：启动引导没完成时是它的进度卡；有新版本时是更新提示。
-          网关状态不再单独占一张卡：有 Agent 接入时侧栏已经有「本地服务」一组，它的「总览」就是同一个入口。 */}
       {setupSlotRef ? <div className="cx-side-setup" ref={setupSlotRef} /> : null}
-      {pendingUpdateVersion ? (
-        <button className="cx-side-card" onClick={onOpenUpdate} type="button">
-          <span className="cx-side-card-title"><ArrowUp aria-hidden="true" />{pendingUpdateReady ? tf("新版本 {0} 已下载", [pendingUpdateVersion]) : pendingUpdateProgress !== null ? tf("正在下载新版本 {0}", [pendingUpdateVersion]) : tf("新版本 {0}", [pendingUpdateVersion])}</span>
-          <span className="cx-side-card-action">
-            {pendingUpdateReady ? t("点击安装") : pendingUpdateProgress !== null ? (pendingUpdateProgress >= 0 ? `${Math.round(pendingUpdateProgress)}%` : t("下载中…")) : t("查看更新")}
-          </span>
-        </button>
-      ) : null}
       <footer className="cx-side-foot">
         <img alt="" className="cx-side-logo" draggable={false} src={APP_LOGO_URL} />
-        <span className="cx-side-version">{version ? `Codex++ ${version}` : "Codex++"}</span>
+        <span className="cx-side-version">{version ? `Acron++ ${version}` : "Acron++"}</span>
         <button
           aria-label={t("设置")}
           className="cx-icon-button"

@@ -308,7 +308,6 @@ pub trait BridgeRuntimeService: Send + Sync {
     }
     async fn backend_status(&self) -> anyhow::Result<Value>;
     async fn codex_model_catalog(&self) -> anyhow::Result<Value>;
-    async fn ads(&self) -> anyhow::Result<Value>;
 }
 
 #[async_trait]
@@ -553,7 +552,7 @@ pub async fn handle_bridge_request(
             "status": "ok",
             "prompts": crate::custom_prompts::list_custom_prompts(&crate::codex_home::default_codex_home_dir()),
         })),
-        // Codex++ 设置页「Hooks 编辑器」（96-hooks-editor.js）。不在拓展路由白名单里：能写 hooks.json、能执行命令。
+        // Acron++ 设置页「Hooks 编辑器」（96-hooks-editor.js）。不在拓展路由白名单里：能写 hooks.json、能执行命令。
         "/hooks/files" => {
             let payload = payload.clone();
             let home = crate::codex_home::default_codex_home_dir();
@@ -572,8 +571,8 @@ pub async fn handle_bridge_request(
         "/hooks/test-run" => {
             crate::hooks_editor::test_run(&crate::codex_home::default_codex_home_dir(), &payload).await
         }
-        // Codex++ 设置页「上下文与压缩」（96-context-tuning.js）：把压缩 / 精简系统提示等键同步进通用配置。
-        // 不在拓展路由白名单里：会改 Codex++ 设置。
+        // Acron++ 设置页「上下文与压缩」（96-context-tuning.js）：把压缩 / 精简系统提示等键同步进通用配置。
+        // 不在拓展路由白名单里：会改 Acron++ 设置。
         "/session-tuning/read" => tokio::task::spawn_blocking(|| {
             crate::session_tuning::read(&crate::settings::SettingsStore::default())
         })
@@ -634,7 +633,7 @@ pub async fn handle_bridge_request(
         crate::connect::page::BRIDGE_ROUTE => match host_route(path) {
             Some(handler) => handler(payload.clone()).await,
             None => Err(anyhow::anyhow!(
-                "Codex++ 管理器未运行，暂时不能在 Codex 里操作微信连接；请先打开 Codex++。"
+                "Acron++ 管理器未运行，暂时不能在 Codex 里操作微信连接；请先打开 Acron++。"
             )),
         },
         // Codex 页面里的「任务面板」（47-task-board-page.js）。不在拓展路由白名单里：能新建、改、删任务文件。
@@ -691,7 +690,7 @@ pub async fn handle_bridge_request(
                 .to_string();
             ctx.runtime.delete_user_script(key).await
         }
-        // Codex++ 内部用：「拓展」详情页里拓展自己的设置面板保存配置。只写这一个拓展清单里声明过的配置项，
+        // Acron++ 内部用：「拓展」详情页里拓展自己的设置面板保存配置。只写这一个拓展清单里声明过的配置项，
         // 不进拓展路由白名单（拓展经 ctx.registerSettingsPanel 拿到的 saveConfig 只能存它自己的）。
         "/user-scripts/set-config" => {
             let key = payload.get("key").and_then(Value::as_str).unwrap_or_default().trim().to_string();
@@ -714,7 +713,7 @@ pub async fn handle_bridge_request(
                 }
             }
         }
-        // Codex++ 内部用：「拓展」详情页「细节」页签读拓展的 README。只读，不进拓展路由白名单。
+        // Acron++ 内部用：「拓展」详情页「细节」页签读拓展的 README。只读，不进拓展路由白名单。
         "/user-scripts/readme" => {
             let key = payload.get("key").and_then(Value::as_str).unwrap_or_default().trim().to_string();
             if key.is_empty() {
@@ -749,7 +748,7 @@ pub async fn handle_bridge_request(
         // 系统鼠标位置：拓展写「桌宠跟随鼠标」这类功能用（页面里拿不到窗口外的鼠标）。只读。
         "/system/cursor-position" => crate::launcher::cursor_position()
             .map(|(x, y)| json!({ "status": "ok", "x": x, "y": y })),
-        // Codex++ 内部用：拓展要改写发往 app-server 的请求时补开客户端捕获。不进拓展路由白名单。
+        // Acron++ 内部用：拓展要改写发往 app-server 的请求时补开客户端捕获。不进拓展路由白名单。
         "/extensions/request-capture" => ctx.runtime.request_app_server_client_capture().await,
         // 拓展常驻后台：页面侧 ctx.backend 用。进程由处理桥接的这个进程托管，与具体运行时无关。
         "/extensions/backend/call" => crate::extension_backend::route_call(&payload).await,
@@ -794,7 +793,6 @@ pub async fn handle_bridge_request(
         "/model-catalog/public" => ctx.runtime.codex_model_catalog().await.map(public_model_catalog_value),
         "/diagnostics/log" => diagnostic_log_value(payload.clone()),
         "/llm-proxy" => llm_proxy_value(payload.clone()).await,
-        "/ads" => ctx.runtime.ads().await,
         "/script-market/list" => ctx.runtime.script_market_list().await,
         "/script-market/install" => ctx.runtime.script_market_install(payload.clone()).await,
         // 精选 / 官方拓展包：prepare（下载校验、返回权限）→ install（用户确认后放进拓展目录）/ discard。
@@ -918,7 +916,7 @@ pub async fn handle_bridge_request(
             }
         },
         // 大肥鱼（Agent 桌宠拓展）的数据路由：拓展白名单里开放，但只有启用中的拓展在清单里声明了它才干活。
-        // 本机用量统计与余额查询都在 Codex++ 里做，供应商的 Key 不交给页面。
+        // 本机用量统计与余额查询都在 Acron++ 里做，供应商的 Key 不交给页面。
         "/whale/media" if ctx.settings.extension_route_declared(path) => Ok(crate::assets::whale_media()),
         "/whale/media" => Ok(json!({"status":"disabled"})),
         "/whale/history" => match ctx.settings.get_settings().await {
@@ -978,7 +976,7 @@ pub async fn handle_bridge_request(
             Err(_) => Ok(json!({"status": "unavailable", "message": "无法读取挂件设置"})),
         },
         // Agent 桌宠拓展的数据路由（图库、图片、音效、导入自定义音效）：参数来自拓展配置，按原来的设置规则校验；
-        // 下载走 Codex++ 的地址校验（只 https、拦截本机地址）与缓存。只有启用中的拓展声明了它才干活。
+        // 下载走 Acron++ 的地址校验（只 https、拦截本机地址）与缓存。只有启用中的拓展声明了它才干活。
         "/agent-pet/catalog" | "/agent-pet/image" | "/agent-pet/sound" | "/agent-pet/import-sound" => {
             if ctx.settings.extension_route_declared(path) {
                 Ok(crate::agent_pet::route(path, &payload, &ctx.settings.agent_pet_cache_dir(), &ctx.settings.agent_pet_custom_dir())
@@ -1387,10 +1385,6 @@ impl BridgeRuntimeService for CoreRuntimeService {
 
     async fn codex_model_catalog(&self) -> anyhow::Result<Value> {
         Ok(crate::model_catalog::read_codex_model_catalog().await)
-    }
-
-    async fn ads(&self) -> anyhow::Result<Value> {
-        crate::ads::fetch_ad_list().await
     }
 }
 

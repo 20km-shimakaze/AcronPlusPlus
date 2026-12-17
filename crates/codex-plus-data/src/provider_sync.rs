@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const DEFAULT_PROVIDER: &str = "openai";
-/// Codex++ 受管会话连接使用的内部别名供应商（渲染层 managed session connection
+/// Acron++ 受管会话连接使用的内部别名供应商（渲染层 managed session connection
 /// 只在单个会话的连接覆盖里临时声明它）。历史会话的 session_meta 会记下这个名字，
 /// 但它不是用户的供应商，不能作为把历史会话迁移过去的「同步目标」（#2791）。
 const MANAGED_SESSION_PROVIDER_ALIAS: &str = "codex_plus_managed";
@@ -302,7 +302,7 @@ pub fn recover_provider_sync_from_backup(
         anyhow::bail!("recovery backup is outside managed backup root");
     }
     let metadata: Value = serde_json::from_slice(&fs::read(backup.join("metadata.json"))?)?;
-    if metadata["managedBy"] != "Codex++ provider sync" || metadata["namespace"] != "provider-sync"
+    if metadata["managedBy"] != "Acron++ provider sync" || metadata["namespace"] != "provider-sync"
     {
         anyhow::bail!("unmanaged provider sync backup");
     }
@@ -664,7 +664,7 @@ pub fn prepare_thread_provider(
 
     let _guard = try_acquire_provider_sync_lifecycle_guard(Some(home))?;
     if let Some(path) = blocking_recovery_journal(home, Some(thread_id)) {
-        anyhow::bail!("Provider sync recovery is pending: {}。请在 Codex++ 管理器的会话维护中点击「恢复未完成修复」，完成后重试当前会话。", path.display());
+        anyhow::bail!("Provider sync recovery is pending: {}。请在 Acron++ 管理器的会话维护中点击「恢复未完成修复」，完成后重试当前会话。", path.display());
     }
     let config_path = home.join("config.toml");
     let snapshot = resolve_provider_sync_target_snapshot(&config_path, Some(target_provider))
@@ -2246,7 +2246,7 @@ fn resolve_provider_sync_target_snapshot(
         }
         if is_provider_sync_internal_alias(trimmed) {
             return Err(format!(
-                "Provider sync target {trimmed:?} is an internal Codex++ session alias"
+                "Provider sync target {trimmed:?} is an internal Acron++ session alias"
             ));
         }
     }
@@ -2300,7 +2300,7 @@ fn revalidate_provider_sync_target_snapshot(
     Ok(())
 }
 
-/// 是否为 Codex++ 内部会话别名供应商；这类 id 不进入同步目标列表，也不能被显式选为目标。
+/// 是否为 Acron++ 内部会话别名供应商；这类 id 不进入同步目标列表，也不能被显式选为目标。
 pub fn is_provider_sync_internal_alias(value: &str) -> bool {
     value.trim() == MANAGED_SESSION_PROVIDER_ALIAS
 }
@@ -4824,7 +4824,7 @@ fn create_backup_with_session_meta_lines<'a>(
             "dbFiles": db_files,
             "dbSources": db_sources,
             "changedSessionFiles": changed_session_files,
-            "managedBy": "Codex++ provider sync"
+            "managedBy": "Acron++ provider sync"
         }))?
         .as_bytes(),
     )?;
@@ -5359,7 +5359,7 @@ fn create_session_index_cleanup_backup(
         "createdAt": chrono::Utc::now().to_rfc3339(),
         "snapshotSha256": plan.snapshot_sha256,
         "prunedSessionIndexEntries": removed_entries,
-        "managedBy": "Codex++ provider sync"
+        "managedBy": "Acron++ provider sync"
     }))
     .map_err(|error| cleanup_apply_error(error, Some(backup_dir.clone())))?;
     fs::write(backup_dir.join("metadata.json"), metadata)
@@ -7070,7 +7070,7 @@ fn blocking_recovery_journal(home: &Path, resume_thread_id: Option<&str>) -> Opt
             Some(metadata) => metadata,
             None => return Some(journal),
         };
-        if metadata.get("managedBy").and_then(Value::as_str) != Some("Codex++ provider sync") {
+        if metadata.get("managedBy").and_then(Value::as_str) != Some("Acron++ provider sync") {
             return Some(journal);
         }
         let can_continue = fs::read(&journal)
@@ -7113,7 +7113,7 @@ fn prune_backups(home: &Path) -> anyhow::Result<()> {
         let Ok(value) = serde_json::from_str::<Value>(&text) else {
             continue;
         };
-        if value.get("managedBy").and_then(Value::as_str) == Some("Codex++ provider sync") {
+        if value.get("managedBy").and_then(Value::as_str) == Some("Acron++ provider sync") {
             let journal = path.join("recovery-journal.json");
             if journal.exists() {
                 let completed = fs::read(&journal)
@@ -7174,7 +7174,7 @@ mod safe_database_backup_tests {
         assert_eq!(pending_recovery_journal(&home), Some(journal.clone()));
         fs::write(
             backup.join("metadata.json"),
-            br#"{"managedBy":"Codex++ provider sync"}"#,
+            br#"{"managedBy":"Acron++ provider sync"}"#,
         )
         .unwrap();
         fs::write(&journal, b"broken journal").unwrap();

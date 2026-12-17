@@ -1,4 +1,4 @@
-/* Codex++ Web 拓展广场样式：与 site.css 浅色纸面与深墨顶栏完全统一。 */
+/* Acron++ Web 拓展广场样式：与 site.css 浅色纸面与深墨顶栏完全统一。 */
 .extensions-page .site-header {
   background: var(--ink, #15171c);
   border-color: rgba(255, 255, 255, 0.1);

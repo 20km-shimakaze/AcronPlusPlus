@@ -15,13 +15,13 @@ function overview() {
   return { ui, hub, payload, routes };
 }
 
-test("总览的两个添加入口就地开关弹窗，添加供应商直接进入共享目录", () => {
+test("总览的两个添加入口就地开关弹窗，自定义配置直接进入共享表单", () => {
   const { ui, hub, routes } = overview();
   action(hub(), "接入 Agent").onClick();
   find(hub(), p => p.onManage && p.onClose).props.onClose();
   assert.ok(!nodes(hub()).some(n => n.props.onClose));
-  action(hub(), "添加供应商").onClick();
-  const adder = find(hub(), p => p.startWith === "catalog");
+  action(hub(), "自定义配置").onClick();
+  const adder = find(hub(), p => p.startWith === "custom");
   assert.equal(adder.type, ui.ProviderAdder);
   adder.props.onClose();
   assert.ok(!nodes(hub()).some(n => n.props.onClose));

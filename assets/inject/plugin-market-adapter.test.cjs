@@ -790,7 +790,7 @@ test("RPC 传输：索引里的详情和安装由本层作答，原生不执行"
   assert.deepEqual(push, ["push", ["pipeline", 0, ["sendRequest"],
     ["plugin/read", { marketplacePath: sentinel(), pluginName: "sample" }, ["promise", -0.5]]]]);
   assert.deepEqual(reject, ["reject", -0.5, ["error", "Error", marker]]);
-  assert.match(marker, /^Codex\+\+ answers plugin\/read itself/);
+  assert.match(marker, /^Acron\+\+ answers plugin\/read itself/);
   // 没有任何 pull 校准过序号：靠拒绝理由认回包。
   const read = await f.reply(["reject", 309, ["error", "Error", marker]]);
   assert.deepEqual(read.first, f.noop);

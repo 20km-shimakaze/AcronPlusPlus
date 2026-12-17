@@ -1,8 +1,8 @@
-// 直连模式「需 Codex++」的判定：与后端写 config.toml 时强制把 base_url 换成本地代理的条件保持一致。
+// 直连模式「需 Acron++」的判定：与后端写 config.toml 时强制把 base_url 换成本地代理的条件保持一致。
 // 后端在 relay_config.rs `complete_relay_profile_config_with_proxy_port` 里，只要供应商开了
 // 这些开关（模型路由、Web 搜索兼容、移除生图工具、独立会话模型改写等），就会把请求引到
 // 127.0.0.1 的本地网关；界面此前只看协议和模型路由，把这类供应商当纯直连显示（issue #3359），
-// 用户以为请求直达上游，实际仍经过 Codex++。
+// 用户以为请求直达上游，实际仍经过 Acron++。
 // 这里保持纯函数、不依赖 i18n 等带副作用别名的模块，便于 node --test 直接测。
 import { isAggregateProfile } from "./aggregate-members.ts";
 import type { RelayProfile } from "./app-types.ts";

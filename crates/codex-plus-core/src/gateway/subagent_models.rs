@@ -16,9 +16,9 @@ use super::store::{AgentRole, GatewaySettings, MultiAgentRouting};
 use crate::protocol_proxy::ProxySessionHeaders;
 use crate::tools::ToolId;
 
-const POLICY_MARKER: &str = "[Codex++ inherited model]";
-const ROLE_POLICY_MARKER: &str = "[Codex++ managed multi-agent role]";
-const ROLE_AGENT_DESCRIPTION_MARKER: &str = "[Codex++ managed role]";
+const POLICY_MARKER: &str = "[Acron++ inherited model]";
+const ROLE_POLICY_MARKER: &str = "[Acron++ managed multi-agent role]";
+const ROLE_AGENT_DESCRIPTION_MARKER: &str = "[Acron++ managed role]";
 const ROLE_MANIFEST_FILE: &str = "gateway-agent-roles.json";
 const RETENTION_SECONDS: i64 = 90 * 24 * 60 * 60;
 const CLEANUP_INTERVAL_SECONDS: u64 = 60 * 60;
@@ -84,18 +84,18 @@ pub fn sync_agent_role_configs(
     let manifest_path = state_dir.join(ROLE_MANIFEST_FILE);
     let mut manifest = match std::fs::read(&manifest_path) {
         Ok(bytes) => serde_json::from_slice::<ManagedRoleConfigs>(&bytes)
-            .context("Codex++ 角色配置所有权清单损坏")?,
+            .context("Acron++ 角色配置所有权清单损坏")?,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             ManagedRoleConfigs::default()
         }
-        Err(error) => return Err(error).context("无法读取 Codex++ 角色配置清单"),
+        Err(error) => return Err(error).context("无法读取 Acron++ 角色配置清单"),
     };
     let known_names: HashSet<_> = roles
         .iter()
         .map(|role| format!("{}.toml", role.agent_type()))
         .collect();
     if manifest.files.keys().any(|name| !known_names.contains(name)) {
-        bail!("Codex++ 角色配置所有权清单包含未知文件");
+        bail!("Acron++ 角色配置所有权清单包含未知文件");
     }
 
     if routing.enabled {
@@ -131,7 +131,7 @@ pub fn sync_agent_role_configs(
         manifest.files = desired;
         let contents = serde_json::to_vec_pretty(&manifest)?;
         crate::settings::atomic_write(&manifest_path, &contents)
-            .context("写入 Codex++ 角色配置所有权清单失败")?;
+            .context("写入 Acron++ 角色配置所有权清单失败")?;
     } else {
         validate_managed_role_directory(&role_dir, &BTreeMap::new(), &manifest.files)?;
         for name in manifest.files.keys() {
@@ -139,13 +139,13 @@ pub fn sync_agent_role_configs(
             match std::fs::remove_file(&path) {
                 Ok(()) => {}
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error).context("移除 Codex++ 角色配置失败"),
+                Err(error) => return Err(error).context("移除 Acron++ 角色配置失败"),
             }
         }
         match std::fs::remove_file(&manifest_path) {
             Ok(()) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => return Err(error).context("移除 Codex++ 角色配置清单失败"),
+            Err(error) => return Err(error).context("移除 Acron++ 角色配置清单失败"),
         }
     }
     Ok(())
@@ -517,7 +517,7 @@ impl GatewaySettings {
         let scoped = self.for_agent(&ToolId::Codex);
         let binding = scoped
             .active_binding(&ToolId::Codex)
-            .context("Codex 尚未接入 Codex++ Gateway")?;
+            .context("Codex 尚未接入 Acron++ Gateway")?;
         let group = scoped
             .group(group_id)
             .filter(|group| !group.disabled)
@@ -671,7 +671,7 @@ fn patch_spawn_tools(
             };
             if role_argument_available {
                 policies.push(format!(
-                    "启用 Codex++ 角色模型路由时，必须按任务显式设置 agent_type：agent_type={} 用于复杂协调与综合，agent_type={} 用于常规执行，agent_type={} 用于代码审查、安全审计和高风险复核；不要传 model，让 Codex++ Gateway 按角色组路由。",
+                    "启用 Acron++ 角色模型路由时，必须按任务显式设置 agent_type：agent_type={} 用于复杂协调与综合，agent_type={} 用于常规执行，agent_type={} 用于代码审查、安全审计和高风险复核；不要传 model，让 Acron++ Gateway 按角色组路由。",
                     AgentRole::Coordinator.agent_type(),
                     AgentRole::Worker.agent_type(),
                     AgentRole::Reviewer.agent_type(),
@@ -704,7 +704,7 @@ fn expose_role_argument(tool: &mut Value) -> bool {
         serde_json::json!({
             "type": "string",
             "description": format!(
-                "选择 Codex++ 角色：{} 负责复杂协调，{} 负责常规执行，{} 负责审查。",
+                "选择 Acron++ 角色：{} 负责复杂协调，{} 负责常规执行，{} 负责审查。",
                 AgentRole::Coordinator.agent_type(),
                 AgentRole::Worker.agent_type(),
                 AgentRole::Reviewer.agent_type(),

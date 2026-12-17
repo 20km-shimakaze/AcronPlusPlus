@@ -333,7 +333,7 @@ impl Jiajia {
     fn require_role(&self, role: Role) -> anyhow::Result<()> {
         if self.sender_role() < role {
             match role {
-                Role::Full => bail!("和你说话的这台设备没有「完全控制」权限，不能做这件事；请用户在 Codex++ 的设备列表里调高权限，或在电脑上操作"),
+                Role::Full => bail!("和你说话的这台设备没有「完全控制」权限，不能做这件事；请用户在 Acron++ 的设备列表里调高权限，或在电脑上操作"),
                 _ => bail!("和你说话的这台设备只能查看，不能做这件事"),
             }
         }

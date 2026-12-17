@@ -95,7 +95,7 @@ async fn gateway_extensions_on_the_real_request_path() {
         std::env::set_var("CODEX_SQLITE_HOME", &sqlite_home);
         std::env::set_var("HOME", temp.path());
     }
-    let root = temp.path().join("Codex++");
+    let root = temp.path().join("Acron++");
     assert_eq!(
         codex_plus_core::user_scripts::default_user_scripts_config_dir(),
         root,

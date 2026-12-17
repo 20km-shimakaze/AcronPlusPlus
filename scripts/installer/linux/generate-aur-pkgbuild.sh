@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 生成可提交到 AUR（codex-plus-plus-bin）的 PKGBUILD 与 .SRCINFO。
+# 生成可提交到 AUR（acron-plus-plus-bin）的 PKGBUILD 与 .SRCINFO。
 # 使用 GitHub Release 预构建的 Arch .pkg.tar.zst 产物，无需在用户机器上编译 Rust。
 # Usage: bash scripts/installer/linux/generate-aur-pkgbuild.sh <VERSION> [SHA256] [OUTPUT_DIR]
 
 VERSION="${1:-}"
 SHA256="${2:-SKIP}"
 OUT_DIR="${3:-dist/aur}"
-REPO="${GITHUB_REPOSITORY:-BigPizzaV3/CodexPlusPlus}"
+REPO="${GITHUB_REPOSITORY:-20km-shimakaze/AcronPlusPlus}"
 EPOCH="1"
 PKGREL="1"
 
@@ -20,12 +20,12 @@ VERSION="${VERSION#v}"
 VERSION="${VERSION#V}"
 PKGVER="${VERSION//-/_}"
 TAG="v${VERSION}"
-ASSET_NAME="CodexPlusPlus-${VERSION}-linux-x86_64.pkg.tar.zst"
+ASSET_NAME="AcronPlusPlus-${VERSION}-linux-x86_64.pkg.tar.zst"
 ASSET_URL="https://github.com/${REPO}/releases/download/${TAG}/${ASSET_NAME}"
 
 mkdir -p "$OUT_DIR"
 
-cat > "$OUT_DIR/codex-plus-plus-bin.install" <<'EOF'
+cat > "$OUT_DIR/acron-plus-plus-bin.install" <<'EOF'
 post_install() {
     command -v gtk-update-icon-cache >/dev/null && \
         gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
@@ -40,7 +40,7 @@ EOF
 
 cat > "$OUT_DIR/PKGBUILD" <<EOF
 # Maintainer: BigPizzaV3 <237402563+BigPizzaV3@users.noreply.github.com>
-pkgname=codex-plus-plus-bin
+pkgname=acron-plus-plus-bin
 epoch=${EPOCH}
 pkgver=${PKGVER}
 pkgrel=${PKGREL}
@@ -60,9 +60,9 @@ depends=(
     'libayatana-appindicator'
     'gcc-libs'
 )
-provides=('codex-plus-plus')
-conflicts=('codex-plus-plus')
-install=codex-plus-plus-bin.install
+provides=('acron-plus-plus')
+conflicts=('acron-plus-plus')
+install=acron-plus-plus-bin.install
 options=('!strip' '!debug')
 source=("${ASSET_NAME}::${ASSET_URL}")
 noextract=("${ASSET_NAME}")
@@ -74,13 +74,13 @@ package() {
 EOF
 
 cat > "$OUT_DIR/.SRCINFO" <<EOF
-pkgbase = codex-plus-plus-bin
+pkgbase = acron-plus-plus-bin
 	pkgdesc = Configure and launch the official OpenAI Codex / ChatGPT desktop apps (prebuilt binary)
 	pkgver = ${PKGVER}
 	pkgrel = ${PKGREL}
 	epoch = ${EPOCH}
 	url = https://github.com/${REPO}
-	install = codex-plus-plus-bin.install
+	install = acron-plus-plus-bin.install
 	arch = x86_64
 	license = AGPL-3.0-only
 	depends = glib2
@@ -93,15 +93,15 @@ pkgbase = codex-plus-plus-bin
 	depends = alsa-lib
 	depends = libayatana-appindicator
 	depends = gcc-libs
-	provides = codex-plus-plus
-	conflicts = codex-plus-plus
+	provides = acron-plus-plus
+	conflicts = acron-plus-plus
 	noextract = ${ASSET_NAME}
 	options = !strip
 	options = !debug
 	source = ${ASSET_NAME}::${ASSET_URL}
 	sha256sums = ${SHA256}
 
-pkgname = codex-plus-plus-bin
+pkgname = acron-plus-plus-bin
 EOF
 
-echo "Generated AUR package metadata in ${OUT_DIR}/ (PKGBUILD, .SRCINFO, codex-plus-plus-bin.install)"
+echo "Generated AUR package metadata in ${OUT_DIR}/ (PKGBUILD, .SRCINFO, acron-plus-plus-bin.install)"

@@ -460,7 +460,7 @@ fn resource_candidates_only_expose_unambiguous_repository_references() {
     ];
     let candidates = codex_plus_core::cloud_sync::skill_candidates(&entries, &[repo]);
     assert_eq!(candidates.len(), 1);
-    assert_eq!(candidates[0].link, "codexplusplus://v1/import/skill?repo=demo/tools&subdir=skills&id=review");
+    assert_eq!(candidates[0].link, "acronplusplus://v1/import/skill?repo=demo/tools&subdir=skills&id=review");
     assert!(!serde_json::to_string(&candidates).unwrap().contains("private"));
 }
 
@@ -468,8 +468,8 @@ fn resource_candidates_only_expose_unambiguous_repository_references() {
 fn resource_links_strip_unrecognized_values_and_reject_credentials_without_echo() {
     use codex_plus_core::cloud_sync::checked_resource;
     use codex_plus_core::resource_import_link::build_mcp_import_url;
-    let skill = checked_resource("codexplusplus://import/skill?repo=demo/tools&id=review&token=private#private").unwrap();
-    assert_eq!(skill.link, "codexplusplus://v1/import/skill?repo=demo/tools&id=review");
+    let skill = checked_resource("acronplusplus://import/skill?repo=demo/tools&id=review&token=private#private").unwrap();
+    assert_eq!(skill.link, "acronplusplus://v1/import/skill?repo=demo/tools&id=review");
     let safe = build_mcp_import_url("demo", "command = 'npx'\nargs = ['-y', '@demo/tools']", &[]).unwrap();
     assert_eq!(checked_resource(&format!("{safe}&unused=private")).unwrap().link, safe);
     for body in [
@@ -487,7 +487,7 @@ fn resource_links_strip_unrecognized_values_and_reject_credentials_without_echo(
         assert!(!format!("{error:#}").contains("private"));
         assert!(!format!("{error:#}").contains(&link));
     }
-    assert!(checked_resource("codexplusplus://import/skill?repo=demo/tools&subdir=..%2Fprivate").is_err());
+    assert!(checked_resource("acronplusplus://import/skill?repo=demo/tools&subdir=..%2Fprivate").is_err());
 }
 
 #[test]
@@ -496,12 +496,12 @@ fn resource_preview_never_replaces_existing_request_or_follows_pending_link() {
     use codex_plus_core::resource_import_link::load_pending_resource_import_with_fingerprint_at;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("pending-resource-import.json");
-    let link = "codexplusplus://import/skill?repo=demo/tools&id=review";
+    let link = "acronplusplus://import/skill?repo=demo/tools&id=review";
     assert!(stage_resource_preview_at(&path, "https://chatgpt.com/c/abcd-1234").is_err());
     assert!(!path.exists());
     stage_resource_preview_at(&path, link).unwrap();
     let pending = load_pending_resource_import_with_fingerprint_at(&path).unwrap().unwrap();
-    assert!(stage_resource_preview_at(&path, "codexplusplus://import/mcp?id=test&command=demo").is_err());
+    assert!(stage_resource_preview_at(&path, "acronplusplus://import/mcp?id=test&command=demo").is_err());
     assert_eq!(load_pending_resource_import_with_fingerprint_at(&path).unwrap(), Some(pending));
     assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
     #[cfg(unix)]
@@ -523,7 +523,7 @@ async fn resource_legacy_mcp_is_quarantined_without_blocking_settings_restore() 
     ).unwrap();
     bundle.settings = Some(serde_json::to_value(BackendSettings::default()).unwrap());
     bundle.resource_links = vec![
-        "codexplusplus://import/mcp?id=demo&url=https://example.invalid/mcp&bearerToken=private".into(),
+        "acronplusplus://import/mcp?id=demo&url=https://example.invalid/mcp&bearerToken=private".into(),
         "https://chatgpt.com/c/test-chat-1234".into(),
     ];
     let envelope = encrypt_bytes_with_iterations(&serde_json::to_vec(&bundle).unwrap(), "pass", 100).unwrap();
@@ -547,7 +547,7 @@ async fn resource_rejection_precedes_remote_access_and_record_updates() {
     let mut cfg = mock_sync_config(&server, CloudSyncBackendKind::S3);
     let before = cfg.clone();
     for links in [
-        vec!["codexplusplus://import/mcp?id=test&url=https://example.invalid/mcp&bearerToken=private".to_owned()],
+        vec!["acronplusplus://import/mcp?id=test&url=https://example.invalid/mcp&bearerToken=private".to_owned()],
         vec!["https://chatgpt.com/c/test-1234".to_owned(); 101],
     ] {
         let err = push_at_with_iterations(dir.path(), &dir.path().join("settings.json"),
@@ -753,8 +753,8 @@ async fn webdav_push_preview_and_pull_preserves_local_paths_and_creates_backup()
         "https://chatgpt.com.invalid/c/abcd-1234"] {
         assert!(codex_plus_core::cloud_sync::resource_label(invalid).is_err());
     }
-    assert!(!uploaded_text.contains("codexplusplus://"));
-    assert!(!serde_json::to_string(&preview).unwrap().contains("codexplusplus://"));
+    assert!(!uploaded_text.contains("acronplusplus://"));
+    assert!(!serde_json::to_string(&preview).unwrap().contains("acronplusplus://"));
     assert!(codex_plus_core::cloud_sync::resource_label("https://example.invalid/").is_err());
 
     // 仅取回资源不产生恢复备份、同步记录或待导入文件，也不能解锁下一次覆盖。
@@ -807,7 +807,7 @@ async fn webdav_push_preview_and_pull_preserves_local_paths_and_creates_backup()
     assert_eq!(pull_res.resources[1].label, "MCP · demo");
     assert_eq!(pull_res.resources[2].link, chat);
     assert!(!fs::read_to_string(&dev_b_settings).unwrap().contains("test-chat-1234"));
-    assert!(!fs::read_to_string(&dev_b_settings).unwrap().contains("codexplusplus://"));
+    assert!(!fs::read_to_string(&dev_b_settings).unwrap().contains("acronplusplus://"));
     assert!(pull_res.restored_items.contains(&"settings.json".to_string()));
     assert!(pull_res.restored_items.contains(&"gateway.json".to_string()));
     assert!(pull_res.restored_items.contains(&"relay-proxies.json".to_string()));

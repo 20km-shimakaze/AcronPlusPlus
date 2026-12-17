@@ -1,7 +1,6 @@
 #![recursion_limit = "256"]
 
 
-pub mod ads;
 pub mod aggregate_catalog;
 pub mod agent_cache;
 pub mod agent_mcp;
@@ -196,20 +195,20 @@ pub fn windows_activate_visible_process_window(process_id: u32) -> bool {
     windows_integration::activate_visible_process_window(process_id)
 }
 
-/// 设置 Codex++ 任务栏分组、名称和重启入口，保留 Codex 自己的图标。
+/// 设置 Acron++ 任务栏分组、名称和重启入口，保留 Codex 自己的图标。
 /// 启动器不再对打包版 Codex 调用：改写包应用的 AppUserModelID 会让任务栏丢失官方图标并单独分组（#2499、#2668）。
 #[cfg(windows)]
-pub fn windows_apply_codexplusplus_taskbar_to_process_window(process_id: u32) -> bool {
-    windows_integration::apply_codexplusplus_taskbar_to_process_window(process_id)
+pub fn windows_apply_acronplusplus_taskbar_to_process_window(process_id: u32) -> bool {
+    windows_integration::apply_acronplusplus_taskbar_to_process_window(process_id)
 }
 
 /// 兼容旧调用方；图标参数不再使用，行为与任务栏接口一致。
 #[cfg(windows)]
-pub fn windows_apply_codexplusplus_icon_to_process_window(
+pub fn windows_apply_acronplusplus_icon_to_process_window(
     process_id: u32,
     _icon_resource_path: std::path::PathBuf,
 ) -> bool {
-    windows_apply_codexplusplus_taskbar_to_process_window(process_id)
+    windows_apply_acronplusplus_taskbar_to_process_window(process_id)
 }
 
 #[cfg(windows)]

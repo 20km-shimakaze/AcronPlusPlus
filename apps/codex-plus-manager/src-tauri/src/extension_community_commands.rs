@@ -48,7 +48,7 @@ async fn handle(action: &str, payload: Value) -> anyhow::Result<Value> {
         "prepare" => {
             let repo = text(&payload, "repo")?;
             if curated_filter().await.is_blocked(repo) {
-                anyhow::bail!("{repo} 已被 Codex++ 下架，不能安装");
+                anyhow::bail!("{repo} 已被 Acron++ 下架，不能安装");
             }
             store.prepare(&endpoints, &manager, repo).await
         }
@@ -92,7 +92,7 @@ async fn handle(action: &str, payload: Value) -> anyhow::Result<Value> {
         "remix" => {
             let repo = text(&payload, "repo")?;
             if curated_filter().await.is_blocked(repo) {
-                anyhow::bail!("{repo} 已被 Codex++ 下架，不能二创");
+                anyhow::bail!("{repo} 已被 Acron++ 下架，不能二创");
             }
             let idea = payload.get("idea").and_then(Value::as_str);
             store.remix_repo(&endpoints, &manager, repo, idea).await

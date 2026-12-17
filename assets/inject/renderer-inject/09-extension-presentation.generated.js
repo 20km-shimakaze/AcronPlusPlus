@@ -268,7 +268,7 @@ function extensionDeepLinkUrl(repo, options) {
   if (options?.id) params.set("id", options.id);
   if (options?.channel) params.set("channel", options.channel);
   params.set("source", options?.source ?? "share");
-  return `codexplusplus://v1/extension/install?${params.toString()}`;
+  return `acronplusplus://v1/extension/install?${params.toString()}`;
 }
 
 function buildExtensionShareMarkdown({ name, repo, description, version }, english = false) {
@@ -277,7 +277,7 @@ function buildExtensionShareMarkdown({ name, repo, description, version }, engli
     `### ${version ? `${name} v${version}` : name}`,
     description?.trim() && `\n> ${description.trim()}`,
     `- ${english ? "Marketplace: " : "拓展广场预览与介绍："}${extensionWebPlazaUrl(repo)}`,
-    `- ${english ? "Install in Codex++: " : "Codex++ 一键安装："}\`${install}\``,
+    `- ${english ? "Install in Acron++: " : "Acron++ 一键安装："}\`${install}\``,
     `- ${english ? "GitHub: " : "源码仓库："}https://github.com/${repo}`,
   ].filter(Boolean).join("\n");
 }

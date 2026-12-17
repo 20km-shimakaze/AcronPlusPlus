@@ -23,6 +23,7 @@ mod global_dictation;
 pub mod install;
 mod lightweight;
 mod layout_snapshot;
+mod oak;
 mod prompt_presets_commands;
 mod provider_lookup_commands;
 mod remote_control_commands;
@@ -283,32 +284,7 @@ pub fn run() {
             }
         }
     }
-    // 清理以前自动更新留在 app 同级目录里的 .codex-plus-update-<uuid> 残留（#2774）。
-    // 删旧 app 备份要些时间，放后台线程；刚由旧版 helper 完成的更新会在 helper 退出后补跑清掉。
-    // 失败只记诊断日志，不影响启动。
-    #[cfg(target_os = "macos")]
-    std::thread::spawn(codex_plus_core::update::macos::cleanup_stale_update_transactions);
-    // 已经装上的版本不再需要安装包：删掉 updates/ 里不高于当前版本的安装包（#3094）。
-    std::thread::spawn(|| {
-        let removed = codex_plus_core::update::prune_installed_installers(
-            &codex_plus_core::paths::default_app_state_dir().join("updates"),
-            codex_plus_core::version::VERSION,
-        );
-        if !removed.is_empty() {
-            let _ = codex_plus_core::diagnostic_log::append_diagnostic_log(
-                "update.installers_pruned",
-                serde_json::json!({
-                    "count": removed.len(),
-                    "files": removed
-                        .iter()
-                        .filter_map(|path| path.file_name())
-                        .map(|name| name.to_string_lossy().into_owned())
-                        .collect::<Vec<_>>(),
-                }),
-            );
-        }
-    });
-    // Codex++ 重启后在原端口恢复 Claude 仍挂接着的本地代理（后台做，不阻塞启动）。
+    // Acron++ 重启后在原端口恢复 Claude 仍挂接着的本地代理（后台做，不阻塞启动）。
     std::thread::spawn(|| {
         match codex_plus_core::claude_local_backend::resume_attached_proxy() {
             Ok(Some(port)) => {
@@ -345,7 +321,6 @@ pub fn run() {
             );
         }
     }
-    let show_update = commands::startup_should_show_update();
     let autostart = std::env::args().any(|arg| arg == "--autostart");
     let start_minimized = autostart && codex_plus_core::watcher::watcher_start_minimized();
     let start_codex_at_login = autostart && codex_plus_core::watcher::watcher_start_codex();
@@ -360,11 +335,7 @@ pub fn run() {
                     serde_json::json!({ "message": error.to_string() }),
                 );
             }
-            let url = if show_update {
-                "/index.html?showUpdate=1"
-            } else {
-                MAIN_WINDOW_URL
-            };
+            let url = MAIN_WINDOW_URL;
             lightweight::install_ready_listener(app.handle());
             build_main_window(app.handle(), url, !start_minimized)?;
             install_tray(app)?;
@@ -439,7 +410,7 @@ pub fn run() {
             deepseek_tools_commands::deepseek_tools_request,
             image_mcp_commands::image_mcp_request,
             commands::backend_version,
-            commands::startup_options,
+            oak::oak_bind_codex,
             commands::consume_pending_manager_navigation,
             commands::load_overview,
             commands::codex_app_running,
@@ -687,7 +658,6 @@ pub fn run() {
             commands::sync_providers_now,
             commands::load_provider_sync_recovery,
             commands::recover_provider_sync,
-            commands::load_ads,
             commands::refresh_script_market,
             commands::list_native_installed_plugins,
             commands::refresh_plugin_market,
@@ -742,10 +712,6 @@ pub fn run() {
             commands::delete_skill_repo,
             commands::open_external_url,
             commands::repair_shortcuts,
-            commands::check_update,
-            commands::skip_update_version,
-            commands::perform_update,
-            commands::download_update,
             commands::load_watcher_state,
             commands::set_watcher_enabled,
             commands::set_watcher_start_minimized,
@@ -860,7 +826,7 @@ pub fn run() {
                                 serde_json::json!({ "message": error.to_string() }),
                             );
                         }
-                        // 常驻本地代理只在 Codex++ 退出时停止；Codex 会话结束
+                        // 常驻本地代理只在 Acron++ 退出时停止；Codex 会话结束
                         // 不会关它（见 core::resident_helper）。
                         gateway_commands::restore_for_exit();
                         codex_plus_core::claude_local_backend::stop_backend();
@@ -903,7 +869,7 @@ pub fn run() {
     }
 }
 
-/// 网页拓展安装链接（codexplusplus://v1/extension/install?repo=owner/repo）：存为待确认安装，
+/// 网页拓展安装链接（acronplusplus://v1/extension/install?repo=owner/repo）：存为待确认安装，
 /// 界面读到后切到拓展页并弹出权限确认框，绝不静默安装。
 pub fn handle_extension_install_url(url: &str) -> bool {
     if !codex_plus_core::extension_install_link::is_extension_install_url(url) {
@@ -934,7 +900,7 @@ pub fn handle_extension_install_url(url: &str) -> bool {
     }
 }
 
-/// 网页资源一键导入链接（MCP / Skill / 提示词：`codexplusplus://v1/import/{mcp,skill,prompt}?…`）：
+/// 网页资源一键导入链接（MCP / Skill / 提示词：`acronplusplus://v1/import/{mcp,skill,prompt}?…`）：
 /// 存为待确认导入，界面读到后弹出确认框，绝不静默写入。
 pub fn handle_resource_import_url(url: &str) -> bool {
     if !codex_plus_core::resource_import_link::is_resource_import_url(url) {
@@ -963,11 +929,11 @@ pub fn handle_resource_import_url(url: &str) -> bool {
     }
 }
 
-/// 网页导入链接（codexplusplus://v1/import/provider?…）：存为待确认导入，界面读到后弹出确认框。
+/// 网页导入链接（acronplusplus://v1/import/provider?…）：存为待确认导入，界面读到后弹出确认框。
 /// Windows 从启动参数传进来（新进程存好后唤起已有窗口，界面在窗口获得焦点时读取），
 /// macOS 由系统的「打开 URL」事件送达（应用已在运行时也走这里，随后发 `PENDING_IMPORT_CHANGED_EVENT`）。
 pub fn handle_provider_import_url(url: &str) -> bool {
-    if !url.starts_with("codexplusplus://") {
+    if !url.starts_with("acronplusplus://") {
         return false;
     }
     match codex_plus_core::provider_import::save_pending_provider_import_from_url(url) {
@@ -1023,7 +989,7 @@ fn install_tray<R: tauri::Runtime>(app: &tauri::App<R>) -> tauri::Result<()> {
 
     let mut tray_builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&tray_menu)
-        .tooltip("Codex++")
+        .tooltip("Acron++")
         .on_menu_event(|app, event| match event.id.as_ref() {
             TRAY_MENU_SHOW => {
                 show_main_window(app);
@@ -1211,7 +1177,7 @@ fn build_main_window<R: tauri::Runtime>(
         MAIN_WINDOW_LABEL,
         tauri::WebviewUrl::App(url.into()),
     )
-    .title("Codex++")
+    .title("Acron++")
     .visible(visible)
     .focused(visible)
     .inner_size(1180.0, 820.0)
@@ -1358,7 +1324,7 @@ fn update_tray_labels<R: tauri::Runtime>(
     }
 }
 
-/// 托盘快捷面板的「打开 Codex++」。
+/// 托盘快捷面板的「打开 Acron++」。
 pub(crate) fn show_main_window_from<R: tauri::Runtime>(app_handle: &tauri::AppHandle<R>) {
     show_main_window(app_handle);
 }
@@ -1433,7 +1399,7 @@ pub fn focus_existing_manager_window() {
             if process.process_id == current_process_id {
                 continue;
             }
-            if ["codex-plus-plus.exe", "codex-plus-plus-manager.exe"]
+            if ["acron-plus-plus.exe", "acron-plus-plus-manager.exe"]
                 .iter()
                 .any(|name| process.exe_file.eq_ignore_ascii_case(name))
                 && codex_plus_core::windows_activate_visible_process_window(process.process_id)

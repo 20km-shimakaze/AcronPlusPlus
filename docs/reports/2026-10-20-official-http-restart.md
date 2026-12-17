@@ -21,7 +21,7 @@
 - 修复后 `cargo test --offline -p codex-plus-core --test relay_config --test relay_config_safety`
   全部通过（194 + 23 项）。
 - `npm run vite:build` 与 `cargo build --release -p codex-plus-manager` 通过。
-- 固定测试应用 `dist/local-build/Codex++.app` 已签名启动，进程与 `manager.start` 日志正常。
+- 固定测试应用 `dist/local-build/Acron++.app` 已签名启动，进程与 `manager.start` 日志正常。
   测试实例使用独立状态和 Codex 配置目录；真实网络对话仍需用户在使用环境中复测。
 
 ## PR 的 Windows CI 修正

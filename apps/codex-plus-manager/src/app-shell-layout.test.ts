@@ -175,7 +175,7 @@ test("旧深链解析、Agent 首页与上次访问页、跨 Agent 拓展跳转"
   try { await go("codex", "overview"); } finally { routes.lastAgentRoute.clear(); }
   for (const target of ["maintenance", "about", "relayEnvironment", "recommendations", "gatewayProviders", "claudeExtensions"]) await go("codex", target);
   for (const tool of ["claude", "claude-desktop"]) await go(tool, "gatewayProviders");
-  assert.deepEqual(calls, ["pluginMarket", "agentSettings", "app-settings-update", "settings", "advanced", "relay", "home", ["codex", "relay"], ["claude-desktop", "claudeExtensions"], "claudeProviders", "claudeDesktopProviders"]);
+  assert.deepEqual(calls, ["pluginMarket", "agentSettings", "app-settings-about", "settings", "advanced", "relay", "home", ["codex", "relay"], ["claude-desktop", "claudeExtensions"], "claudeProviders", "claudeDesktopProviders"]);
   assert.match(entry.getText(), /if \(!globalNavigationRoutes\.includes\(route\)\) lastAgentRoute\.set\(activeTool, route\)/);
   for (const host of ["AppSidebar", "HomeScreen"]) {
     const open = evaluate(prop(host, "onOpenAgent"), { switchTool: (...args: string[]) => calls.push(args), agentEntryRoute: routes.agentEntryRoute });
@@ -344,7 +344,7 @@ test("网关接管时保留导入、添加；总开关关闭后只恢复写入�
   const { view } = relay();
   const actions = find(view(), (props) => props.actions && props.title === "连接与供应商").props.actions;
   assert.deepEqual(views(actions).filter(({ type }) => type === "button").map((node) => [words(node), node.props.className, !!node.props.disabled]),
-    [["从第三方导入", "cx-secondary", false], ["添加供应商", "cx-primary", false]]);
+    [["从第三方导入", "cx-secondary", false], ["从 Oak 绑定", "cx-secondary", false], ["自定义配置", "cx-primary", false]]);
   assert.ok(!views(view()).some(({ props }) => props.label === "启用供应商配置切换"));
   const off = relay(false);
   assert.ok(!views(off.view()).some(({ props }) => props.onSwitchProfile));
@@ -533,43 +533,12 @@ test("服务设置与请求避震由本地服务页共用，直连高级页不�
   assert.match(functionSource("RelayEnvironmentScreen"), /checks\.filter\(\(check\) => !check\.passed\)/);
 });
 
-test("首页先状态与概览、后赞助；置顶去重、排除过期、其余赞助商全部可点", () => {
-  const ui = gatewayUI();
-  const opened: string[] = [];
-  const nav: unknown[] = [];
-  const ad = (title: string) => ({ type: "sponsor", title, url: `https://example.test/${title}`, highlights: [] });
-  const expired = { ...ad("expired"), expires_at: "2000-01-01" };
-  const ads = [ad("top/?from=list"), expired, { ...ad("regular"), type: "other" }, ...["a", "b", "c", "d"].map(ad)];
-  const render = (topAds: Props[]) => ui.mount(ui.HomeScreen, { tools, ads: { topAds, ads }, onOpenAgent: (...args: any[]) => nav.push(args),
-    actions: { openExternalUrl: (url: string) => opened.push(url) } })();
-  const tree = render([ad("top"), expired]);
-  assert.deepEqual(views(tree.props.children).filter(({ props }) => ["状态", "精选推荐", "更多赞助商"].includes(props.title) || props.className === "home-metrics").map(({ props }) => props.title ?? props.className), ["状态", "home-metrics", "精选推荐", "更多赞助商"]);
-  assert.match(words(find(tree, (p) => p.title === "精选推荐").props.aside), /赞助商推荐/);
-  assert.equal(byClass(tree, "home-agent-card").length, 2);
-  assert.equal(byClass(tree, "home-heroes")[0].props["data-single"], true);
-  assert.equal(byClass(render([ad("x"), ad("y")]), "home-heroes")[0].props.style["--hero-cols"], 2);
-  assert.equal(byClass(render([]), "home-hero").length, 0);
-  for (const link of [...byClass(tree, "home-hero"), ...byClass(tree, "home-sponsor")]) {
-    assert.equal(link.type, "div");
-    assert.equal(link.props.role, "link");
-    link.props.onClick();
-  }
-  assert.deepEqual(opened, ["top", "a", "b", "c", "d"].map((name) => ad(name).url));
-  const links = byClass(tree, "home-agent-link");
-  for (const label of ["连接与供应商", "启动急救"]) links.find((node) => words(node).startsWith(label))!.props.onClick();
-  assert.deepEqual(nav, [["codex", "relay"], ["codex", "enhance"]]);
-  assert.ok(links.some((node) => words(node).includes("未接入")));
-  assert.equal(prop("HomeScreen", "ads"), "ads");
-  assert.equal(mounts.filter((tag) => tag.attributes.properties.some((attr) => ts.isJsxAttribute(attr) && attr.name.getText() === "ads")).length, 1);
-  assert.match(entry.getText(), /route === "home" \? \(\s*<HomeScreen/);
-});
-
 test("齿轮打开通用；深链到日志或诊断只选中对应分类，其他页面不读日志", () => {
   const { render, calls, api } = sidebar();
   action(render("home"), "设置").onClick();
   assert.deepEqual(calls, [["settings", ["app-settings-general"]]]);
   const sectionsFor = evaluate(functionSource("settingsSectionsFor"), { settingsNavEntries: api.settingsNavEntries });
-  const ids = ["general", "config", "doctor", "update", "logs", "diagnostics", "about"].map((id) => `app-settings-${id}`);
+  const ids = ["general", "config", "doctor", "logs", "diagnostics", "about"].map((id) => `app-settings-${id}`);
   const sections = api.settingsNavEntries(true).flatMap((item: Props) => item.sections ?? []);
   assert.deepEqual(sections.sort(), ids.sort());
   const anchors = [component("GlobalSettingsScreen"), component("AboutScreen"), parse(readSource("./ConfigDoctorPanel.tsx"))].flatMap((file) => nodes(file, ts.isJsxAttribute))
@@ -589,12 +558,11 @@ test("齿轮打开通用；深链到日志或诊断只选中对应分类，其�
   assert.match(functionSource("GlobalSettingsScreen"), /shown\("app-settings-doctor"\) \? <ConfigDoctorPanel/);
 });
 
-test("设置里重开引导重置进度，回到主导航后再导览；向导与更新提示互斥", () => {
+test("设置里重开引导重置进度，回到主导航后再导览", () => {
   assert.equal(prop("OnboardingSetup", "cardSlot"), "setupSlot");
   assert.equal(prop("AppSidebar", "setupSlotRef"), "setSetupSlot");
   assert.match(entry.getText(), /setupOpen && !setupChecking \? \(\s*<OnboardingSetup/);
   assert.match(entry.getText(), /tourOpen && !wizardOpen \? [^\n]*<OnboardingTour/);
-  assert.match(entry.getText(), /updatePrompt && !wizardOpen && !tourOpen/);
   assert.match(entry.getText(), /resolveSetupAutoOpen\(async \(\) => \(await settingsLoad\)\?\.managerAgentFocus\)/);
   assert.match(entry.getText(), /markSetupSeen\(\);\s*setSetupOpen\(true\);\s*setWizardOpen\(true\)/);
   const events: unknown[] = [];
@@ -608,26 +576,6 @@ test("设置里重开引导重置进度，回到主导航后再导览；向导�
     callback();
   }
   assert.deepEqual(events, [2, ["setup", true], ["wizard", true], "home", "home", ["tour", true]]);
-});
-
-test("只有新版本显示安装包和可展开说明，已下载的更新可直接安装", () => {
-  const about = evaluate(functionSource("AboutScreen").replace(/^export /, ""), {
-    CxSection: "section", CxCard: "article", CxRow: "row", CxBadge: "badge", Switch: "switch", TaskProgressBox: "progress",
-    AppSelect: "select", Input: "input", APP_LOGO_URL: "test", RefreshCw: "refresh", Download: "download", ReleaseNotes: "notes",
-  });
-  const render = (updateAvailable: boolean, downloaded = false) => about({ sections: ["app-settings-update"], form: {}, updateInstallProgress: {},
-    update: { updateAvailable, downloaded, latestVersion: "2", assetName: "app.zip", releaseSummary: "changes" } });
-  const current = render(false, true);
-  const detail = (tree: any) => words(find(tree, (p) => p.title?.startsWith("Codex++ ")).props.detail);
-  assert.equal(detail(current), "已是最新版本");
-  assert.equal(byClass(current, "app-update-notes").length, 0);
-  for (const downloaded of [true, false]) {
-    const next = render(true, downloaded);
-    assert.match(detail(next), /app\.zip/);
-    assert.equal(byClass(next, "app-update-notes")[0].type, "details");
-    assert.ok(action(next, downloaded ? "安装" : "下载并安装"));
-    assert.ok(find(next, (p) => p.label === "有可用更新时自动下载"));
-  }
 });
 
 test("Computer Use 接入分组：没有已接入项时自动展开；接入与移除只操作选中的客户端", () => {
@@ -741,7 +689,7 @@ test("Claude 聚合列表在标题行放默认模型，开关只修改当前 Age
     const screen = ui.mount(ui.ClaudeProviders, { agent, notify: noop });
     const tree = screen();
     assert.equal(action(tree, "导入").className, "cx-secondary");
-    assert.equal(action(tree, "添加供应商").className, "cx-primary");
+    assert.equal(action(tree, "自定义配置").className, "cx-primary");
     const section = byClass(tree, "claude-providers")[0].props;
     assert.equal(section.count, 1);
     const controls = views(section.aside).filter(({ props }) => props.onDirect || props.agentId);
@@ -840,15 +788,15 @@ test("⌘K 的「全局管理」连成一组：首页、管理页、请求日志
   assert.deepEqual(palette.map((item: Props) => item.group), [...management.map(() => "全局管理"), "本地服务", "本地服务"]);
 });
 
-test("空池引导打开目录弹窗，关闭后回到原列表", () => {
+test("空池引导打开自定义表单，关闭后回到原列表", () => {
   const ui = gatewayUI();
   const view = ui.mount(ui.ProvidersView, { payload: gatewayData(), busy: null, notify: noop, run: noop });
   const empty = byClass(view(), "gw-pool-empty")[0];
-  action(empty, "添加供应商").onClick();
-  const adder = find(view(), (props) => props.startWith === "catalog");
+  action(empty, "自定义配置").onClick();
+  const adder = find(view(), (props) => props.startWith === "custom");
   const modal = ui.mount(adder)();
-  assert.ok(views(modal).some(({ props }) => props.onClose));
-  assert.match(readSource("./GatewayProviders.tsx"), /className="gw-modal gw-catalog-modal"/);
+  assert.ok(views(modal).some(({ props }) => props.form?.mode === "custom"));
+  assert.ok(!views(modal).some(({ props }) => props.onPreset));
   adder.props.onClose();
   assert.ok(!views(view()).some(({ props }) => props.startWith));
 });

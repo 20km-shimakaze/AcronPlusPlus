@@ -79,7 +79,7 @@ type ClaudeLocalRunStatus = {
   config?: { enabled?: boolean };
 };
 
-/** 主列表里的 Agent：Codex++ 专注做增强的这几个，其余通用 Agent 算实验。 */
+/** 主列表里的 Agent：Acron++ 专注做增强的这几个，其余通用 Agent 算实验。 */
 const CORE_AGENTS = new Set<string>(["codex", "claude", "claude-desktop", "grok"]);
 
 export function AgentsView({
@@ -191,7 +191,7 @@ export function AgentsView({
         <CxSection
           className="gw-agents-others"
           title={(
-            <button aria-expanded={experimentalOpen} className="cx-section-toggle" onClick={() => setExperimentalOpen(!experimentalOpen)} title={t("Codex++ 专注 Codex 与 Claude 的增强，这些 Agent 的接入不再扩充；已经接入的照常可用。")} type="button">
+            <button aria-expanded={experimentalOpen} className="cx-section-toggle" onClick={() => setExperimentalOpen(!experimentalOpen)} title={t("Acron++ 专注 Codex 与 Claude 的增强，这些 Agent 的接入不再扩充；已经接入的照常可用。")} type="button">
               <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
               {t("更多 Agent（实验）")}
               <span className="cx-section-count">{experimental.length}</span>
@@ -310,7 +310,7 @@ function AgentRow({
         unavailableReason: !result.supported
           ? t("未检测到支持的 Claude Desktop")
           : result.claudeRunning && !attached
-            ? t("Claude 正在运行，请先完全退出，再从 Codex++ 启动")
+            ? t("Claude 正在运行，请先完全退出，再从 Acron++ 启动")
             : result.config?.enabled && !result.nodeAvailable
               ? t("缺少 Node.js，无法启动本地服务")
               : null,
@@ -500,7 +500,7 @@ function AgentRow({
             </button>
           ) : null}
           {binding ? <ResetModelSelections agent={agent} busy={busy !== null} run={run} /> : null}
-          <Switch pending={busy !== null} label={tf("{0} 接入 Codex++", [agent.name])} on={connected} onToggle={toggle} />
+          <Switch pending={busy !== null} label={tf("{0} 接入 Acron++", [agent.name])} on={connected} onToggle={toggle} />
           <button
             aria-expanded={expanded}
             aria-label={isClaude ? t("档位") : t("详情")}
@@ -1036,8 +1036,8 @@ export function Floating({
   );
 }
 
-/** 模型列表：左侧全部 / 收藏 / 按供应商跳转，右侧分组列出模型；顶部是「默认（不经 Codex++）」与「断开」。
- * 传了 `own` 与 `onPickOwn` 时，池里的模型后面再列一组 Agent 自带的模型（直连，不经 Codex++）。 */
+/** 模型列表：左侧全部 / 收藏 / 按供应商跳转，右侧分组列出模型；顶部是「默认（不经 Acron++）」与「断开」。
+ * 传了 `own` 与 `onPickOwn` 时，池里的模型后面再列一组 Agent 自带的模型（直连，不经 Acron++）。 */
 export function ModelList({
   payload,
   exclude,
@@ -1315,8 +1315,8 @@ export function ModelList({
                       {ambiguous ? <small>{t("模型 ID 与已有模型名冲突，无法固定到此供应商")}</small> : item.sub && item.sub !== section.title ? <small>{section.key === "current" ? t(item.sub) : item.sub}</small> : null}
                     </span>
                     {item.direct ? (
-                      <em className="gw-mp-direct" title={tf("{0} 用自己的登录或 Key 直接向 {1} 要这个模型，不经 Codex++。选它会断开 Codex++ 并还原接入前的设置。", [ownAgent ?? "Agent", item.direct])}>
-                        {t("直连，不经 Codex++")}
+                      <em className="gw-mp-direct" title={tf("{0} 用自己的登录或 Key 直接向 {1} 要这个模型，不经 Acron++。选它会断开 Acron++ 并还原接入前的设置。", [ownAgent ?? "Agent", item.direct])}>
+                        {t("直连，不经 Acron++")}
                       </em>
                     ) : null}
                     {item.direct ? null : <button
@@ -1349,16 +1349,16 @@ function withOwnSection(sections: PickerSection[], own: PickerSection | null): P
   return custom < 0 ? [...sections, own] : [...sections.slice(0, custom), own, ...sections.slice(custom)];
 }
 
-/** Agent 详情里的「自带模型」：模型下拉里列不列 Agent 自己的模型（直连，不经 Codex++）。 */
+/** Agent 详情里的「自带模型」：模型下拉里列不列 Agent 自己的模型（直连，不经 Acron++）。 */
 function OwnModelsRow({ agent, payload, busy, run }: { agent: GatewayAgentView; payload: GatewayPayload | null; busy: string | null; run: Run }) {
   const own = agent.ownModels;
   if (!own) return null;
   const shown = !(payload?.gateway.hideOwnModels ?? []).includes(agent.agent);
   return (
     <SetLine
-      hint={tf("直连 {0} · {1} 个，不经 Codex++", [own.vendor, String(own.models.length)])}
+      hint={tf("直连 {0} · {1} 个，不经 Acron++", [own.vendor, String(own.models.length)])}
       title={tf("显示 {0} 自带的模型", [agent.name])}
-      tooltip={tf("{0} 用自己的登录或 Key 直接向 {1} 要的模型，不经 Codex++。关掉后模型下拉只列本地服务的模型；{0} 现在用着的那个照样显示。", [agent.name, own.vendor])}
+      tooltip={tf("{0} 用自己的登录或 Key 直接向 {1} 要的模型，不经 Acron++。关掉后模型下拉只列本地服务的模型；{0} 现在用着的那个照样显示。", [agent.name, own.vendor])}
     >
       <Switch
         pending={busy !== null}
@@ -1498,11 +1498,11 @@ function ModelPicker({
         className="gw-mp-action"
         data-active={!connected && !own}
         onClick={onDisconnect}
-        title={connected ? tf("断开 Codex++，还原 {0} 接入之前的设置", [agent.name]) : tf("{0} 自带的默认值", [agent.name])}
+        title={connected ? tf("断开 Acron++，还原 {0} 接入之前的设置", [agent.name]) : tf("{0} 自带的默认值", [agent.name])}
         type="button"
       >
         <AgentIcon agent={agent.agent} className="gw-popover-agent" />
-        {t("用默认（不经 Codex++）")}
+        {t("用默认（不经 Acron++）")}
         {!connected && !own ? <Check className="h-3.5 w-3.5" /> : null}
       </button>
     </>
@@ -1512,7 +1512,7 @@ function ModelPicker({
       <button aria-expanded={open} aria-haspopup="listbox" className="gw-picker-button" onClick={() => onOpenChange(!open)} ref={buttonRef} title={inactiveHint} type="button">
         <span className="gw-picker-label">{t("默认模型")}</span>
         {showDefault || own ? <AgentIcon agent={agent.agent} className="gw-picker-agent" /> : <ModelViewGlyph view={display} />}
-        <span title={own ? tf("{0} 自带的模型，直连 {1}，不经 Codex++", [agent.name, agent.ownModels?.vendor ?? ""]) : undefined}>
+        <span title={own ? tf("{0} 自带的模型，直连 {1}，不经 Acron++", [agent.name, agent.ownModels?.vendor ?? ""]) : undefined}>
           {own ?? (showDefault ? t("默认") : display.title || t("选择模型"))}
         </span>
         {showDefault || own ? null : <AutoTag view={display} />}

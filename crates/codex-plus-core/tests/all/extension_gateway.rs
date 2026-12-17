@@ -262,7 +262,7 @@ async fn middlewares_run_once_when_the_launcher_forwards_to_the_local_gateway() 
         .await;
 
     // 拓展关掉了鉴权头、请求转换、官方登录整理：这几个环节靠它的 upstream 段接手，而那一段在网关这一层不跑
-    // （外层那一跳也拿不到真实上游的 Key）。所以网关这一层仍由 Codex++ 自己带鉴权头、做转换，否则请求不带凭据就发出去了。
+    // （外层那一跳也拿不到真实上游的 Key）。所以网关这一层仍由 Acron++ 自己带鉴权头、做转换，否则请求不带凭据就发出去了。
     let replaced = ["builtin:auth-headers", "builtin:request-conversion", "builtin:official-shaping", "builtin:key-cooldown"];
     with_replaced_segments(&replaced, async {
         // 单跳：都算被关掉。
@@ -272,7 +272,7 @@ async fn middlewares_run_once_when_the_launcher_forwards_to_the_local_gateway() 
         EXTENSIONS_ALREADY_APPLIED
             .scope(true, async {
                 for segment in ["builtin:auth-headers", "builtin:request-conversion", "builtin:official-shaping"] {
-                    assert!(!builtin_replaced(segment), "两跳的内层里 {segment} 仍由 Codex++ 做");
+                    assert!(!builtin_replaced(segment), "两跳的内层里 {segment} 仍由 Acron++ 做");
                 }
                 // 不靠 upstream 段接手的环节不受影响。
                 assert!(builtin_replaced("builtin:key-cooldown"));
@@ -398,7 +398,7 @@ async fn request_stages_order_and_builtin_replaces() {
     apply_request_with(&manager, &mut request, "/v1/responses").await.unwrap();
     assert_eq!(request["instructions"], "原始|early|late");
     assert!(request.get("seen").is_none());
-    // upstream 段：拿到 Codex++ 转换后的请求体与上游信息。
+    // upstream 段：拿到 Acron++ 转换后的请求体与上游信息。
     let mut upstream = json!({"model": "deepseek-chat", "messages": []});
     apply_upstream_request_with(&manager, &mut upstream, "/v1/responses", json!({"stage": "upstream", "wireApi": "chat", "relay": {"id": "r1"}})).await.unwrap();
     assert_eq!(upstream["seen"], "upstream:chat:r1");

@@ -405,18 +405,18 @@ test("关闭默认 Plan 开关或卸载拓展时清理待执行重试", () => {
   assert.equal(f.timers.size, 0);
 });
 
-test("推荐内容常驻侧栏，旧隐藏偏好不能生成隐藏规则或恢复开关", () => {
+test("无效项常驻侧栏，旧隐藏偏好不能生成隐藏规则或恢复开关", () => {
   const code = source.slice(source.indexOf("function dailyUiSidebarSelector("), source.indexOf("function dailyUiProjectPath("));
   const { choices, selector } = vm.runInNewContext(`${code}; ({ choices: dailyUiSidebarChoices(), selector: dailyUiSidebarSelector })`, {
-    document: { querySelectorAll: () => [] }, codexPlusRailSponsorId: "codex-plus-rail-sponsor",
+    document: { querySelectorAll: () => [] },
   });
-  assert.equal(choices.has("codex-plus:sponsor"), false);
+  assert.equal(choices.has("codex-plus:unknown"), false);
   assert.equal(choices.get("section:projects"), "项目列表");
   assert.equal(choices.get("section:recents"), "最近会话");
-  const hidden = { "codex-plus:sponsor": "推荐内容", "builtin:skills": "插件" };
+  const hidden = { "codex-plus:unknown": "无效项", "builtin:skills": "插件" };
   assert.deepEqual(Object.keys(hidden).map(selector).filter(Boolean), [selector("builtin:skills")]);
   assert.match(selector("builtin:skills"), /data-sidebar-destination="builtin:skills"/);
-  for (const id of ["builtin:settings", "builtin:home", "codex-plus:tasks", "codex-plus:sponsor", "codex-plus:sponsor, body"]) {
+  for (const id of ["builtin:settings", "builtin:home", "codex-plus:tasks", "codex-plus:unknown", "codex-plus:unknown, body"]) {
     assert.equal(selector(id), "");
   }
 });

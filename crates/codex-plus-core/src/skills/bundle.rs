@@ -324,17 +324,17 @@ fn read_bundle_manifest<R: Read + Seek>(
 ) -> anyhow::Result<SkillBundleManifest> {
     let mut entry = archive
         .by_name(SKILL_BUNDLE_MANIFEST_FILE)
-        .context("这不是 Codex++ 的 Skill 迁移包（缺少清单）")?;
+        .context("这不是 Acron++ 的 Skill 迁移包（缺少清单）")?;
     let declared = entry.size();
     anyhow::ensure!(declared <= SKILL_BUNDLE_MANIFEST_LIMIT_BYTES, "迁移包的清单过大");
     let mut total = 0;
     let bytes = read_bounded_zip_entry(&mut entry, declared, &mut total, SKILL_BUNDLE_MANIFEST_LIMIT_BYTES)?;
     let manifest: SkillBundleManifest =
         serde_json::from_slice(&bytes).context("迁移包的清单无法解析")?;
-    anyhow::ensure!(manifest.format == SKILL_BUNDLE_FORMAT, "这不是 Codex++ 的 Skill 迁移包");
+    anyhow::ensure!(manifest.format == SKILL_BUNDLE_FORMAT, "这不是 Acron++ 的 Skill 迁移包");
     anyhow::ensure!(
         manifest.version <= SKILL_BUNDLE_VERSION,
-        "迁移包来自更新版本的 Codex++，请升级后再导入"
+        "迁移包来自更新版本的 Acron++，请升级后再导入"
     );
     anyhow::ensure!(!manifest.skills.is_empty(), "迁移包里没有 Skill");
     let mut seen = BTreeSet::new();

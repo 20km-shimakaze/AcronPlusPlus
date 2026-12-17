@@ -46,7 +46,7 @@ const MAX_LENGTH_LIMIT: usize = 100_000;
 
 /// Codex 把 MCP 工具折叠成延迟加载的命名空间，只给模型看说明开头一小段，
 /// 所以什么时候用、怎么加载必须写在最前面。
-const INSTRUCTIONS: &str = "DeepSeek 联网搜索（deepseek_search）与网页读取（deepseek_fetch），由 Codex++ 提供。需要最新信息、查中文资料、找出处，或读取某个网址的正文时使用；可以和客户端自带的搜索并存，用户指定用 DeepSeek 时用这里。工具没出现时先用 tool_search 搜 deepseek 加载。每次成功调用按次计费，先搜索、再只读需要的链接。";
+const INSTRUCTIONS: &str = "DeepSeek 联网搜索（deepseek_search）与网页读取（deepseek_fetch），由 Acron++ 提供。需要最新信息、查中文资料、找出处，或读取某个网址的正文时使用；可以和客户端自带的搜索并存，用户指定用 DeepSeek 时用这里。工具没出现时先用 tool_search 搜 deepseek 加载。每次成功调用按次计费，先搜索、再只读需要的链接。";
 
 // ---------------------------------------------------------------------------
 // 设置：Key 与开放的能力
@@ -269,7 +269,7 @@ impl std::fmt::Display for ApiError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let hint = match self.status {
             400 | 422 => "请求参数不被接受，调整参数后再试",
-            401 | 403 => "DeepSeek Key 无效或没有权限，请在 Codex++「MCP 与 Skills」里更新 Key",
+            401 | 403 => "DeepSeek Key 无效或没有权限，请在 Acron++「MCP 与 Skills」里更新 Key",
             402 => "DeepSeek 账户余额不足，充值后再试",
             404 => "目标网页不存在或无法读取",
             408 | 504 => "请求超时，稍后再试",
@@ -551,7 +551,7 @@ pub struct DeepseekToolsServer {
 impl DeepseekToolsServer {
     pub fn new(state_dir: PathBuf) -> anyhow::Result<Self> {
         let http = crate::http_client::proxied_client_for_url_with_timeouts(
-            concat!("CodexPlusPlus/", env!("CARGO_PKG_VERSION"), " deepseek-tools"),
+            concat!("AcronPlusPlus/", env!("CARGO_PKG_VERSION"), " deepseek-tools"),
             DEFAULT_BASE_URL,
             CONNECT_TIMEOUT,
             REQUEST_TIMEOUT,
@@ -632,7 +632,7 @@ impl DeepseekToolsServer {
             _ => bail!("没有这个工具：{name}"),
         };
         if !enabled {
-            bail!("{name} 已在 Codex++ 里关闭，请改用其他工具");
+            bail!("{name} 已在 Acron++ 里关闭，请改用其他工具");
         }
         // 先校验参数，参数错了不必去查 Key。
         enum Call {
@@ -645,7 +645,7 @@ impl DeepseekToolsServer {
             Call::Fetch(parse_fetch_args(arguments)?)
         };
         if config.api_key.trim().is_empty() {
-            bail!("还没有设置 DeepSeek Key：请用户在 Codex++「MCP 与 Skills」的 DeepSeek 工具里填写 Key");
+            bail!("还没有设置 DeepSeek Key：请用户在 Acron++「MCP 与 Skills」的 DeepSeek 工具里填写 Key");
         }
         let client = DeepseekClient::new(self.http.clone(), &self.base_url, &config.api_key);
         match call {
@@ -762,7 +762,7 @@ pub fn run_mcp(args: &[OsString]) -> anyhow::Result<()> {
 /// 管理器里的「测试 Key」：搜一条，确认 Key 能用（计费一次搜索）。
 pub async fn verify_key(api_key: &str) -> anyhow::Result<usize> {
     let http = crate::http_client::proxied_client_for_url_with_timeouts(
-        concat!("CodexPlusPlus/", env!("CARGO_PKG_VERSION"), " deepseek-tools"),
+        concat!("AcronPlusPlus/", env!("CARGO_PKG_VERSION"), " deepseek-tools"),
         DEFAULT_BASE_URL,
         CONNECT_TIMEOUT,
         REQUEST_TIMEOUT,

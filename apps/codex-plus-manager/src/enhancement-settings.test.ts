@@ -108,7 +108,7 @@ test("retired enhancements have no settings, navigation or command references in
 });
 
 const ENHANCEMENT_COMPONENTS = ["EnhanceScreen", "EnhancementSettingControl"];
-// 管理器里只留增强总开关、独立模式补丁（应急）和会话维护页的两个开关；其余都在 Codex 的 Codex++ 设置页里。
+// 管理器里只留增强总开关、独立模式补丁（应急）和会话维护页的两个开关；其余都在 Codex 的 Acron++ 设置页里。
 const MANAGER_KEYS = ["enhancementsEnabled", "sessionIndexRepairEnabled", "providerSyncEnabled", "threadModelFollowSwitchEnabled", "keepProjectsWithoutAccount", "codexAppStandaloneQuotaUnlock"];
 
 const servicePage = await readFile(new URL("../../../assets/inject/renderer-inject/46-service-settings.js", import.meta.url), "utf8");

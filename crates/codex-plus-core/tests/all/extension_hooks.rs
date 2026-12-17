@@ -91,7 +91,7 @@ fn sync_reports_only_newly_added_events() {
     let home = temp.path().join("codex");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::write(home.join("config.toml"), "model = \"x\"\n").unwrap();
-    let exe = std::path::Path::new("/opt/CodexPlusPlus");
+    let exe = std::path::Path::new("/opt/AcronPlusPlus");
     write_package(&temp, "a", json!({"Stop": [{"script": "hooks/a.mjs"}]}), &[("hooks/a.mjs", "export default () => null")]);
     let first = codex_plus_core::extension_hooks::sync_codex_config(&home, exe, &manager).unwrap();
     assert_eq!(first["added"], json!(["Stop"]));
@@ -125,7 +125,7 @@ export default (payload, {{ event }}) => {{
         &[("hooks/step.mjs", &script)],
     );
     let pre = dispatch(&manager, "PreModelRequest", json!({"hook_event_name": "PreModelRequest", "session_id": "s1", "turn_id": "t1", "model": "gpt-x"})).await.unwrap();
-    assert_eq!(pre, json!({}), "Codex 不采用这两个事件的输出，Codex++ 也不回任何字段");
+    assert_eq!(pre, json!({}), "Codex 不采用这两个事件的输出，Acron++ 也不回任何字段");
     let skipped = dispatch(&manager, "PreModelRequest", json!({"model": "other"})).await.unwrap();
     assert_eq!(skipped, json!({}));
     dispatch(&manager, "PostModelRequest", json!({"model": "gpt-x", "status": "completed", "token_usage": {"total_tokens": 11}})).await.unwrap();

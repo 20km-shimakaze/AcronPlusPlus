@@ -621,7 +621,7 @@ impl Jiajia {
     }
 
     fn thread_start_params(&self, service: &RemoteService, port: u16) -> anyhow::Result<Value> {
-        let exe = std::env::current_exe().context("找不到 Codex++ 主程序")?;
+        let exe = std::env::current_exe().context("找不到 Acron++ 主程序")?;
         let (settings, developer, workspace) = {
             let store = self.store();
             let now = now_ms();

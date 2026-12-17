@@ -322,7 +322,7 @@ async fn a_runtime_exception_is_reported_without_retrying() {
                 let result = if check {
                     json!({ "result": { "type": "undefined" } })
                 } else {
-                    json!({ "exceptionDetails": { "exception": { "description": "Error: 请先重启 Codex++" } } })
+                    json!({ "exceptionDetails": { "exception": { "description": "Error: 请先重启 Acron++" } } })
                 };
                 methods.lock().unwrap().push(if check { "check" } else { "bundle" }.to_string());
                 socket.send(Message::Text(json!({ "id": command["id"], "result": result }).to_string().into())).await.unwrap();
@@ -331,7 +331,7 @@ async fn a_runtime_exception_is_reported_without_retrying() {
     });
     let error = reload_scripts_at(&format!("ws://{address}"), &manager).await.unwrap_err();
     server.abort();
-    assert!(error.to_string().contains("请先重启 Codex++"), "{error:#}");
+    assert!(error.to_string().contains("请先重启 Acron++"), "{error:#}");
     assert_eq!(*methods.lock().unwrap(), ["bundle", "check"], "整包只执行一次，不重试");
 }
 
@@ -576,7 +576,7 @@ assert.equal(window.active, 0);
 run('first'); run('deleted');
 assert.equal(window.active, 0);
 run('legacy');
-assert.throws(() => run('first'), /Codex\+\+/);
+assert.throws(() => run('first'), /Acron\+\+/);
 assert.equal(window.active, 0); // 不能不清理就追加新实例
 window.__codexPlusUserScriptsBootstrap = true;
 assert.equal(run('first').mode, 'page');

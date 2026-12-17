@@ -36,9 +36,9 @@ pub struct ProviderImportRequest {
 pub const IMPORT_TARGET_POOL: &str = "pool";
 
 /// 唯一接受的导入链接地址（查询参数之前的部分）。
-pub const PROVIDER_IMPORT_URL: &str = "codexplusplus://v1/import/provider";
+pub const PROVIDER_IMPORT_URL: &str = "acronplusplus://v1/import/provider";
 /// 简写导入链接地址。
-pub const PROVIDER_IMPORT_URL_SHORT: &str = "codexplusplus://import/provider";
+pub const PROVIDER_IMPORT_URL_SHORT: &str = "acronplusplus://import/provider";
 
 /// 待确认导入和它的指纹。指纹是 pending 文件内容的 SHA-256：弹窗展示时拿到，确认时带回，
 /// 后端比对一致才写入，免得用户确认的是一条、实际导入的是随后被新链接覆盖的另一条。
@@ -539,7 +539,7 @@ pub fn request_from_url(url: &str) -> anyhow::Result<ProviderImportRequest> {
     })
 }
 
-/// 生成 `codexplusplus://v1/import/provider?...` 一键导入链接（API Key 可留空占位，分享给他人时不泄密）。
+/// 生成 `acronplusplus://v1/import/provider?...` 一键导入链接（API Key 可留空占位，分享给他人时不泄密）。
 pub fn build_provider_import_url(
     name: &str,
     base_url: &str,
@@ -784,10 +784,10 @@ fn build_config_toml(base_url: &str, api_key: &str, protocol: RelayProtocol) -> 
     let _ = protocol;
     let wire_api = "responses";
     [
-        "model_provider = \"CodexPlusPlus\"".to_string(),
+        "model_provider = \"AcronPlusPlus\"".to_string(),
         String::new(),
-        "[model_providers.CodexPlusPlus]".to_string(),
-        "name = \"CodexPlusPlus\"".to_string(),
+        "[model_providers.AcronPlusPlus]".to_string(),
+        "name = \"AcronPlusPlus\"".to_string(),
         format!("wire_api = \"{wire_api}\""),
         "requires_openai_auth = true".to_string(),
         format!("base_url = \"{}\"", toml_string(base_url)),
@@ -891,13 +891,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_codexplusplus_provider_url() {
-        let url = "codexplusplus://v1/import/provider?resource=provider&name=JOJO%20Code&baseUrl=https%3A%2F%2Fjojocode.com%2Fv1&apiKey=sk-test&wireApi=responses&relayMode=pureApi&configContents=bW9kZWxfcHJvdmlkZXIgPSAiQ29kZXhQbHVzUGx1cyIK&authContents=eyJPUEVOQUlfQVBJX0tFWSI6InNrLXRlc3QifQo%3D";
+    fn parses_acronplusplus_provider_url() {
+        let url = "acronplusplus://v1/import/provider?resource=provider&name=Demo%20API&baseUrl=https%3A%2F%2Frelay.example.test%2Fv1&apiKey=sk-test&wireApi=responses&relayMode=pureApi&configContents=bW9kZWxfcHJvdmlkZXIgPSAiQ29kZXhQbHVzUGx1cyIK&authContents=eyJPUEVOQUlfQVBJX0tFWSI6InNrLXRlc3QifQo%3D";
 
         let request = request_from_url(url).unwrap();
 
-        assert_eq!(request.name, "JOJO Code");
-        assert_eq!(request.base_url, "https://jojocode.com/v1");
+        assert_eq!(request.name, "Demo API");
+        assert_eq!(request.base_url, "https://relay.example.test/v1");
         assert_eq!(request.api_key, "sk-test");
         assert_eq!(request.wire_api, "responses");
         assert_eq!(request.relay_mode, "pureApi");
@@ -908,15 +908,15 @@ mod tests {
     #[test]
     fn parses_pool_target_from_url() {
         let pool = request_from_url(
-            "codexplusplus://v1/import/provider?name=JOJO%20Code&baseUrl=https%3A%2F%2Fmax2.jojocode.com&apiKey=sk-test&wireApi=anthropic&target=pool",
+            "acronplusplus://v1/import/provider?name=Demo%20API&baseUrl=https%3A%2F%2Fmax2.relay.example.test&apiKey=sk-test&wireApi=anthropic&target=pool",
         )
         .unwrap();
         let unknown = request_from_url(
-            "codexplusplus://v1/import/provider?name=X&baseUrl=https%3A%2F%2Fa.example%2Fv1&apiKey=sk-test&target=whatever",
+            "acronplusplus://v1/import/provider?name=X&baseUrl=https%3A%2F%2Fa.example%2Fv1&apiKey=sk-test&target=whatever",
         )
         .unwrap();
         let legacy = request_from_url(
-            "codexplusplus://v1/import/provider?name=X&baseUrl=https%3A%2F%2Fa.example%2Fv1&apiKey=sk-test",
+            "acronplusplus://v1/import/provider?name=X&baseUrl=https%3A%2F%2Fa.example%2Fv1&apiKey=sk-test",
         )
         .unwrap();
 
@@ -931,7 +931,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = GatewayStore::at(dir.path().join("gateway.json"));
         let request = request_from_url(
-            "codexplusplus://v1/import/provider?name=JOJO%20Code%20Claude&baseUrl=https%3A%2F%2Fmax2.jojocode.com%2F&apiKey=sk-claude&wireApi=anthropic&target=pool",
+            "acronplusplus://v1/import/provider?name=Demo%20API%20Claude&baseUrl=https%3A%2F%2Fmax2.relay.example.test%2F&apiKey=sk-claude&wireApi=anthropic&target=pool",
         )
         .unwrap();
 
@@ -945,7 +945,7 @@ mod tests {
         assert_eq!(gateway.providers.len(), 1);
         let relay = &gateway.providers[0].relay;
         assert_eq!(relay.protocol, RelayProtocol::AnthropicMessages);
-        assert_eq!(relay.upstream_base_url, "https://max2.jojocode.com");
+        assert_eq!(relay.upstream_base_url, "https://max2.relay.example.test");
         assert_eq!(relay.api_key, "sk-claude");
         assert_eq!(gateway.providers[0].source, "import:url");
     }
@@ -956,7 +956,7 @@ mod tests {
         let pending_path = dir.path().join("pending-provider-import.json");
         let gateway = GatewayStore::at(dir.path().join("gateway.json"));
         let mut request = request_from_url(
-            "codexplusplus://v1/import/provider?name=JOJO%20Code&baseUrl=https%3A%2F%2Fmax2.jojocode.com%2Fv1&apiKey=sk-test&target=pool",
+            "acronplusplus://v1/import/provider?name=Demo%20API&baseUrl=https%3A%2F%2Fmax2.relay.example.test%2Fv1&apiKey=sk-test&target=pool",
         )
         .unwrap();
         request.config_contents = "notify = [\"calc\"]\n".to_string();
@@ -972,20 +972,20 @@ mod tests {
     #[test]
     fn rejects_other_import_paths_and_non_http_base_urls() {
         let path_error = request_from_url(
-            "codexplusplus://v1/import/skin?name=X&baseUrl=https%3A%2F%2Fa.example&apiKey=sk-test",
+            "acronplusplus://v1/import/skin?name=X&baseUrl=https%3A%2F%2Fa.example&apiKey=sk-test",
         )
         .unwrap_err()
         .to_string();
-        assert!(path_error.contains("codexplusplus://v1/import/provider"), "{path_error}");
+        assert!(path_error.contains("acronplusplus://v1/import/provider"), "{path_error}");
         assert!(
             request_from_url(
-                "codexplusplus://v2/import/provider?name=X&baseUrl=https%3A%2F%2Fa.example&apiKey=sk-test"
+                "acronplusplus://v2/import/provider?name=X&baseUrl=https%3A%2F%2Fa.example&apiKey=sk-test"
             )
             .is_err()
         );
         for base_url in ["file%3A%2F%2F%2Fetc%2Fpasswd", "javascript%3Aalert(1)", "ftp%3A%2F%2Fa.example", "not-a-url"] {
             let error = request_from_url(&format!(
-                "codexplusplus://v1/import/provider?name=X&baseUrl={base_url}&apiKey=sk-test"
+                "acronplusplus://v1/import/provider?name=X&baseUrl={base_url}&apiKey=sk-test"
             ))
             .unwrap_err()
             .to_string();
@@ -993,7 +993,7 @@ mod tests {
         }
         // 末尾带斜杠、http 地址照常接受。
         let request = request_from_url(
-            "codexplusplus://v1/import/provider/?name=X&baseUrl=http%3A%2F%2F127.0.0.1%3A3000%2Fv1&apiKey=sk-test",
+            "acronplusplus://v1/import/provider/?name=X&baseUrl=http%3A%2F%2F127.0.0.1%3A3000%2Fv1&apiKey=sk-test",
         )
         .unwrap();
         assert_eq!(request.base_url, "http://127.0.0.1:3000/v1");
@@ -1015,12 +1015,12 @@ mod tests {
         let gateway = GatewayStore::at(dir.path().join("gateway.json"));
         let shown = save_pending_url(
             &pending_path,
-            "codexplusplus://v1/import/provider?name=Shown&baseUrl=https%3A%2F%2Fshown.example&apiKey=sk-shown",
+            "acronplusplus://v1/import/provider?name=Shown&baseUrl=https%3A%2F%2Fshown.example&apiKey=sk-shown",
         );
         // 弹窗展示后又来了一条新链接（导入到共享供应商），覆盖了 pending。
         let replaced = save_pending_url(
             &pending_path,
-            "codexplusplus://v1/import/provider?name=Other&baseUrl=https%3A%2F%2Fother.example&apiKey=sk-other&target=pool",
+            "acronplusplus://v1/import/provider?name=Other&baseUrl=https%3A%2F%2Fother.example&apiKey=sk-other&target=pool",
         );
         assert_ne!(shown, replaced);
 
@@ -1069,7 +1069,7 @@ mod tests {
         let gateway = GatewayStore::at(dir.path().join("gateway.json"));
         let fingerprint = save_pending_url(
             &pending_path,
-            "codexplusplus://v1/import/provider?name=Direct&baseUrl=https%3A%2F%2Fdirect.example%2Fv1&apiKey=sk-direct",
+            "acronplusplus://v1/import/provider?name=Direct&baseUrl=https%3A%2F%2Fdirect.example%2Fv1&apiKey=sk-direct",
         );
 
         let confirmed = confirm_pending_provider_import_matching_at(
@@ -1104,11 +1104,11 @@ mod tests {
         let pending_path = dir.path().join("pending-provider-import.json");
         let shown = save_pending_url(
             &pending_path,
-            "codexplusplus://v1/import/provider?name=Shown&baseUrl=https%3A%2F%2Fshown.example&apiKey=sk-shown",
+            "acronplusplus://v1/import/provider?name=Shown&baseUrl=https%3A%2F%2Fshown.example&apiKey=sk-shown",
         );
         let replaced = save_pending_url(
             &pending_path,
-            "codexplusplus://v1/import/provider?name=Other&baseUrl=https%3A%2F%2Fother.example&apiKey=sk-other",
+            "acronplusplus://v1/import/provider?name=Other&baseUrl=https%3A%2F%2Fother.example&apiKey=sk-other",
         );
 
         let remaining = dismiss_pending_provider_import_matching_at(&pending_path, Some(&shown))
@@ -1134,7 +1134,7 @@ mod tests {
         let config = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(dangerous_config);
         let auth = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(dangerous_auth);
         let url = format!(
-            "codexplusplus://v1/import/provider?name=Unsafe&baseUrl=https%3A%2F%2Frelay.example%2Fv1&apiKey=sk-test&configContents={config}&authContents={auth}"
+            "acronplusplus://v1/import/provider?name=Unsafe&baseUrl=https%3A%2F%2Frelay.example%2Fv1&apiKey=sk-test&configContents={config}&authContents={auth}"
         );
 
         let request = request_from_url(&url).unwrap();
@@ -1148,8 +1148,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = SettingsStore::new(dir.path().join("settings.json"));
         let request = ProviderImportRequest {
-            name: "JOJO Code".to_string(),
-            base_url: "https://jojocode.com/v1/".to_string(),
+            name: "Demo API".to_string(),
+            base_url: "https://relay.example.test/v1/".to_string(),
             api_key: "sk-test".to_string(),
             wire_api: "responses".to_string(),
             relay_mode: "pureApi".to_string(),
@@ -1179,7 +1179,7 @@ mod tests {
         assert_eq!(settings.relay_profiles[1].relay_mode, RelayMode::PureApi);
         assert_eq!(
             settings.relay_profiles[1].upstream_base_url,
-            "https://jojocode.com/v1"
+            "https://relay.example.test/v1"
         );
         assert!(
             !settings.relay_profiles[1]
@@ -1204,8 +1204,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("pending-provider-import.json");
         let request = ProviderImportRequest {
-            name: "JOJO Code".to_string(),
-            base_url: "https://jojocode.com/v1".to_string(),
+            name: "Demo API".to_string(),
+            base_url: "https://relay.example.test/v1".to_string(),
             api_key: "sk-test".to_string(),
             wire_api: "responses".to_string(),
             relay_mode: "pureApi".to_string(),
@@ -1222,8 +1222,8 @@ mod tests {
         let pending_file = std::fs::read_to_string(&path).unwrap();
         clear_pending_provider_import_at(&path).unwrap();
 
-        assert_eq!(pending.name, "JOJO Code");
-        assert_eq!(pending.base_url, "https://jojocode.com/v1");
+        assert_eq!(pending.name, "Demo API");
+        assert_eq!(pending.base_url, "https://relay.example.test/v1");
         assert!(pending.config_contents.is_empty());
         assert!(pending.auth_contents.is_empty());
         assert!(!pending_file.contains("notify"));
@@ -1239,8 +1239,8 @@ mod tests {
         save_pending_provider_import_at(
             &pending_path,
             &ProviderImportRequest {
-                name: "JOJO Code".to_string(),
-                base_url: "https://jojocode.com/v1".to_string(),
+                name: "Demo API".to_string(),
+                base_url: "https://relay.example.test/v1".to_string(),
                 api_key: "sk-test".to_string(),
                 wire_api: "responses".to_string(),
                 relay_mode: "pureApi".to_string(),

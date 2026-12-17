@@ -546,13 +546,13 @@ mod tests {
     use crate::auto_takeover::{ActivePolicy, TAKEOVER_GRACE_MS};
 
     fn root() -> PathBuf {
-        PathBuf::from("/Users/me/Library/Application Support/Codex++/claude-localization")
+        PathBuf::from("/Users/me/Library/Application Support/Acron++/claude-localization")
     }
 
     const OFFICIAL_MAC: &str = "/Applications/Claude.app/Contents/MacOS/Claude";
     const HELPER_MAC: &str = "/Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer) --type=renderer --lang=zh-CN";
     const FULL_MAC: &str = "/Applications/Claude.app/Contents/MacOS/Claude --proxy-server=http://127.0.0.1:53514 --lang=zh-CN";
-    const COPY_MAC: &str = "/Users/me/Library/Application Support/Codex++/claude-localization/Claude Enhanced.app/Contents/MacOS/Claude --inspect=0";
+    const COPY_MAC: &str = "/Users/me/Library/Application Support/Acron++/claude-localization/Claude Enhanced.app/Contents/MacOS/Claude --inspect=0";
 
     #[test]
     fn listing_parses_pid_and_command_line() {
@@ -587,9 +587,9 @@ mod tests {
             InstanceKind::Foreign
         );
         // Windows：副本在状态目录下（大小写、分隔符不同也认），以及固定的副本目录名。
-        let windows_root = PathBuf::from(r"C:\Users\me\AppData\Roaming\Codex++\claude-localization");
+        let windows_root = PathBuf::from(r"C:\Users\me\AppData\Roaming\Acron++\claude-localization");
         assert_eq!(
-            classify(r#""c:\users\me\appdata\roaming\codex++\claude-localization\Claude Enhanced\Claude.exe""#, &windows_root),
+            classify(r#""c:\users\me\appdata\roaming\acron++\claude-localization\Claude Enhanced\Claude.exe""#, &windows_root),
             InstanceKind::EnhancedCopy
         );
         assert_eq!(

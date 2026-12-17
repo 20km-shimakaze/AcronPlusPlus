@@ -22,35 +22,27 @@ function codex(aggregate: boolean) {
     action(ui.mount(find(controls, p => p.onAggregate))(), "聚合").onClick();
     assert.equal(connects, 1);
   }
-  action(view(), "添加供应商").onClick();
+  action(view(), "自定义配置").onClick();
   const props = find(view(), p => p.onSubmitDraft).props;
   assert.equal(props.scope, "codex");
   const adder = ui.mount(ui.ProviderAdder, props);
-  const catalog = () => ui.mount(find(adder(), p => p.onCustom))();
-  const custom = () => {
-    action(catalog(), "自定义配置").onClick();
-    return find(adder(), p => p.form).props;
-  };
-  return { commands, saved, catalog, custom };
+  const custom = () => find(adder(), p => p.form).props;
+  return { commands, saved, custom, view };
 }
 
-test("Codex 直连目录保留 ChatGPT，隐藏代理登录及全局勾选，取消自定义表单返回目录", () => {
-  const { catalog, custom, commands } = codex(false);
-  const direct = catalog();
-  assert.doesNotMatch(text(direct), /GitHub Copilot|SuperGrok|粘贴 auth.json/);
-  assert.ok(!nodes(direct).some(n => n.type === "footer"));
+test("Codex 直接打开自定义配置，取消后返回列表", () => {
+  const { view, custom } = codex(false);
   const form = custom();
-  assert.equal(form.submitLabel, "添加供应商");
+  assert.equal(form.form.mode, "custom");
+  assert.equal(form.defaultProtocol, "responses");
   assert.equal(form.agentPicks, null);
   form.onCancel();
-  find(catalog(), p => p.onClick && text(p.children).startsWith("ChatGPT")).props.onClick();
-  assert.equal(commands[0][0], "login_gateway_chatgpt");
+  assert.ok(!nodes(view()).some(n => n.props.onSubmitDraft));
 });
 
 test("空池切到聚合后自定义供应商写入共享池；直连按协议决定落点", async () => {
   for (const [aggregate, protocol, shared] of [[true, "responses", true], [false, "responses", false], [false, "anthropicMessages", true]] as const) {
-    const { catalog, custom, commands, saved } = codex(aggregate);
-    if (aggregate) assert.match(text(catalog()), /GitHub Copilot/);
+    const { custom, commands, saved } = codex(aggregate);
     const draft = providerDraftFromEntry(entry("custom", { protocol }));
     custom().onSubmit({ ...draft, keys: "fake" });
     await new Promise<void>(resolve => setImmediate(resolve));
@@ -92,4 +84,37 @@ test("官方直连缺少配置时补建，切换未成功不能继续写登录�
   const flow = app.slice(app.indexOf("const switchChatgptDirect"), app.indexOf("const codexToolEntry"));
   assert.match(flow, /needsDirectProvider[\s\S]*?"save_settings"[\s\S]*?"preview_gateway_disconnect"/);
   assert.match(flow, /const switched = await switchRelayProfile\([\s\S]*?if \(!switched\) return;[\s\S]*?"set_codex_login_identity"/);
+});
+
+test("Oak 授权后自动保存，重复绑定复用原供应商，关闭配置切换时只保存", async () => {
+  const oak = { name: "Oak", baseUrl: "https://cn.oak.qingshukeji.top/v1", apiKey: "fixture", model: "test-model", modelList: "test-model" };
+  const ui = gatewayUI(async command => command === "oak_bind_codex" ? oak : gatewayData());
+  ui.publishGatewayPayload(gatewayData());
+  let settings: any = { relayProfiles: [], relayProfilesEnabled: true };
+  const switches: string[] = [];
+  const errors: string[] = [];
+  const view = ui.mount(ui.RelayScreen, {
+    form: settings,
+    actions: {
+      refreshSettings: async () => settings,
+      saveSettingsValue: async (next: any) => (settings = next),
+      switchRelayProfile: async (next: any) => { switches.push(next.activeRelayId); return true; },
+      showMessage: (_title: string, message: string, status: string) => { if (status === "failed") errors.push(message); },
+    },
+  });
+  const bind = async () => {
+    action(view(), "从 Oak 绑定").onClick();
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(errors, []);
+  };
+  await bind();
+  const profile = settings.relayProfiles.find((p: any) => p.name === "Oak");
+  assert.equal(profile.baseUrl, oak.baseUrl);
+  assert.equal(profile.apiKey, oak.apiKey);
+  assert.equal(profile.model, oak.model);
+  assert.deepEqual(switches, [profile.id]);
+  settings = { ...settings, relayProfilesEnabled: false };
+  await bind();
+  assert.equal(settings.relayProfiles.filter((p: any) => p.name === "Oak").length, 1);
+  assert.deepEqual(switches, [profile.id]);
 });

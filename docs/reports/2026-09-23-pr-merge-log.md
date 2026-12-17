@@ -8,7 +8,7 @@
 
 ## 一、已合并（11 个）
 
-### 主仓库 `BigPizzaV3/CodexPlusPlus`（10 个）
+### 主仓库 `20km-shimakaze/AcronPlusPlus`（10 个）
 
 | PR | 类型 | commit | 验证 |
 |---|---|---|---|
@@ -103,7 +103,7 @@ cargo test -p codex-plus-data --lib -- --test-threads=1   # 单线程：75 passe
 
 | 仓库 | 开放 PR |
 |---|---|
-| `BigPizzaV3/CodexPlusPlus` | **2**（#2262 待修测试、#2206 待决策） |
+| `20km-shimakaze/AcronPlusPlus` | **2**（#2262 待修测试、#2206 待决策） |
 | `BigPizzaV3/CodexPlusPlusScriptMarket` | **0** |
 | `BigPizzaV3/CodexPlusPlus-Themes` | **0** |
 
@@ -116,5 +116,5 @@ cargo test -p codex-plus-data --lib -- --test-threads=1   # 单线程：75 passe
 4. 脚本市场 `index.json` 的 `updated_at` 现为 `2026-09-23T02:43:09Z`（#92 写入）。
 5. #2239 的 macOS DMG (x64) 在旧 run（35416145150）有过一次 FAILURE，本次未重跑 CI；
    用本地解析后的树验证后直推，若那条失败是环境抖动可忽略。
-6. 合并期间发现用户在本地 `CodexPlusPlus` 工作区有一次未完成的 merge
+6. 合并期间发现用户在本地 `AcronPlusPlus` 工作区有一次未完成的 merge
    （detached HEAD at `pr/2283`，`MERGE_HEAD=cd78c756`）。**未触碰**，审查全部在独立 clone 中进行。

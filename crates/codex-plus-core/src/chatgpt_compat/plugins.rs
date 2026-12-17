@@ -1,4 +1,4 @@
-//! 兼容服务里的插件接口：用 Codex++ 的完整缓存目录回答 Codex 的官方插件目录请求（`/ps/plugins/*`），
+//! 兼容服务里的插件接口：用 Acron++ 的完整缓存目录回答 Codex 的官方插件目录请求（`/ps/plugins/*`），
 //! 装插件、卸插件走 Codex 原生的远程插件流程，插件包由这里现打现给。
 //!
 //! 接口和字段照 Codex 开源客户端（codex-rs `core-plugins/src/remote.rs`）里的请求与解析写：
@@ -104,7 +104,7 @@ async fn with_catalog(home: &Path, build: impl FnOnce(&Catalog) -> PluginReply) 
         Ok(catalog) => build(&catalog),
         Err(error) => json_reply(
             503,
-            json!({ "detail": format!("Codex++ 插件目录暂时读不到：{error:#}") }),
+            json!({ "detail": format!("Acron++ 插件目录暂时读不到：{error:#}") }),
         ),
     }
 }
